@@ -6,8 +6,11 @@
 #       scripts/cluster/check_models.sh check <folder>
 #
 # Partitions and GPUs are named on the command line, because they differ between clusters. The folder needs about
-# 120 GB: 15 for the packages and 103 for the two models. Everything in it can be made again. Other models can be
-# named after the folder. Both jobs can be submitted again and go on where they stopped.
+# 120 GB: 15 for the packages and 103 for the two models. Everything in it can be made again. The first job can be
+# submitted again and goes on where it stopped.
+#
+# To check one model only, write qwen or gpt-oss after the folder. The second job adds a line to
+# check-models-<job>.jsonl after every step, and the reason if a model fails.
 #SBATCH --job-name=memory-eval-check
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=8
@@ -19,9 +22,6 @@ set -euo pipefail
 step=${1:?say prepare or check}
 work=${2:?name a folder with 120 GB of space}
 shift 2
-if [ $# -eq 0 ]; then
-    set -- Qwen/Qwen3.6-35B-A3B-FP8 openai/gpt-oss-120b
-fi
 repo=${SLURM_SUBMIT_DIR:-$PWD}
 script=$repo/scripts/cluster/check_models.py
 python=$work/venv/bin/python
@@ -44,6 +44,9 @@ if [ "$step" = prepare ]; then
 fi
 
 export HF_HUB_OFFLINE=1
+# vLLM tries out its sampler when it starts. The one from FlashInfer is compiled with nvcc at that moment, which
+# fails on a node without a compiler. The check takes the most likely token and needs no sampler.
+export VLLM_USE_FLASHINFER_SAMPLER=0
 # On an H200, FP8 models use DeepGEMM, which compiles with nvcc at run time. Without nvcc, vLLM has other code.
 if ! command -v nvcc > /dev/null; then
     export VLLM_USE_DEEP_GEMM=0

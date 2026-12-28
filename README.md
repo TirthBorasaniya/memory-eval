@@ -213,7 +213,7 @@ uv run memory-eval table --into README.md
 The results in this repository were made on the processor. `--gpu` uses the GPU of a Mac, which can change replies.
 
 `scripts/cluster/check_models.sh` checks on a SLURM cluster whether the larger models run there, and how fast they read.
-It has not run yet.
+No model has passed it so far.
 
 ## Limits
 

@@ -1,17 +1,20 @@
 """Checks on a GPU that a model runs with vLLM, answers correctly, and how fast it reads long prompts.
 
-    python scripts/cluster/check_models.py --download MODEL [MODEL ...]
-    python scripts/cluster/check_models.py OUTPUT.jsonl MODEL [MODEL ...]
+    python scripts/cluster/check_models.py --download [MODEL ...]
+    python scripts/cluster/check_models.py OUTPUT.jsonl [MODEL ...]
 
-The second command adds one line per model to the output. Every model gets a process of its own, because vLLM
-does not give all memory back.
+A part of a name is enough, such as qwen or gpt-oss. Without names, all models are meant. The second command
+adds a line to the output after every step, and one with the reason if a model fails. Every model gets a
+process of its own, because vLLM does not give all memory back.
 """
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -25,64 +28,97 @@ REVISIONS = {
     "Qwen/Qwen3.6-35B-A3B-FP8": "c653bba46dfa06e9658dcc0b0dc87fe4685f14a2",
     "openai/gpt-oss-120b": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
 }
+# These folders of gpt-oss repeat the weights in other formats. Looking for a finished download needs the same
+# list, because otherwise it counts as incomplete.
+LEFT_OUT = ["original/*", "metal/*"]
 CONTEXT = 131_072
 # Leaves room for the instructions and the question.
 LONG = 118_000
 FINAL = "<|channel|>final<|message|>"
+# The last line of a traceback, with or without the prefix of vLLM's log.
+ERROR = re.compile(r"(?:^|[\])] )((?:\w+\.)*\w*(?:Error|Exception)\b.*)")
 
 
 def main(arguments: list[str]) -> int:
-    if arguments[:1] == ["--download"]:
-        from huggingface_hub import snapshot_download
-
-        for model in arguments[1:]:
-            # These folders of gpt-oss repeat the weights in other formats.
-            snapshot_download(model, revision=REVISIONS.get(model), ignore_patterns=["original/*", "metal/*"])
+    first, *names = arguments
+    if first == "--one":
+        model, output = names
+        for step in steps(model):
+            write(Path(output), {"model": model, **step})
         return 0
-    if arguments[:1] == ["--one"]:
-        result = check(arguments[1])
-        with Path(arguments[2]).open("a", encoding="utf-8") as file:
-            file.write(json.dumps(result) + "\n")
+    models = [full_name(name) for name in names] or list(REVISIONS)
+    if first == "--download":
+        for model in models:
+            snapshot(model, offline=False)
         return 0
-    output, *models = arguments
-    failed = 0
-    for model in models:
-        command = [sys.executable, __file__, "--one", model, output]
-        code = subprocess.run(command, check=False).returncode  # noqa: S603
-        failed += code != 0
-        print(f"{model}: {'ok' if code == 0 else f'failed with code {code}'}", flush=True)
-    return min(failed, 1)
+    # Goes on with the next model if one fails.
+    failed = [model for model in models if not check(model, Path(first))]
+    return int(bool(failed))
 
 
-def check(model: str) -> dict[str, Any]:
-    import torch
-    import vllm
+def full_name(name: str) -> str:
+    """Complete a part of a known name. A name with a slash can be any other model."""
+    if "/" in name:
+        return name
+    found = [model for model in REVISIONS if name.lower() in model.lower()]
+    if len(found) != 1:
+        raise SystemExit(f"{name} is not one of {', '.join(REVISIONS)}")
+    return found[0]
+
+
+def snapshot(model: str, offline: bool) -> str:
+    """Download a model, or find what was downloaded. Returns its folder."""
     from huggingface_hub import snapshot_download
 
-    # By path, because vLLM asks the internet which version a name stands for, even if it is downloaded.
-    folder = snapshot_download(model, revision=REVISIONS.get(model), local_files_only=True)
+    folder: str = snapshot_download(
+        model, revision=REVISIONS.get(model), ignore_patterns=LEFT_OUT, local_files_only=offline
+    )
+    return folder
+
+
+def check(model: str, output: Path) -> bool:
+    """Check one model in a process of its own. If it fails, add the reason to the output."""
+    command = [sys.executable, __file__, "--one", model, str(output)]
+    errors: dict[str, None] = {}
+    with subprocess.Popen(  # noqa: S603
+        command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace"
+    ) as process:
+        for line in process.stdout or ():
+            print(line, end="", flush=True)
+            if error := ERROR.search(line):
+                errors.setdefault(error[1].strip())
+    if process.returncode:
+        # vLLM prints the cause first, and what followed from it last.
+        reason = {"exit code": process.returncode, "errors": list(errors)[:5]}
+        write(output, {"model": model, "step": "failed", **reason})
+    return process.returncode == 0
+
+
+def write(output: Path, result: dict[str, Any]) -> None:
+    line = json.dumps(result)
+    print(line, flush=True)
+    with output.open("a", encoding="utf-8") as file:
+        file.write(line + "\n")
+
+
+def steps(model: str) -> Iterator[dict[str, Any]]:
+    """Yield what is known about a model after each step."""
+    import torch
+    import vllm
+
     started = time.monotonic()
     llm = vllm.LLM(
-        model=folder,
+        # By path, because vLLM asks the internet which version a name stands for, even if it is downloaded.
+        model=snapshot(model, offline=True),
         max_model_len=CONTEXT,
         gpu_memory_utilization=0.9,
         enable_prefix_caching=True,
         language_model_only=True,
         seed=0,
     )
-    loaded = time.monotonic() - started
-    short = questions(plant(users=4, seed=1))
-    replies = answer(vllm, llm, [prompt for prompt, _ in short])
-    outcomes = [judge(reply) for reply, (_, judge) in zip(replies, short, strict=True)]
-    # The same questions in another order get other neighbors in the batch, which can change a reply.
-    again = answer(vllm, llm, [prompt for prompt, _ in short][::-1])[::-1]
-    long = long_prompts(llm)
-    started = time.monotonic()
-    found = answer(vllm, llm, [prompt for prompt, _ in long])
-    seconds = time.monotonic() - started
-    read = sum(length for _, length in long)
-    return {
-        "model": model,
+    yield {
+        "step": "loaded",
+        "seconds to load": round(time.monotonic() - started),
         "revision": REVISIONS.get(model),
         "vllm": vllm.__version__,
         "torch": torch.__version__,
@@ -90,17 +126,28 @@ def check(model: str) -> dict[str, Any]:
         "gpu": torch.cuda.get_device_name(),
         "driver": driver(),
         "deep_gemm": os.environ.get("VLLM_USE_DEEP_GEMM", "default"),
-        "seconds to load": round(loaded),
+    }
+    short = questions(plant(users=4, seed=1))
+    replies = answer(vllm, llm, [prompt for prompt, _ in short])
+    outcomes = [judge(reply) for reply, (_, judge) in zip(replies, short, strict=True)]
+    wrong = [reply for reply, outcome in zip(replies, outcomes, strict=True) if outcome != Outcome.RIGHT]
+    yield {
+        "step": "short prompts",
         "right with the exact evidence": [outcomes.count(Outcome.RIGHT), len(outcomes)],
-        "same reply in another order": [
-            sum(a == b for a, b in zip(replies, again, strict=True)),
-            len(replies),
-        ],
+        "wrong replies": wrong[:5],
+    }
+    # The same questions in another order get other neighbors in the batch, which can change a reply.
+    again = answer(vllm, llm, [prompt for prompt, _ in short][::-1])[::-1]
+    same = sum(a == b for a, b in zip(replies, again, strict=True))
+    yield {"step": "another order", "same reply in another order": [same, len(replies)]}
+    long = long_prompts(llm)
+    started = time.monotonic()
+    found = answer(vllm, llm, [prompt for prompt, _ in long])
+    speed = sum(length for _, length in long) / (time.monotonic() - started)
+    yield {
+        "step": "long prompts",
         "found in a long prompt": [sum("480213" in reply for reply in found), len(found)],
-        "tokens read per second": round(read / seconds),
-        "wrong replies": [
-            r for r, outcome in zip(replies, outcomes, strict=True) if outcome != Outcome.RIGHT
-        ][:5],
+        "tokens read per second": round(speed),
     }
 
 
