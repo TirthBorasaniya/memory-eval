@@ -105,7 +105,7 @@ def test_recording_again_says_what_got_worse(
 def test_puts_every_table_between_its_markers(
     recorded: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    small = results.read(Path(recorded[1]))
+    small = {"made_with": {"commit": "a" * 40}, **results.read(Path(recorded[1]))}
     row = {
         "memory": "keyword",
         "tokens per user": 8123,
@@ -114,14 +114,19 @@ def test_puts_every_table_between_its_markers(
         "situations": [1, 2],
     }
     results.write(tmp_path / "results" / "small.json", small)
-    results.write(tmp_path / "results" / "growth.json", {"rows": [row]})
+    growth = {"made_with": {"commit": "b" * 40}, "rows": [row]}
+    results.write(tmp_path / "results" / "growth.json", growth)
     monkeypatch.chdir(tmp_path)
-    blocks = {"small run": tables(small), "growing history": growth_table({"rows": [row]})}
-    assert blocks["growing history"].endswith("| keyword | 8,123 | 2,000 | 75% | 50% |")
+    assert growth_table(growth).endswith("| keyword | 8,123 | 2,000 | 75% | 50% |")
+    source = "From [results/{0}](results/{0}), made at commit `{1}`.\n\n{2}"
+    blocks = {
+        "small run": source.format("small.json", "a" * 7, tables(small)),
+        "growing history": source.format("growth.json", "b" * 7, growth_table(growth)),
+    }
 
     def page(content: dict[str, str]) -> str:
         marked = (
-            f"<!-- {title}: written by memory-eval table -->\n{text}\n<!-- end of {title} -->\n"
+            f"<!-- {title}: written by memory-eval table -->\n\n{text}\n\n<!-- end of {title} -->\n"
             for title, text in content.items()
         )
         return "before\n" + "between\n".join(marked) + "after\n"

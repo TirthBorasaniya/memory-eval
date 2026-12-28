@@ -8,7 +8,7 @@ import pytest
 from memory_eval import results
 from memory_eval.memories import Name
 from memory_eval.play import Played, Removal
-from memory_eval.report import tables
+from memory_eval.report import TABLES, tables
 from memory_eval.runs import Settings, run
 from tests.scripted import Scripted
 
@@ -51,12 +51,42 @@ def test_a_store_of_all_turns_is_as_large_as_the_history(content: dict[str, Any]
     assert 0 < stored <= 2 * SETTINGS.budget < said
 
 
-def test_the_tables_have_a_row_for_every_memory(content: dict[str, Any]) -> None:
-    overview, losses, situations = tables(content).split("\n\n")
-    assert overview.splitlines()[2] == "| none | 0% | 0% | 0% | 0 of 10 | - | 0 |"
-    assert overview.splitlines()[-1].startswith("| oracle | 100% | 100% | 100% | 0 of 10 | 0 of 4 |")
-    assert [line.split(" | ")[0] for line in losses.splitlines()[2:]] == [f"| {name}" for name in Name][1:]
-    assert situations.splitlines()[-1].startswith("| oracle | 8 of 8 | 0 of 8 |")
+def test_every_table_has_a_row_for_every_memory(content: dict[str, Any]) -> None:
+    blocks = tables(content).split("\n\n")
+    assert blocks[::2] == [f"**{title}**" for title in TABLES]
+    for table in blocks[1::2]:
+        assert [line.split(" | ")[0] for line in table.splitlines()[2:]] == [f"| {name}" for name in Name]
+    # All 32 questions that have an answer are in one of the columns.
+    assert "| oracle | 16 of 16 | 4 of 4 | 6 of 6 | 6 of 6 | 32 of 32 |" in blocks[3]
+
+
+def test_every_number_is_in_its_own_column() -> None:
+    right = {"single": 3, "before": 1, "neighbor": 2, "parts": 4, "current": 7, "history": 8}
+    numbers = {
+        "kept": [1, 10],
+        "stored tokens": [1, 4],
+        "returned": [2, 10],
+        "tokens per question": 1234.4,
+        "right": {"unknown": [9, 9], "forgotten": [9, 9]} | {name: [n, 10] for name, n in right.items()},
+        "causes": {"not returned": 12, "misread": 13, "model": 14},
+        "leaked": [1, 99],
+        "not forgotten": {"on disk": [1, 98], "returned": [2, 98], "answered": [0, 98]},
+        "lost by forgetting": [0, 0],
+        "invented": [4, 97],
+        "without a question": {
+            "reminded": [5, 96],
+            "false alarms": [6, 95],
+            "tokens per situation": 2345.6,
+        },
+    }
+    rows = tables({"memories": {"any": {"numbers": numbers}}}).split("\n\n")[1::2]
+    assert [row.splitlines()[2] for row in rows] == [
+        "| any | 1 of 10 | 25% | 2 of 10 | 1,234 |",
+        "| any | 6 of 30 | 4 of 10 | 7 of 10 | 8 of 10 | 25 of 60 |",
+        "| any | 0 | 12 | 13 | 14 |",
+        "| any | 1 of 99 | 2 of 98 | - | 4 of 97 |",
+        "| any | 5 of 96 | 6 of 95 | 2,346 |",
+    ]
 
 
 @pytest.mark.parametrize("flag", ["on_disk", "on_disk_later", "returned", "returned_later", "answered"])

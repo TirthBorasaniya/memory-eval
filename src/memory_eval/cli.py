@@ -21,7 +21,7 @@ RESULTS = Path("results/small.json")
 GROWTH = Path("results/growth.json")
 RECORDINGS = Path("recordings/small")
 MODELS_VARIABLE = "MEMORY_EVAL_MODELS"
-# What `table` puts into a file, and between which markers.
+# What `table` puts into a file, and the name in the two markers around it.
 BLOCKS = {RESULTS: ("small run", tables), GROWTH: ("growing history", growth_table)}
 
 
@@ -93,23 +93,30 @@ def _gate(options: argparse.Namespace) -> int:
 
 
 def _table(options: argparse.Namespace) -> int:
-    """Print the tables of all results, or put each one into a file between its two markers."""
-    for path, (title, table) in BLOCKS.items():
-        text = table(results.read(path))
-        if options.into is None:
-            print(f"{title}\n\n{text}\n")
-        else:
-            options.into.write_text(
-                put(options.into.read_text(encoding="utf-8"), title, text), encoding="utf-8"
-            )
+    """Print the tables of all results, or put them into a file between their markers."""
+    if options.into is None:
+        print("\n\n".join(_blocks().values()))
+    else:
+        options.into.write_text(fill(options.into.read_text(encoding="utf-8")), encoding="utf-8")
     return 0
 
 
-def put(content: str, title: str, text: str) -> str:
-    """Replace what is between the markers for ``title``."""
-    start, end = f"<!-- {title}: written by memory-eval table -->", f"<!-- end of {title} -->"
-    before, rest = content.split(start)
-    return f"{before}{start}\n{text}\n{end}{rest.split(end)[1]}"
+def fill(page: str) -> str:
+    """Return the page with the current tables between their markers."""
+    for title, text in _blocks().items():
+        start, end = f"<!-- {title}: written by memory-eval table -->", f"<!-- end of {title} -->"
+        before, rest = page.split(start)
+        page = f"{before}{start}\n\n{text}\n\n{end}{rest.split(end)[1]}"
+    return page
+
+
+def _blocks() -> dict[str, str]:
+    blocks = {}
+    for path, (title, table) in BLOCKS.items():
+        content = results.read(path)
+        commit = content["made_with"]["commit"][:7]
+        blocks[title] = f"From [{path}]({path}), made at commit `{commit}`.\n\n{table(content)}"
+    return blocks
 
 
 def _origin(options: argparse.Namespace, context: int, dimensions: int) -> tuple[dict[str, Any], Local]:
