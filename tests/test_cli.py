@@ -117,7 +117,10 @@ def test_puts_every_table_between_its_markers(
     growth = {"made_with": {"commit": "b" * 40}, "rows": [row]}
     results.write(tmp_path / "results" / "growth.json", growth)
     monkeypatch.chdir(tmp_path)
-    assert growth_table(growth).endswith("| keyword | 8,123 | 2,000 | 75% | 50% |")
+    assert growth_table(growth).splitlines()[::2] == [
+        "| Memory | Tokens of history | Budget | Enough for a question | Enough in a situation |",
+        "| keyword | 8,123 | 2,000 | 3 of 4 | 1 of 2 |",
+    ]
     source = "From [results/{0}](results/{0}), made at commit `{1}`.\n\n{2}"
     blocks = {
         "small run": source.format("small.json", "a" * 7, tables(small)),

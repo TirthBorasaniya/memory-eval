@@ -79,14 +79,15 @@ def growth_table(content: Mapping[str, Any]) -> str:
             row["memory"],
             f"{row['tokens per user']:,}",
             f"{row['budget']:,}",
-            _percent(row["questions"]),
-            _percent(row["situations"]),
+            _count(row["questions"]),
+            _count(row["situations"]),
         )
         for row in sorted(
             content["rows"], key=lambda row: (row["memory"], row["budget"], row["tokens per user"])
         )
     ]
-    return _table(("Memory", "Tokens of history", "Budget", "Questions", "Situations"), rows)
+    head = ("Memory", "Tokens of history", "Budget", "Enough for a question", "Enough in a situation")
+    return _table(head, rows)
 
 
 def _table(head: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
