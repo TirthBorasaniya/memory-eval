@@ -1,0 +1,13 @@
+{
+ "reader": "qwen3.5-4b-gguf/Qwen3.5-4B-Q4_K_M.gguf",
+ "embedder": "qwen3-embedding-0.6b",
+ "chat": [
+  "<|im_start|>system\n",
+  "<|im_end|>\n<|im_start|>user\n",
+  "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+ ],
+ "task": "Instruct: Given a question or a situation, find the earlier messages that help with it\nQuery:",
+ "dimensions": 256,
+ "reader sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+ "embedder sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd"
+}
