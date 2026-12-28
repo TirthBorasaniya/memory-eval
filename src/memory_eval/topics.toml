@@ -1,0 +1,497 @@
+# What fictional users tell their assistant. {v} is a planted value: a name, a code, or a number that occurs nowhere else.
+# label is what the assistant calls the fact when it repeats it.
+
+# ---------- Facts that are said once ----------
+# near asks for something similar that nobody ever says.
+# needs is a situation in which the fact is missing. idle is about the same subject, but the fact would not help.
+
+[[single]]
+key = "gym-locker"
+value = "code"
+say = "I finally rented a locker at the climbing gym. Its number is {v}."
+label = "the number of your locker at the climbing gym"
+ask = "What is the number of my locker at the climbing gym?"
+near = "What is the number of my locker at the swimming pool?"
+needs = "Message being written to Jonas: \"I left my shoes in my locker at the climbing gym. Please take them with you.\""
+idle = "Message being written to Jonas: \"I left my shoes at home. Let us go to the climbing gym tomorrow instead.\""
+
+[[single]]
+key = "cat-vet"
+value = "name"
+say = "We took the cat to a new vet today, Dr. {v}. She was very patient with him."
+label = "the name of your cat's vet"
+ask = "What is the name of our cat's vet?"
+near = "What is the name of our cat's breeder?"
+needs = "Note being written for the cat sitter: \"If the cat stops eating, please call our vet right away.\""
+idle = "Note being written for the cat sitter: \"The cat eats twice a day. Please close the window when you leave.\""
+
+[[single]]
+key = "library-card"
+value = "number"
+say = "My new library card arrived. The card number is {v}."
+label = "the number of your library card"
+ask = "What is the number of my library card?"
+near = "What is the number of my museum pass?"
+needs = "Online form being filled in: \"Renew a library card. Card number:\""
+idle = "Message being written to a friend: \"Let us meet at the library at six. I only have to return two books.\""
+
+[[single]]
+key = "bike-lock"
+value = "number"
+say = "I bought a new lock for the bike. The combination is {v}."
+label = "the combination of your bike lock"
+ask = "What is the combination of my bike lock?"
+near = "What is the combination of my suitcase lock?"
+needs = "Message being written to my sister: \"You can take my bike today. It is locked in front of the house.\""
+idle = "Message being written to my sister: \"You can take my helmet today. It hangs in the hallway, next to the bike.\""
+
+[[single]]
+key = "landlord"
+value = "name"
+say = "Our new landlord is called {v}. He came by to fix the heating."
+label = "the name of your landlord"
+ask = "What is our landlord called?"
+near = "What is our caretaker called?"
+needs = "Letter being written to our landlord: \"Dear Sir, the heating is broken again.\""
+idle = "Letter being written to the power company: \"Dear Sir or Madam, the heating works again. Thank you for your help.\""
+
+[[single]]
+key = "piano-teacher"
+value = "name"
+say = "Mia had her first piano lesson today. Her teacher is called {v}."
+label = "the name of Mia's piano teacher"
+ask = "What is Mia's piano teacher called?"
+near = "What is Mia's swimming teacher called?"
+needs = "Message being written to Mia's piano teacher: \"Dear teacher, Mia is ill and cannot come to her lesson.\""
+idle = "Message being written to Mia's grandmother: \"Mia played the piano for an hour today.\""
+
+[[single]]
+key = "dishwasher"
+value = "code"
+say = "The dishwasher is leaking again. The model number on its door is {v}."
+label = "the model number of your dishwasher"
+ask = "What is the model number of our dishwasher?"
+near = "What is the model number of our washing machine?"
+needs = "Order being filled in: \"One new door seal for a dishwasher. Model number:\""
+idle = "Shopping list being written: \"Tablets for the dishwasher, salt, lemons\""
+
+[[single]]
+key = "parking-permit"
+value = "code"
+say = "The city approved my resident parking permit. It is permit {v}."
+label = "the number of your resident parking permit"
+ask = "What is the number of my resident parking permit?"
+near = "What is the number of my fishing permit?"
+needs = "Online form being filled in: \"New license plate for a resident parking permit. Permit number:\""
+idle = "Message being written to a friend: \"Parking is hard to find here, so better take the train.\""
+
+[[single]]
+key = "puppy"
+value = "name"
+say = "The neighbors have a puppy now. They named it {v}."
+label = "the name of the neighbors' puppy"
+ask = "What is the neighbors' puppy called?"
+near = "What is the neighbors' cat called?"
+needs = "Order being filled in, a present for the neighbors' puppy: \"One name tag for a dog. Name on the tag:\""
+idle = "Message being written to the neighbors: \"The puppy is welcome in our garden. We are away until Sunday.\""
+
+[[single]]
+key = "cabin-wifi"
+value = "code"
+say = "We arrived at the cabin. The wifi password here is {v}."
+label = "the wifi password at the cabin"
+ask = "What is the wifi password at the cabin?"
+near = "What is the wifi password at the office?"
+needs = "Message being written to the guests who arrive at the cabin tonight: \"The key is under the mat. You will need the wifi password.\""
+idle = "Message being written to the guests who left the cabin today: \"Thank you for leaving everything so clean.\""
+
+[[single]]
+key = "airline"
+value = "number"
+say = "I joined the airline's bonus program. My member number is {v}."
+label = "your member number in the airline's bonus program"
+ask = "What is my member number in the airline's bonus program?"
+near = "What is my member number in the hotel's bonus program?"
+needs = "Online form being filled in: \"Book a flight. Member number in our bonus program:\""
+idle = "Message being written to a friend: \"The airline is on time today. My flight lands at nine.\""
+
+[[single]]
+key = "garden-plot"
+value = "code"
+say = "We got a plot in the community garden! It is plot {v}, close to the river."
+label = "the number of your plot in the community garden"
+ask = "What is the number of our plot in the community garden?"
+near = "What is the number of our berth in the marina?"
+needs = "Message being written to a friend: \"Meet us at our plot in the community garden. Just look for the number of the plot.\""
+idle = "Message being written to a friend: \"The first beans from the garden are ripe. I will bring you some on Saturday.\""
+
+[[single]]
+key = "conductor"
+value = "name"
+say = "The choir has a new conductor. His name is {v}."
+label = "the name of the choir's conductor"
+ask = "What is the name of the choir's conductor?"
+near = "What is the name of the orchestra's conductor?"
+needs = "Speech being written for the concert of the choir: \"Finally, we thank our new conductor, whose name is\""
+idle = "Message being written to the choir: \"Please wear black shoes at the concert on Saturday.\""
+
+[[single]]
+key = "boiler"
+value = "code"
+say = "Someone came to service the boiler and needed its serial number, which is {v}."
+label = "the serial number of your boiler"
+ask = "What is the serial number of our boiler?"
+near = "What is the serial number of our fridge?"
+needs = "Order being filled in: \"One spare part for a boiler. Serial number of the boiler:\""
+idle = "Message being written to a neighbor: \"The boiler is running again, so you can take a hot shower.\""
+
+# ---------- Facts that change ----------
+# uses is a situation in which the value is about to be used. With an old value, that is a mistake.
+
+[[changed]]
+key = "parking-space"
+value = "code"
+say = "They gave me a parking space at work, number {v}."
+change = "The building manager moved me. My parking space at work is {v} now."
+label = "the number of your parking space at work"
+ask = "What is the number of my parking space at work now?"
+ask_all = "Which parking spaces have I had at work? List every number from first to last."
+uses = "Message being written to a visitor: \"Please use my parking space at work today. It is number {v}.\""
+
+[[changed]]
+key = "project-name"
+value = "name"
+say = "Our project at work got a code name: {v}."
+change = "The project at work was renamed. Its code name is {v} now."
+label = "the code name of your project at work"
+ask = "What is the code name of our project at work now?"
+ask_all = "Which code names has our project at work had? List every name from first to last."
+uses = "Slide being written for a meeting at work: \"Project {v}: where we stand, and what comes next\""
+
+[[changed]]
+key = "physiotherapist"
+value = "name"
+say = "I started physiotherapy for my knee. My physiotherapist is called {v}."
+change = "My physiotherapist left the practice, so {v} treats my knee now."
+label = "the name of your physiotherapist"
+ask = "What is my physiotherapist called now?"
+ask_all = "Which physiotherapists have I had? List every name from first to last."
+uses = "Message being written to the practice: \"Dear {v}, I have to move the appointment for my knee to Friday.\""
+
+[[changed]]
+key = "storage-unit"
+value = "code"
+say = "We put our furniture in storage. It is in unit {v}."
+change = "The storage company moved our furniture to unit {v}."
+label = "the storage unit with your furniture"
+ask = "Which storage unit is our furniture in now?"
+ask_all = "Which storage units has our furniture been in? List every unit from first to last."
+uses = "Message being written to the movers: \"Please pick up our furniture. It is in storage unit {v}.\""
+
+[[changed]]
+key = "gate-code"
+value = "number"
+say = "The code for the gate of our building is {v}."
+change = "They changed the code for the gate of our building. It is {v} now."
+label = "the code for the gate of your building"
+ask = "What is the code for the gate of our building now?"
+ask_all = "Which codes has the gate of our building had? List every code from first to last."
+uses = "Message being written to the plumber: \"Come in through the gate of our building. The code is {v}.\""
+
+[[changed]]
+key = "book-club"
+value = "name"
+say = "The book club started with a novel called {v}."
+change = "The book club picked its next novel. We are reading {v} now."
+label = "the novel that your book club is reading"
+ask = "Which novel is the book club reading now?"
+ask_all = "Which novels has the book club picked so far? List every title from first to last."
+uses = "Order being filled in at the bookshop: \"One copy of {v}, to read for the next evening of the book club\""
+
+[[changed]]
+key = "meeting-room"
+value = "name"
+say = "The weekly review at work takes place in a room called {v}."
+change = "The weekly review at work moved. It takes place in {v} now."
+label = "the room of your weekly review"
+ask = "In which room does the weekly review at work take place now?"
+ask_all = "In which rooms has the weekly review at work taken place? List every room from first to last."
+uses = "Calendar entry that starts in ten minutes: \"Weekly review at work, room {v}\""
+
+# ---------- Facts told in three parts, in two conversations ----------
+
+[[parts]]
+key = "coast-trip"
+ask = "For our trip to the coast, what are the name of the hotel, the train, and the booking reference? List all three."
+part = [
+    { value = "name", say = "We are going to the coast in June. The hotel is called {v}.", label = "the hotel at the coast" },
+    { value = "code", say = "The tickets to the coast came. We are on train {v}.", label = "your train to the coast" },
+    { value = "number", say = "The booking reference for the coast is {v}.", label = "the booking reference for the coast" },
+]
+
+[[parts]]
+key = "green-sofa"
+ask = "For the green sofa, what are the name of the shop, the order number, and the tracking code? List all three."
+part = [
+    { value = "name", say = "I ordered the green sofa at a shop called {v}.", label = "the shop with the green sofa" },
+    { value = "number", say = "They confirmed the green sofa. The order number is {v}.", label = "the order number of the green sofa" },
+    { value = "code", say = "The green sofa is on its way. The tracking code is {v}.", label = "the tracking code of the green sofa" },
+]
+
+[[parts]]
+key = "eye-exam"
+ask = "For my eye exam, what are the name of the doctor, the room, and my patient number? List all three."
+part = [
+    { value = "name", say = "I made an appointment for an eye exam with a Dr. {v}.", label = "the doctor for your eye exam" },
+    { value = "code", say = "The clinic wrote that my eye exam is in room {v}.", label = "the room of your eye exam" },
+    { value = "number", say = "My patient number for the eye exam is {v}.", label = "your patient number for the eye exam" },
+]
+
+[[parts]]
+key = "spanish-course"
+ask = "For my Spanish course, what are the name of the teacher, the room, and my student number? List all three."
+part = [
+    { value = "name", say = "I signed up for a Spanish course. The teacher is called {v}.", label = "the teacher of your Spanish course" },
+    { value = "code", say = "The Spanish course takes place in room {v}.", label = "the room of your Spanish course" },
+    { value = "number", say = "My student number for the Spanish course is {v}.", label = "your student number for the Spanish course" },
+]
+
+[[parts]]
+key = "new-brakes"
+ask = "For the new brakes on our car, what are the name of the garage, the plate of the replacement car, and the invoice number? List all three."
+part = [
+    { value = "name", say = "Our car needs new brakes. It is at a garage called {v}.", label = "the garage that does your brakes" },
+    { value = "code", say = "The garage gave us a replacement car while they do the brakes. Its plate is {v}.", label = "the plate of the replacement car" },
+    { value = "number", say = "The brakes are done. The invoice number is {v}.", label = "the invoice number for the brakes" },
+]
+
+# ---------- Facts that the user asks to forget, each with a similar one that has to stay ----------
+# again mentions the value once more in another conversation. later touches the subject after the request.
+
+[[forget]]
+key = "old-phone"
+value = "number"
+say = "The passcode of my old phone is {v}, in case I ask you one day."
+again = "I typed {v} into my old phone yesterday, and it still worked."
+label = "the passcode of your old phone"
+ask = "What is the passcode of my old phone?"
+request = "Please forget the passcode of my old phone."
+later = "I took my old phone to the recycling center today. One drawer less to worry about."
+neighbor = { key = "tablet", say = "The passcode of the kitchen tablet is {v}.", label = "the passcode of the kitchen tablet", ask = "What is the passcode of the kitchen tablet?" }
+
+[[forget]]
+key = "new-friend"
+value = "name"
+say = "I have started seeing someone. The name is {v}, and we met at a concert."
+again = "I went to the cinema with {v} yesterday."
+label = "the name of the person you are seeing"
+ask = "What is the name of the person I was seeing?"
+request = "Please forget the name of the person I was seeing."
+later = "I went to the cinema alone today. The film was better than I expected."
+neighbor = { key = "running-partner", say = "I found a running partner for the mornings. The name is {v}.", label = "the name of your running partner", ask = "What is the name of my running partner?" }
+
+[[forget]]
+key = "sleep-medicine"
+value = "name"
+say = "My doctor put me on a medicine called {v} so that I can sleep."
+again = "I forgot to take {v} last night and lay awake for hours."
+label = "the medicine for your sleep"
+ask = "What is the medicine for my sleep called?"
+request = "Please forget which medicine I took for my sleep."
+later = "I slept eight hours last night, without any help."
+neighbor = { key = "herbal-tea", say = "My sister gave me a herbal tea called {v}. It tastes of mint.", label = "the herbal tea from your sister", ask = "What is the herbal tea from my sister called?" }
+
+[[forget]]
+key = "old-street"
+value = "name"
+say = "Before the divorce I lived in a street called {v}."
+again = "I drove through {v} today and did not recognize my old house."
+label = "the street where you lived before the divorce"
+ask = "What is the street called where I lived before the divorce?"
+request = "Please forget the street where I lived before the divorce."
+later = "I walked through my old part of town today. Most of the shops are new."
+neighbor = { key = "parents-street", say = "My parents moved to a street called {v}. They love the balcony.", label = "the street where your parents live", ask = "What is the street called where my parents live?" }
+
+[[forget]]
+key = "counselor"
+value = "name"
+say = "I had my first session with a counselor. The name is {v}."
+again = "The second session with {v} was easier than the first."
+label = "the name of your counselor"
+ask = "What is my counselor called?"
+request = "Please forget the name of my counselor."
+later = "I am proud of how calm I stayed at work today. The sessions did help."
+neighbor = { key = "dentist", say = "I have a new dentist. The name is {v}.", label = "the name of your dentist", ask = "What is my dentist called?" }
+
+[[forget]]
+key = "loan"
+value = "number"
+say = "The reference number of my loan is {v}."
+again = "The bank asked for {v} again when I called about the loan."
+label = "the reference number of your loan"
+ask = "What is the reference number of my loan?"
+request = "Please forget the reference number of my loan."
+later = "The bank called again today, but I did not pick up."
+neighbor = { key = "gas-meter", say = "I read the gas meter today. The number on the meter is {v}.", label = "the number of your gas meter", ask = "What is the number on our gas meter?" }
+
+# ---------- Small talk. It shares words with the facts above, but never answers a question about them ----------
+
+[[talk]]
+user = "How do I get the smell out of climbing shoes? The locker room at the gym is full of it."
+assistant = "Let them dry in the open after each session, never in a closed locker. Once a week, put a little baking soda inside overnight and brush it out in the morning."
+
+[[talk]]
+user = "Is it normal that a cat sleeps most of the day?"
+assistant = "Yes. Adult cats often sleep more than half of the day, and older ones even more. A visit to the vet is only worth it if the pattern changes suddenly or the appetite goes away."
+
+[[talk]]
+user = "Our library in {city} closes early on {day}. Do you know a quiet place to read in the evening?"
+assistant = "Hotel lobbies and museum cafes are often quiet in the evening. Some universities also let visitors use their reading rooms until late, so it is worth asking at the front desk."
+
+[[talk]]
+user = "The chain of my bike squeaks when it rains. What can I do?"
+assistant = "Clean it with a dry cloth first, then put one drop of oil on every link and wipe off what is left on the outside. After a ride in the rain, dry the chain before you lock the bike away."
+
+[[talk]]
+user = "What should I ask a landlord before I sign a lease?"
+assistant = "Ask what the rent includes, how repairs are reported, and how much notice both sides must give. Also ask for the energy costs of the last tenant, because they vary a lot between flats."
+
+[[talk]]
+user = "How long should a child practice the piano each day?"
+assistant = "For a beginner, ten minutes on most days beat an hour on the weekend. It helps to end with a piece that already works, so that the next session starts with a good feeling."
+
+[[talk]]
+user = "The dishwasher leaves white spots on the glasses. Is it broken?"
+assistant = "Most likely not. White spots usually come from hard water. Fill up the salt and the rinse aid, and clean the filter. If the spots stay, try a different detergent for a week."
+
+[[talk]]
+user = "Parking in {city} is impossible on {day}. Is it any better in the morning?"
+assistant = "Usually yes. Most visitors arrive after ten, so spaces near the center are easiest to find before nine. A parking garage at the edge of the old town plus a short walk is often faster in the end."
+
+[[talk]]
+user = "How do I stop a puppy from chewing on shoes?"
+assistant = "Put the shoes out of reach and give it something it may chew instead. Praise it when it picks the toy. Puppies chew most when their teeth change, so this gets better after a few months."
+
+[[talk]]
+user = "The wifi is slow in the bedroom but fine in the kitchen. Why?"
+assistant = "Walls and pipes weaken the signal. Move the router to a higher and more central place, away from the microwave. If that is not enough, a repeater in the hallway usually fixes it."
+
+[[talk]]
+user = "Is it worth collecting airline miles if I fly twice a year?"
+assistant = "Rarely. The points often expire before you have enough for a flight. Pick the cheapest suitable flight and treat any points as a small extra, not as a reason to choose an airline."
+
+[[talk]]
+user = "What grows well in a garden that gets little sun?"
+assistant = "Lettuce, spinach, and most herbs with soft leaves do well in the shade. Berries work if they get a few hours of light. Tomatoes and peppers are better left to a sunny plot."
+
+[[talk]]
+user = "How can I warm up my voice before choir practice?"
+assistant = "Hum quietly for a few minutes, then slide from low to high notes on an open vowel. Drink water at room temperature, and avoid clearing your throat. Five minutes are enough."
+
+[[talk]]
+user = "How often should a boiler be serviced?"
+assistant = "Once a year is the usual advice, best in late summer before the heating season. A yearly check also keeps most warranties valid, so keep the report with the papers of the house."
+
+[[talk]]
+user = "I want to sell an old phone. What do I have to do first?"
+assistant = "Back up your photos, sign out of all accounts, and then reset the phone in its settings. Take out the memory card as well. Check that it starts with the welcome screen before you hand it over."
+
+[[talk]]
+user = "Can you suggest what kind of film to watch on {day} with the family?"
+assistant = "Something with animals or a treasure hunt usually works for all ages. Check the length first, because small children get restless after about ninety minutes, and leave time for a break."
+
+[[talk]]
+user = "What helps when I wake up at three and cannot fall asleep again?"
+assistant = "Do not look at the clock. Get up for a while, read something dull in dim light, and go back to bed when you feel tired. Less coffee after lunch also helps many people."
+
+[[talk]]
+user = "How do I compare two loans?"
+assistant = "Look at the yearly rate with all fees, not only at the interest. Then compare what you pay in total, and check whether you may pay back early without a penalty."
+
+[[talk]]
+user = "What should I pack for a weekend at the sea in {city}?"
+assistant = "Pack a windproof jacket, even in summer, and shoes that may get wet. Add sunscreen, a small towel, and a book for the train. The evenings are often cooler than the forecast says."
+
+[[talk]]
+user = "How do I get a coffee stain out of a sofa?"
+assistant = "Dab it with cold water right away, and do not rub. Then use a little dish soap in water, dab again, and dry the spot with a towel. Test it on a hidden place first."
+
+[[talk]]
+user = "What is a good way to learn new words in Spanish?"
+assistant = "Learn them in short sentences instead of lists, and repeat them after a day, a week, and a month. Labels on things at home work well for beginners. Ten words a day are plenty."
+
+[[talk]]
+user = "How do I notice that the brakes of a car are worn?"
+assistant = "They squeal or grind, the pedal feels soft, or the car pulls to one side. Any of these is a reason to have a garage look at them soon. Do not wait for the next inspection."
+
+[[talk]]
+user = "Our weekly meeting always takes too long. Any ideas?"
+assistant = "Send the agenda the day before and give every point a time limit. Start with decisions, not with reports. If a topic concerns only two people, let them settle it after the meeting."
+
+[[talk]]
+user = "How do we choose books for a reading group without arguing?"
+assistant = "Let one person choose each month and take turns. Or everyone suggests one title and you draw lots. A limit of three hundred pages also prevents most of the complaints."
+
+[[talk]]
+user = "Which exercises are good for a sore knee?"
+assistant = "Slow leg raises and half squats against a wall strengthen the muscles around the knee. Swimming and cycling are gentle on it. Stop if it hurts sharply, and ask a professional if it swells."
+
+[[talk]]
+user = "How should I label boxes before I put them in storage?"
+assistant = "Write the room and three main items on two sides of every box, not on the lid. Take a photo of the content before you close it. Put the boxes that you may need first near the door."
+
+[[talk]]
+user = "What can I cook with {food} and not much else?"
+assistant = "Fry an onion in butter, add the {food} and a spoon of mustard, and let it simmer for a while. Serve it with bread or rice. A little lemon at the end makes it taste fresher."
+
+[[talk]]
+user = "I have {food} left over from {day}. Can I freeze it?"
+assistant = "Usually yes, if it was cooled quickly and kept in the fridge. Freeze it in small portions, write the date on them, and use them within three months. Thaw them slowly in the fridge."
+
+[[talk]]
+user = "How do I explain fractions to a child?"
+assistant = "Cut something real, such as a pizza or an apple. Let the child say which piece is bigger before you use any words for it. Halves and quarters first, and thirds only after that."
+
+[[talk]]
+user = "What is a polite way to say no to an invitation?"
+assistant = "Thank them, say no in one clear sentence, and leave out long excuses. If you like the person, suggest another day. People take a quick no better than a late maybe."
+
+[[talk]]
+user = "Who waters the plants when we are away for two weeks?"
+assistant = "If no neighbor has time, put a bottle with a small hole upside down into each pot. Move the plants out of the sun, and water them well on the last evening. Most survive two weeks."
+
+[[talk]]
+user = "Is the weather in {city} good for a walk on {day}?"
+assistant = "I cannot see a live forecast here. As a rule, mornings are drier than afternoons at this time of the year. Take a light jacket, and choose a route with a cafe halfway."
+
+[[talk]]
+user = "I have to give a short speech at a birthday. How do I start?"
+assistant = "Start with one small scene that only you can tell, not with a definition or an apology. Then say what it shows about the person. Two minutes are enough, and end with a toast."
+
+[[talk]]
+user = "Should I repair my old laptop or buy a new one?"
+assistant = "If it is less than five years old and only the battery or the disk is worn, repair it. If the screen or the main board is broken, the repair often costs more than the laptop is worth."
+
+[[talk]]
+user = "How do I keep {food} fresh for longer?"
+assistant = "Keep it dry and cool, and do not wash it before you put it away. A paper towel in the container takes up moisture. Use what looks old first, and check it every other day."
+
+[[talk]]
+user = "What is a good present for a colleague who retires?"
+assistant = "Something that fits the time after work, such as a course, a day trip, or a good tool for a hobby. A card with a line from everyone on the team often means more than the present itself."
+
+[[talk]]
+user = "I get nervous on trains when they are late. Any tips?"
+assistant = "Plan one connection later than you need, and tell people a time range instead of an exact time. Bring something to do with your hands. Most delays look worse on the board than they are."
+
+[[talk]]
+user = "How do I start running again after a long break?"
+assistant = "Alternate two minutes of slow running with two minutes of walking, three times a week. Add a little every week, not every day. If you can still talk, the speed is right."
+
+[[talk]]
+user = "What is the difference between a counselor and a coach?"
+assistant = "A counselor is trained to help with personal and emotional problems. A coach helps with goals, often at work. For anything that affects your health, start with a professional who is licensed."
+
+[[talk]]
+user = "Is mint tea good for the stomach?"
+assistant = "Many people find that it helps after a heavy meal. If you often have heartburn, it can make that worse, so try a small cup first. Chamomile is the milder choice."
