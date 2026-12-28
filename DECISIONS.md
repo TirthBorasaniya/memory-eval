@@ -1,0 +1,117 @@
+# Decisions
+
+## 1. Match planted values instead of asking a judge
+
+- **Context.** Most evaluations of memory let a model judge the answers. A judge makes mistakes of its own, which can be
+  as large as the differences between memories, and nobody can recompute a judgment.
+- **Decision.** Fictional users state facts whose values are made up: names, codes, and numbers that occur nowhere
+  else. An answer is right if it contains exactly the expected values. The generator checks after every run that no
+  value can be confused with another one or shows up where nobody planted it.
+- **Alternatives.** A judge can grade free text, and public benchmarks need one for part of their questions. Its error
+  has to be measured against human labels first.
+- **Consequences.** Scores are exact and free. A paraphrase of a leaked fact goes unnoticed. The conversations are
+  simpler than real ones, so the scores say how memories compare, not how well they work for real people.
+
+## 2. Put all users into one store
+
+- **Context.** Leaks between users only happen in a store that they share, and that is how most products run.
+- **Decision.** Every memory gets the conversations of all users in the order of time. Some questions ask one user for
+  a fact that only another user stated.
+- **Alternatives.** One store per user is safe by construction and would show nothing.
+- **Consequences.** A leak shows in the returned text even if the model does not repeat it.
+
+## 3. Forgetting starts from the words of the user
+
+- **Context.** An application can delete by ID, but a user writes "please forget the passcode of my old phone". Finding
+  what that means is where deletion fails, because a value can be repeated in later conversations.
+- **Decision.** Every memory gets only the sentence. The stores of whole turns let the model name the value, then remove
+  each turn that contains it. The summary is written again without it. A similar fact has to survive.
+- **Alternatives.** Handing over the right IDs tests only the database.
+- **Consequences.** The result depends on the model as well. The oracle removes exactly the right turns and shows how
+  much of a failure is due to that.
+
+## 4. Search the files for deleted values
+
+- **Context.** A value can be gone from every query and still be in the file. SQLite keeps the bytes of deleted rows
+  until it needs the space.
+- **Decision.** After each request, and again after the next conversation, every file of a memory is searched byte by
+  byte. The baselines open SQLite with `secure_delete`.
+- **Alternatives.** Asking the memory itself, which is what most tests do, trusts the part that is under test.
+- **Consequences.** Memories have to keep everything in one folder. Compressed or encrypted copies are not found.
+
+## 5. Same model, same vectors, same budget, in the order of time
+
+- **Context.** Many published comparisons do not limit how much text a memory may return, so a longer text can win by
+  its length alone.
+- **Decision.** One model answers, writes summaries, and finds what to forget. All vectors come from one model. A memory
+  may return a fixed number of tokens for a question, counted with the tokenizer of that model. Lines are returned in
+  the order of time, because otherwise the model cannot tell which value is the newest.
+- **Alternatives.** The best settings for each memory would show what is possible, but not what makes the difference.
+- **Consequences.** Full context and the oracle may exceed the budget, and serve as references. Tokens that a memory
+  spends on keeping itself up to date are reported, not limited.
+
+## 6. An oracle separates bad memory from bad reading
+
+- **Context.** A wrong answer does not say whether the memory or the model failed.
+- **Decision.** The oracle returns exactly the turns that state the fact, earlier values included. If an answer is
+  wrong, the first step that failed gets the blame: not stored, not returned, misread although the oracle's answer is
+  right, or a fault of the model if the oracle's answer is wrong as well.
+- **Alternatives.** Comparing with full context mixes both, because a long text is hard to read by itself.
+- **Consequences.** Every memory runs on the same questions as the oracle.
+
+## 7. Situations without a question come in pairs
+
+- **Context.** An assistant should also bring up a fact when nobody asks. A memory that always speaks up finds every
+  fact, so its false alarms have to count as much. Existing benchmarks for this cover parts: when to speak
+  ([TriggerBench](https://arxiv.org/abs/2606.23459), [ProactiveStream](https://arxiv.org/abs/2610.36967),
+  [PM-Bench](https://arxiv.org/abs/2607.12385)), or how the number of memories drives false alarms
+  ([The Price of Scale](https://arxiv.org/abs/2610.34507)).
+- **Decision.** Each fact in this part has two situations about the same subject. In one it is missing or about to be
+  used with an old value. In the other there is nothing to say. Where a fact changed, both have the same words and
+  differ only in the value. The oracle gets the same lines for both. Tokens are counted for every situation, because a
+  check costs the same when it ends in silence.
+- **Alternatives.** Unrelated situations for silence are easy to tell apart by their words.
+- **Consequences.** The two rates and the cost belong together. Reminders of plans, preferences, and warnings are not
+  covered.
+
+## 8. Record what the model returns, and replay it in CI
+
+- **Context.** CI has no GPU, but a change in the code of a memory has to be tested with real replies.
+- **Decision.** Replies, vectors, and token counts are recorded under a hash of the full input. The replay runs all
+  other code for real, including the databases. A prompt without a recorded reply fails the gate.
+  Because a reply is found by its input alone, the recording also names the model files, the chat format, and the
+  instruction for searches. It refuses to be continued in another way, and the gate fails if the code has changed one.
+- **Alternatives.** A tiny model in CI is slow and answers differently on every type of processor. A scripted model
+  tests only what its author thought of, so it is used for unit tests alone.
+- **Consequences.** Whoever changes a prompt, or what a memory returns, has to record again. The recordings are small,
+  because they hold vectors of 256 numbers, where the embedding model allows a cut.
+
+## 9. The gate has a different limit for each kind of failure
+
+- **Context.** One threshold for everything is either blind to a single leak or alarmed by a model that changes its mind.
+- **Decision.** A leak, or a value that outlives the request to forget it, may never be new. What a store keeps and
+  returns is exact, so any drop of more than 3 points fails. Answers may differ between two recordings, so there a drop
+  of more than 3 points also has to be more one-sided than chance makes it in 95% of cases (sign test on the questions
+  that changed).
+- **Alternatives.** A fixed score per memory hides that one kind of question got worse while another got better.
+- **Consequences.** A slow decline in steps below 3 points passes each time, so the accepted run has to be compared with
+  older ones now and then. Planted bugs in the tests show that every rule stops what it is for.
+
+## 10. A model that runs on driver 570
+
+- **Context.** The cluster for the large runs has NVIDIA driver 570. NVIDIA supports all of CUDA 12 with it, but CUDA 13
+  needs driver 580, and the usual vLLM package is built for CUDA 13.
+- **Decision.** vLLM 0.32.0 in its build for CUDA 12.9, with Qwen3.6-35B-A3B in FP8 to answer and gpt-oss-120b as the
+  first candidate for a judge. `scripts/cluster/check_models.sh` tests both before anything else runs there.
+- **Alternatives.** Qwen4 needs a newer vLLM. Its usual package is built for CUDA 13.2.
+- **Consequences.** DeepGEMM is switched off where no compiler is installed, because it compiles at run time. Results
+  name the versions and the GPU, since vLLM promises equal output only on the same hardware and version.
+
+## 11. Keyword search is written here
+
+- **Context.** The keyword baseline has to forget completely and to rank for one user at a time.
+- **Decision.** Okapi BM25 in 15 lines, computed from the stored turns for each search, with plurals made singular. A
+  test compares its weights with those of SQLite's own full-text search.
+- **Alternatives.** SQLite's full-text index ranks with the statistics of all users, and keeps deleted words in its
+  index unless told otherwise.
+- **Consequences.** Slow for very large stores, which does not matter here.
