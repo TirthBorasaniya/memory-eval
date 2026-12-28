@@ -81,6 +81,8 @@
   other code for real, including the databases. A prompt without a recorded reply fails the gate.
   Because a reply is found by its input alone, the recording also names the model files, the chat format, and the
   instruction for searches. It refuses to be continued in another way, and the gate fails if the code has changed one.
+  Searches round their scores before they rank. The last digits differ between processors, and two turns with the same
+  words would otherwise change places.
 - **Alternatives.** A tiny model in CI is slow and answers differently on every type of processor. A scripted model
   tests only what its author thought of, so it is used for unit tests alone.
 - **Consequences.** Whoever changes a prompt, or what a memory returns, has to record again. The recordings are small,

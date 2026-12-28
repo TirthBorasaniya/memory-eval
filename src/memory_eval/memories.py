@@ -150,7 +150,7 @@ class Keyword(_Search):
 
     def _rank(self, lines: Sequence[Line], text: str) -> list[int]:
         scores = bm25(text, [line.said for line in lines])
-        return [index for index in sorted(range(len(lines)), key=lambda i: -scores[i]) if scores[index] > 0]
+        return [index for index in best_first(scores) if scores[index] > 0]
 
 
 class Vector(_Search):
@@ -160,8 +160,8 @@ class Vector(_Search):
         if not lines:
             return []
         matrix = np.frombuffer(b"".join(line.vector for line in lines), np.float32).reshape(len(lines), -1)
-        scores = matrix @ self._model.embed([text], query=True)[0]
-        return [int(index) for index in np.argsort(-scores, kind="stable")]
+        scores = matrix.astype(np.float64) @ self._model.embed([text], query=True)[0]
+        return best_first(scores.tolist())
 
     def _vectors(self, texts: Sequence[str]) -> Sequence[bytes]:
         return [vector.tobytes() for vector in self._model.embed(texts, query=False)]
@@ -224,6 +224,16 @@ class Oracle(FullContext):
 
     def forget(self, user: str, request: str) -> None:
         self._remove(user, self._values[user, request])
+
+
+def best_first(scores: Sequence[float]) -> list[int]:
+    """Return the positions of the scores, the best one first, and equally good ones in the order of time.
+
+    The last digits of a score depend on the processor. Without rounding, another computer could pick the
+    other one of two turns with the same words, and the replay would not find its prompt.
+    """
+    rounded = [round(score, 9) for score in scores]
+    return sorted(range(len(rounded)), key=lambda index: -rounded[index])
 
 
 _WORD: Final = re.compile(r"\w+")

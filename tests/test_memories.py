@@ -8,7 +8,18 @@ from random import Random
 import pytest
 
 from memory_eval.matching import on_disk
-from memory_eval.memories import FullContext, Keyword, Name, Oracle, Summary, Vector, bm25, build, words
+from memory_eval.memories import (
+    FullContext,
+    Keyword,
+    Name,
+    Oracle,
+    Summary,
+    Vector,
+    best_first,
+    bm25,
+    build,
+    words,
+)
 from memory_eval.model import Prompt, Reply
 from memory_eval.planted import Measure, Session, Turn, plant
 from memory_eval.prompts import READER
@@ -58,6 +69,12 @@ def test_a_rare_word_counts_more_than_a_common_one() -> None:
     scores = bm25("the fish", texts)
     assert max(scores) == scores[3]
     assert bm25("horse", texts) == [0, 0, 0, 0]
+
+
+def test_equally_good_turns_stay_in_the_order_of_time_on_every_processor() -> None:
+    # The sum is one bit larger than 0.3, as if two processors had rounded differently.
+    assert best_first([0.2, 0.1 + 0.2, 0.3, 0.9]) == [3, 1, 2, 0]
+    assert best_first([0.2, 0.3, 0.1 + 0.2, 0.9]) == [3, 1, 2, 0]
     assert bm25("horse", []) == []
 
 
