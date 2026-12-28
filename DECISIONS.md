@@ -109,7 +109,19 @@
 - **Consequences.** DeepGEMM is switched off where no compiler is installed, because it compiles at run time. Results
   name the versions and the GPU, since vLLM promises equal output only on the same hardware and version.
 
-## 11. Keyword search is written here
+## 11. Growing histories are measured without a model
+
+- **Context.** A memory can work for a short history and lose facts in a long one. Dozens of users with over 100,000
+  tokens each are too much for a model on a laptop.
+- **Decision.** The planted facts are mixed into general conversations from LongMemEval, and only the returned text is
+  checked. Conversations that LongMemEval made up for its own users, and the evidence for its questions, are left out,
+  because they could contain facts that look like an answer.
+- **Alternatives.** A model could answer on the cluster, which adds its mistakes with long texts. Filler from a
+  generator would repeat itself.
+- **Consequences.** This shows what a search loses, not what a model misreads. Because every question shares an
+  uncommon word with its answer, both searches stay near the maximum.
+
+## 12. Keyword search is written here
 
 - **Context.** The keyword baseline has to forget completely and to rank for one user at a time.
 - **Decision.** Okapi BM25 in 15 lines, computed from the stored turns for each search, with plurals made singular. A

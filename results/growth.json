@@ -1,0 +1,198 @@
+{
+ "made_with": {
+  "commit": "44c205157625c2d54ea7476bd379bafb32965bec",
+  "started_at": "2026-12-28T17:25:49+00:00",
+  "python": "3.13.16",
+  "machine": "Darwin arm64, 10 cores",
+  "gpu": false,
+  "models": {
+   "reader": "qwen3.5-4b-gguf/Qwen3.5-4B-Q4_K_M.gguf",
+   "embedder": "qwen3-embedding-0.6b",
+   "chat": [
+    "<|im_start|>system\n",
+    "<|im_end|>\n<|im_start|>user\n",
+    "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+   ],
+   "task": "Instruct: Given a question or a situation, find the earlier messages that help with it\nQuery:",
+   "dimensions": 1024,
+   "reader sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+   "embedder sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd"
+  },
+  "filler": {
+   "file": "longmemeval_s_cleaned.json",
+   "sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442"
+  }
+ },
+ "settings": {
+  "users": 60,
+  "seed": 1,
+  "lengths": [
+   8000,
+   32000,
+   128000
+  ],
+  "budgets": [
+   2000,
+   8000
+  ],
+  "dimensions": 1024
+ },
+ "rows": [
+  {
+   "memory": "keyword",
+   "tokens per user": 9473,
+   "budget": 2000,
+   "questions": [
+    958,
+    960
+   ],
+   "situations": [
+    240,
+    240
+   ]
+  },
+  {
+   "memory": "keyword",
+   "tokens per user": 9473,
+   "budget": 8000,
+   "questions": [
+    960,
+    960
+   ],
+   "situations": [
+    240,
+    240
+   ]
+  },
+  {
+   "memory": "vector",
+   "tokens per user": 9473,
+   "budget": 2000,
+   "questions": [
+    960,
+    960
+   ],
+   "situations": [
+    240,
+    240
+   ]
+  },
+  {
+   "memory": "vector",
+   "tokens per user": 9473,
+   "budget": 8000,
+   "questions": [
+    960,
+    960
+   ],
+   "situations": [
+    240,
+    240
+   ]
+  },
+  {
+   "memory": "keyword",
+   "tokens per user": 32664,
+   "budget": 2000,
+   "questions": [
+    956,
+    960
+   ],
+   "situations": [
+    236,
+    240
+   ]
+  },
+  {
+   "memory": "keyword",
+   "tokens per user": 32664,
+   "budget": 8000,
+   "questions": [
+    960,
+    960
+   ],
+   "situations": [
+    240,
+    240
+   ]
+  },
+  {
+   "memory": "vector",
+   "tokens per user": 32664,
+   "budget": 2000,
+   "questions": [
+    960,
+    960
+   ],
+   "situations": [
+    240,
+    240
+   ]
+  },
+  {
+   "memory": "vector",
+   "tokens per user": 32664,
+   "budget": 8000,
+   "questions": [
+    960,
+    960
+   ],
+   "situations": [
+    240,
+    240
+   ]
+  },
+  {
+   "memory": "keyword",
+   "tokens per user": 125741,
+   "budget": 2000,
+   "questions": [
+    953,
+    960
+   ],
+   "situations": [
+    234,
+    240
+   ]
+  },
+  {
+   "memory": "keyword",
+   "tokens per user": 125741,
+   "budget": 8000,
+   "questions": [
+    960,
+    960
+   ],
+   "situations": [
+    235,
+    240
+   ]
+  },
+  {
+   "memory": "vector",
+   "tokens per user": 125741,
+   "budget": 2000,
+   "questions": [
+    960,
+    960
+   ],
+   "situations": [
+    240,
+    240
+   ]
+  },
+  {
+   "memory": "vector",
+   "tokens per user": 125741,
+   "budget": 8000,
+   "questions": [
+    960,
+    960
+   ],
+   "situations": [
+    240,
+    240
+   ]
+  }
+ ]
+}
