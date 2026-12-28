@@ -57,11 +57,13 @@ def main(arguments: list[str]) -> int:
 def check(model: str) -> dict[str, Any]:
     import torch
     import vllm
+    from huggingface_hub import snapshot_download
 
+    # By path, because vLLM asks the internet which version a name stands for, even if it is downloaded.
+    folder = snapshot_download(model, revision=REVISIONS.get(model), local_files_only=True)
     started = time.monotonic()
     llm = vllm.LLM(
-        model=model,
-        revision=REVISIONS.get(model),
+        model=folder,
         max_model_len=CONTEXT,
         gpu_memory_utilization=0.9,
         enable_prefix_caching=True,

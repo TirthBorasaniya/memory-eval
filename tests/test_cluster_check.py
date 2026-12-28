@@ -23,6 +23,7 @@ class Engine:
     def __init__(self, **options: Any) -> None:
         self.reader = Scripted(plant(users=4, seed=1))
         assert options["max_model_len"] == 131_072
+        assert options["model"] == "/downloaded/openai/gpt-oss-120b"
 
     def get_tokenizer(self) -> Any:
         return SimpleNamespace(encode=lambda text: text.split())
@@ -47,6 +48,15 @@ def test_the_check_runs_from_start_to_end(tmp_path: Path, monkeypatch: pytest.Mo
     torch: Any = ModuleType("torch")
     torch.__version__, torch.version = "0", SimpleNamespace(cuda="12.9")
     torch.cuda = SimpleNamespace(get_device_name=lambda: "a GPU")
+    hub: Any = ModuleType("huggingface_hub")
+    asked: list[dict[str, Any]] = []
+
+    def snapshot_download(model: str, **options: Any) -> str:
+        asked.append(options)
+        return f"/downloaded/{model}"
+
+    hub.snapshot_download = snapshot_download
+    monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
     monkeypatch.setitem(sys.modules, "vllm", vllm)
     monkeypatch.setitem(sys.modules, "torch", torch)
     spec = spec_from_file_location("check_models", SCRIPT)
@@ -55,7 +65,12 @@ def test_the_check_runs_from_start_to_end(tmp_path: Path, monkeypatch: pytest.Mo
     script = module_from_spec(spec)
     spec.loader.exec_module(script)
     monkeypatch.setattr(script, "driver", lambda: "570")
+    assert script.main(["--download", "openai/gpt-oss-120b"]) == 0
     assert script.main(["--one", "openai/gpt-oss-120b", str(tmp_path / "out.jsonl")]) == 0
+    # First without the extra copies of the weights, then without the internet, and the same version.
+    assert asked[0]["ignore_patterns"] == ["original/*", "metal/*"]
+    assert asked[1]["local_files_only"] is True
+    assert asked[0]["revision"] == asked[1]["revision"] == script.REVISIONS["openai/gpt-oss-120b"]
     result = json.loads((tmp_path / "out.jsonl").read_text())
     # Each of the four users has 17 questions that can be asked before anything is forgotten.
     assert result["right with the exact evidence"] == [68, 68]
