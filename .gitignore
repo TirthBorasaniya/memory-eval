@@ -1,0 +1,27 @@
+# Benchmarks and models are downloaded, never committed
+/data/
+/models/
+*.gguf
+*.safetensors
+*.db
+
+# Results of the check on a cluster
+check-models-*.jsonl
+memory-eval-check-*.log
+
+# Secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+dist/
+
+# Local tools
+.claude/
