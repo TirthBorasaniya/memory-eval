@@ -99,7 +99,7 @@ def test_the_job_runs_every_memory_and_has_nothing_left_to_do_the_second_time(cl
     job = submit(cluster, "run", "small")
     assert job.returncode == 0, job.stdout + job.stderr
     header, *lines = map(json.loads, (code / "campaign-small.jsonl").read_text().splitlines())
-    assert len(lines) == header["units"] == 28
+    assert len(lines) == len(header["units"]) == 28
     assert all("runs" in line for line in lines)
     assert header["made_with"]["commit"] == COMMIT
     assert header["made_with"]["models"]["vllm"] == "1"

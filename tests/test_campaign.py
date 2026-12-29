@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 
 from memory_eval import campaign, results
-from memory_eval.campaign import Plan, collect, units
+from memory_eval.campaign import Job, Plan, collect, merge, read, share, units
 from memory_eval.cli import main
 from memory_eval.memories import Name
 from memory_eval.model import Prompt, Reply, Vectors
@@ -88,6 +88,64 @@ def test_lists_every_memory_with_every_history_and_the_slowest_first(data: tuple
     assert {unit.case for unit, _ in work if unit.data == "longmemeval"} == develop
 
 
+@pytest.mark.parametrize("parts", [1, 2, 3, 4, 40])
+def test_parts_have_everything_once_and_are_about_equally_long(data: tuple[Path, Path], parts: int) -> None:
+    work = units(Plan(5, 2, 5, (3_000, 9_000), (200,), 2, 1, 2), *data)
+    shares = [share(work, (number, parts)) for number in range(1, parts + 1)]
+    names = [unit.name for part in shares for unit, _ in part]
+    assert sorted(names) == sorted(unit.name for unit, _ in work)
+    length = {(unit.data, unit.case): len(history.sessions) for unit, history in work}
+    loads = []
+    for part in shares:
+        mine = {(unit.data, unit.case) for unit, _ in part}
+        # Every history comes with all memories, and in the order of the whole plan.
+        assert len(part) == len(mine) * len(Name)
+        assert [unit.name for unit, _ in part] == [u.name for u, _ in work if (u.data, u.case) in mine]
+        loads.append(sum(length[case] for case in mine))
+    assert max(loads) - min(loads) <= max(length.values())
+
+
+def write_part(path: Path, part: str, finished: Sequence[str], **more: Any) -> Path:
+    header = {"made_with": MADE_WITH, "plan": {}, "part": part, "units": ["a", "b", "c", "d"]} | more
+    lines = [header, *({"unit": unit, "runs": {}} for unit in finished), {"unit": "a", "failed": "why"}]
+    path.write_text("".join(f"{json.dumps(line)}\n" for line in lines))
+    return path
+
+
+def test_only_parts_that_fit_exactly_are_put_together(tmp_path: Path) -> None:
+    first = write_part(tmp_path / "1", "1/2", ["c", "a"])
+    made_with = MADE_WITH | {"machine": "two", "started_at": "later"}
+    second = write_part(tmp_path / "2", "2/2", ["b", "d"], made_with=made_with)
+    header, lines = merge([first, second])
+    assert [line["unit"] for line in lines] == ["c", "a", "b", "d"]
+    assert header["made_with"]["parts"] == [
+        {"part": "1/2", "started_at": "now", "machine": "one"},
+        {"part": "2/2", "started_at": "later", "machine": "two"},
+    ]
+    assert "part" not in header
+    for outputs, problem in (
+        ([first], "2 of 4 units are missing, such as b"),
+        ([first, first, second], "2 of 4 units are there more than once, such as c"),
+        ([first, write_part(tmp_path / "3", "2/3", ["b"])], "1 of 4 units are missing, such as d"),
+        (
+            [first, write_part(tmp_path / "4", "2/3", ["a", "b", "d"])],
+            "1 of 4 units are there more than once",
+        ),
+        (
+            [first, second, write_part(tmp_path / "5", "1/1", ["e"])],
+            "1 of 4 units are not in the plan, such as e",
+        ),
+        ([first, write_part(tmp_path / "6", "2/2", ["b", "d"], units=["a", "b", "d"])], "different runs"),
+        ([first, write_part(tmp_path / "7", "2/2", ["b", "d"], plan={"seed": 1})], "different runs"),
+        (
+            [first, write_part(tmp_path / "8", "2/2", ["b", "d"], made_with=MADE_WITH | {"commit": "1"})],
+            "different runs",
+        ),
+    ):
+        with pytest.raises(ValueError, match=problem):
+            merge(outputs)
+
+
 @pytest.mark.usefixtures("word_lists")
 def test_goes_on_where_it_was_stopped(
     data: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -98,17 +156,20 @@ def test_goes_on_where_it_was_stopped(
     (tmp_path / "broken").touch()
 
     def go(machine: str = "one") -> int:
-        connect, made_with = partial(Talks, notes), MADE_WITH | {"machine": machine}
-        return campaign.run(PLAN, work, tmp_path / "replies", output, connect, 3, made_with)
+        job = Job(PLAN, work, MADE_WITH | {"machine": machine})
+        return campaign.run(job, tmp_path / "replies", output, partial(Talks, notes), 3)
 
     assert go() == 3
     lines = [json.loads(line) for line in output.read_text().splitlines()]
-    assert (lines[0]["made_with"], lines[0]["units"]) == (MADE_WITH, 21)
+    assert lines[0]["made_with"] == MADE_WITH
+    assert lines[0]["units"] == [unit.name for unit, _ in work]
     failed = {line["unit"] for line in lines[1:] if "failed" in line}
     assert failed == {unit.name for unit, _ in work if unit.memory is Name.MEM0}
     assert all("the model is gone" in line["failed"] for line in lines[1:] if "failed" in line)
     # What is not finished by every memory does not count.
-    assert collect(output)["planted"] == []
+    assert collect(*read(output))["planted"] == []
+    with pytest.raises(ValueError, match="3 of 21 units are missing, such as planted/3000/0/mem0"):
+        merge([output])
 
     # The second time, the job is killed while it writes the last line.
     (tmp_path / "broken").rename(tmp_path / "repaired")
@@ -132,14 +193,14 @@ def test_goes_on_where_it_was_stopped(
             later = case.later if isinstance(case, World) else ()
             exchanges += sum((len(session.turns) + 1) // 2 for session in (*case.sessions, *later))
     assert asked["json"] == exchanges
-    check(collect(output))
+    check(collect(*merge([output])))
     checked: list[Any] = []
     monkeypatch.setattr(results, "verify", lambda _, made_with: checked.append(made_with["commit"]))
     assert main(["collect", str(output), "--results", str(tmp_path / "results" / "campaign.json")]) == 0
     check(results.read(tmp_path / "results" / "campaign.json"))
     assert checked == [MADE_WITH["commit"]]
     with pytest.raises(ValueError, match="belongs to another run"):
-        campaign.run(PLAN, work, tmp_path, output, Speaks, 1, MADE_WITH | {"commit": "1" * 40})
+        campaign.run(Job(PLAN, work, MADE_WITH | {"commit": "1" * 40}), tmp_path, output, Speaks, 1)
 
 
 class Counts(Talks):
@@ -203,7 +264,7 @@ def test_waits_for_a_slow_model_and_gives_up_on_one_that_stands_still(
 
     def go(name: str, seconds: float, pulse: Callable[[], Mapping[str, int]]) -> int:
         connect = partial(hangs, seconds)
-        return campaign.run(PLAN, work[:2], tmp_path, tmp_path / name, connect, 1, MADE_WITH, pulse)
+        return campaign.run(Job(PLAN, work[:2], MADE_WITH), tmp_path, tmp_path / name, connect, 1, pulse)
 
     # Longer than the patience, but something moves all the time.
     assert go("slow", 1.0, moves) == 0
@@ -245,7 +306,7 @@ def test_ends_everything_when_it_cannot_write(
     begun = monotonic()
     connect = partial(hangs_after_the_first, tmp_path / "first")
     with pytest.raises(OSError, match="no space left"):
-        campaign.run(PLAN, work, tmp_path, tmp_path / "output", connect, 2, MADE_WITH)
+        campaign.run(Job(PLAN, work, MADE_WITH), tmp_path, tmp_path / "output", connect, 2)
     assert monotonic() - begun < 8
     assert active_children() == []
 
@@ -260,7 +321,8 @@ def hangs_after_the_first(note: Path) -> Speaks:
 
 def test_a_process_that_is_killed_costs_only_its_own_unit(data: tuple[Path, Path], tmp_path: Path) -> None:
     work = [entry for entry in units(PLAN, *data) if entry[0].memory is Name.NONE][:1]
-    assert campaign.run(PLAN, work, tmp_path, tmp_path / "output", partial(os._exit, 9), 1, MADE_WITH) == 1
+    job = Job(PLAN, work, MADE_WITH)
+    assert campaign.run(job, tmp_path, tmp_path / "output", partial(os._exit, 9), 1) == 1
     line = json.loads((tmp_path / "output").read_text().splitlines()[1])
     assert line == {"unit": work[0][0].name, "failed": "its process ended with code 9"}
 

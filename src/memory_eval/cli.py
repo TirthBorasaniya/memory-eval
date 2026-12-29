@@ -91,27 +91,26 @@ def _campaign(options: argparse.Namespace) -> int:
     dimensions = growth.Settings().dimensions
     connect = partial(Served, options.sockets, options.tokenizer, dimensions, about)
     work = campaign.units(plan, options.longmemeval, options.locomo)
+    job = campaign.Job(plan, work, made_with, options.part)
     instructions = mem0_memory.instructions()
     if options.dry_run:
-        before = campaign.finished(plan, work, options.output, made_with)
-        print(f"{options.plan}: {len(before)} of {len(work)} units are finished, and the others can start")
+        before, mine = campaign.finished(job, options.output), campaign.share(work, options.part)
+        print(f"{options.plan}: {len(before)} of {len(mine)} units are finished, and the others can start")
         return 0
     # vLLM may only continue from where an earlier prompt ended, so one has to end with these instructions,
     # which are longer than what follows them.
     server = connect()
     server.generate(Prompt(instructions, "", "Wait."), 1)
-    failed = campaign.run(
-        plan, work, options.replies, options.output, connect, options.workers, made_with, server.pulse
-    )
-    print(campaign_tables(campaign.collect(options.output)))
+    failed = campaign.run(job, options.replies, options.output, connect, options.workers, server.pulse)
+    print(campaign_tables(campaign.collect(*campaign.read(options.output))))
     if failed:
         print(f"{failed} units failed. Start this again to repeat them.", file=sys.stderr)
     return int(failed > 0)
 
 
 def _collect(options: argparse.Namespace) -> int:
-    """Turn the output of a campaign into a results file, and print its tables."""
-    content = campaign.collect(options.output)
+    """Turn the outputs of all parts of a campaign into a results file, and print its tables."""
+    content = campaign.collect(*campaign.merge(options.output))
     results.verify(Path.cwd(), content["made_with"])
     results.write(options.results, content)
     print(campaign_tables(content))
@@ -218,11 +217,19 @@ def _add_campaign(commands: Any) -> None:
     }.items():
         sub.add_argument(f"--{name}", type=Path, required=True, help=help_text)
     sub.add_argument("--workers", type=int, default=48, help="units at the same time")
+    sub.add_argument("--part", type=_part, default=campaign.WHOLE, metavar="I/N", help="do one of N parts")
     sub.add_argument("--dry-run", action="store_true", help="check all that needs no model, and stop")
     sub = commands.add_parser("collect", help=_collect.__doc__)
     sub.set_defaults(command=_collect)
-    sub.add_argument("output", type=Path)
+    sub.add_argument("output", type=Path, nargs="+", help="the file of every part")
     sub.add_argument("--results", type=Path, default=Path("results/campaign.json"))
+
+
+def _part(text: str) -> campaign.Part:
+    number, _, parts = text.partition("/")
+    if number.isdecimal() and parts.isdecimal() and 1 <= int(number) <= int(parts):
+        return int(number), int(parts)
+    raise argparse.ArgumentTypeError(f"{text} is not a part such as 2/3")
 
 
 if __name__ == "__main__":

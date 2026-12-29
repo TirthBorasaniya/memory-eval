@@ -177,9 +177,13 @@ class _Table:
         self.used: set[str] = set()
         self.entries: dict[str, Mapping[str, Any]] = {}
         if path.exists():
-            for line in path.read_text(encoding="utf-8").splitlines():
+            *lines, rest = path.read_text(encoding="utf-8").split("\n")
+            for line in lines:
                 entry = json.loads(line)
                 self.entries[entry.pop("key")] = entry
+            if rest:
+                # It was being written when the run was stopped. The next entry needs a line of its own.
+                path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
         self.old = frozenset(self.entries)
 
     def add(self, name: str, entry: Mapping[str, Any]) -> None:

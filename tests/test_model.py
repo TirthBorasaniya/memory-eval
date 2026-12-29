@@ -75,6 +75,17 @@ def test_continues_where_it_was_stopped(tmp_path: Path) -> None:
     assert third.replies == {"used": 1, "recorded before": 1}
 
 
+def test_goes_on_after_a_line_that_was_not_finished(tmp_path: Path) -> None:
+    Recorded(tmp_path, Counts()).count(["a", "b"])
+    file = tmp_path / "counts.jsonl"
+    text = file.read_text()
+    file.write_text(text[:-5])
+    source = Counts()
+    assert Recorded(tmp_path, source).count(["a", "b"]) == [1, 1]
+    assert source.asked == ["b"]
+    assert file.read_text() == text
+
+
 def test_never_mixes_replies_of_two_models(tmp_path: Path) -> None:
     first, other = Counts(), Counts()
     first.identity, other.identity = {"model": "a", "task": "find"}, {"model": "a", "task": "search"}

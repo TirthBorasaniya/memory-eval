@@ -1,7 +1,8 @@
 """Runs every memory on every history, many at a time, for a cluster with a served model.
 
 The work is split into units: one memory with one history, at every budget. Each finished unit adds a line to
-the output, and every reply of the model is kept, so a job that was stopped can go on where it was.
+the output, and every reply of the model is kept, so a job that was stopped can go on where it was. Several
+jobs can share a plan. Each one takes a part of the histories, and ``merge`` puts their outputs together.
 """
 
 import json
@@ -75,6 +76,9 @@ class Unit:
 
 
 type Work = tuple[Unit, World | History]
+# Which of how many parts, counted from 1.
+type Part = tuple[int, int]
+WHOLE: Final[Part] = (1, 1)
 
 
 def units(plan: Plan, longmemeval_file: Path, locomo_file: Path) -> list[Work]:
@@ -96,42 +100,68 @@ def units(plan: Plan, longmemeval_file: Path, locomo_file: Path) -> list[Work]:
     for history in islice(locomo(locomo_file), plan.locomo):
         some = replace(history, questions=history.questions[: plan.locomo_questions])
         cases.append((LOCOMO, history.user, some))
-    cases.sort(key=lambda case: -sum(len(line) for session in case[2].sessions for line in session.lines))
+    cases.sort(key=lambda case: -len(case[2].sessions))
     slow = (Name.SUMMARY, Name.MEM0)
     names = [*slow, *(name for name in Name if name not in slow)]
     return [(Unit(data, case, name), content) for name in names for data, case, content in cases]
 
 
+def share(work: Sequence[Work], part: Part) -> list[Work]:
+    """Pick the work for one of several jobs.
+
+    A history goes to one job with all memories, so that every part can be compared on its own. It goes to the
+    one that has the fewest conversations so far, because their number decides how long a history takes.
+    """
+    number, parts = part
+    load, mine = [0] * parts, set()
+    for case, history in {(unit.data, unit.case): history for unit, history in work}.items():
+        least = load.index(min(load))
+        load[least] += len(history.sessions)
+        if least == number - 1:
+            mine.add(case)
+    return [(unit, history) for unit, history in work if (unit.data, unit.case) in mine]
+
+
+@dataclass(frozen=True, slots=True)
+class Job:
+    """What one of several jobs has to do, and what describes its results."""
+
+    plan: Plan
+    # Everything that the plan consists of, and not only this part.
+    work: Sequence[Work]
+    made_with: Mapping[str, Any]
+    part: Part = WHOLE
+
+
 def run(
-    plan: Plan,
-    work: Sequence[Work],
+    job: Job,
     replies: Path,
     output: Path,
     connect: Callable[[], Model],
     workers: int,
-    made_with: Mapping[str, Any],
     pulse: Callable[[], Mapping[str, int]] = dict,
 ) -> int:
     """Do what is not in the output yet, and return how many units failed. Each one connects to the model.
 
     ``pulse`` counts what the model has done for all of them. If that stands still, the run gives up.
     """
-    before = finished(plan, work, output, made_with)
+    before = finished(job, output)
     # Leaves out the line that was being written when the last job was stopped. The old file stays until the
     # new one is complete, because the same can happen to this job.
-    lines = _lines(output) if output.exists() else [_header(plan, work, made_with)]
-    part = output.with_name(f"{output.name}.part")
+    lines = _lines(output) if output.exists() else [_header(job)]
+    new = output.with_name(f"{output.name}.new")
     text = "".join(f"{json.dumps(line, ensure_ascii=False)}\n" for line in lines)
-    part.write_text(text, encoding="utf-8")
-    part.replace(output)
-    waiting = [(unit, case) for unit, case in work if unit.name not in before]
-    log.info("%d of %d units are left", len(waiting), len(work))
+    new.write_text(text, encoding="utf-8")
+    new.replace(output)
+    mine = share(job.work, job.part)
+    waiting = [(unit, case) for unit, case in mine if unit.name not in before]
+    log.info("%d of %d units are left", len(waiting), len(mine))
     done, failed, begun = 0, 0, set[str]()
 
     def do(unit: Unit, case: World | History) -> dict[str, Any]:
         begun.add(unit.name)
         try:
-            return _apart(unit, case, plan.budgets, replies, connect)
+            return _apart(unit, case, job.plan.budgets, replies, connect)
         finally:
             begun.remove(unit.name)
 
@@ -241,27 +271,35 @@ def _report(sender: Connection, unit: Unit, *rest: Any) -> None:
     sender.send(line)
 
 
-def finished(plan: Plan, work: Sequence[Work], output: Path, made_with: Mapping[str, Any]) -> set[str]:
+def finished(job: Job, output: Path) -> set[str]:
     """Return the names of the units that are in the output. Refuses to mix two runs in one file."""
     if not output.exists():
         return set()
-    old, *lines = _lines(output)
-    new = _header(plan, work, made_with)
-    for header in (old, new):
-        # Another job can start on another computer. The GPU is part of what describes the models.
-        for changing in ("started_at", "machine"):
-            header["made_with"].pop(changing, None)
-    if old != new:
+    header, *lines = _lines(output)
+    if _lasting(header) != _lasting(_header(job)):
         raise ValueError(f"{output} belongs to another run, so move it away or choose another file")
     return {line["unit"] for line in lines if "runs" in line}
 
 
-def _header(plan: Plan, work: Sequence[Work], made_with: Mapping[str, Any]) -> dict[str, Any]:
-    """Describe a run as it is read from a file."""
-    header: dict[str, Any] = json.loads(
-        json.dumps({"made_with": dict(made_with), "plan": asdict(plan), "units": len(work)})
-    )
-    return header
+def _header(job: Job) -> dict[str, Any]:
+    """Describe a run as it is read from a file. Every part names all units, so that none can be missed."""
+    header = {
+        "made_with": dict(job.made_with),
+        "plan": asdict(job.plan),
+        "part": "/".join(map(str, job.part)),
+        "units": [unit.name for unit, _ in job.work],
+    }
+    read: dict[str, Any] = json.loads(json.dumps(header))
+    return read
+
+
+def _lasting(header: Mapping[str, Any]) -> dict[str, Any]:
+    """Leave out what is different if a job starts again on another computer.
+
+    The GPU has to be the same. It is part of what describes the models.
+    """
+    made_with = {k: v for k, v in header["made_with"].items() if k not in ("started_at", "machine")}
+    return {**header, "made_with": made_with}
 
 
 def _add(output: Path, line: Mapping[str, Any]) -> None:
@@ -350,9 +388,47 @@ def _summarize_ahead(case: World | History, budgets: Sequence[int], model: Model
             chain.result()
 
 
-def collect(output: Path) -> dict[str, Any]:
-    """Turn the lines into numbers. Only histories that every memory has finished count."""
+def merge(outputs: Sequence[Path]) -> tuple[dict[str, Any], list[Any]]:
+    """Put the outputs of all parts together, and return the header and the lines of the whole run.
+
+    Refuses parts of different runs, units that are missing, and units that came twice.
+    """
+    headers, lines = [], []
+    for output in outputs:
+        header, *found = _lines(output)
+        headers.append(header)
+        lines += [line for line in found if "runs" in line]
+        if {**_lasting(header), "part": ""} != {**_lasting(headers[0]), "part": ""}:
+            raise ValueError(f"{output} and {outputs[0]} belong to different runs")
+    units, count = headers[0]["units"], Counter(line["unit"] for line in lines)
+    for problem, names in {
+        "missing": [name for name in units if name not in count],
+        "there more than once": [name for name in count if count[name] > 1],
+        "not in the plan": sorted(count.keys() - set(units)),
+    }.items():
+        if names:
+            raise ValueError(f"{len(names)} of {len(units)} units are {problem}, such as {names[0]}")
+    parts = [
+        {
+            "part": header["part"],
+            **{name: header["made_with"].get(name) for name in ("started_at", "machine")},
+        }
+        for header in headers
+    ]
+    whole = _lasting(headers[0])
+    del whole["part"]
+    whole["made_with"]["parts"] = parts
+    return whole, lines
+
+
+def read(output: Path) -> tuple[dict[str, Any], list[Any]]:
+    """Return the header and the lines of a single part, finished or not."""
     header, *lines = _lines(output)
+    return header, lines
+
+
+def collect(header: Mapping[str, Any], lines: Sequence[Any]) -> dict[str, Any]:
+    """Turn the lines into numbers. Only histories that every memory has finished count."""
     finished: dict[tuple[str, str], dict[Name, Any]] = {}
     for line in lines:
         if "runs" in line:
@@ -376,7 +452,8 @@ def collect(output: Path) -> dict[str, Any]:
     }
     done = [line for line in lines if "runs" in line]
     read = {part: sum(line["prompt tokens"][part] for line in done) for part in ("read", "reused")}
-    return {**header, "finished": len(done), "prompt tokens": read, PLANTED: planted, **public}
+    counts = {"units": len(header["units"]), "finished": len(done), "prompt tokens": read}
+    return {**header, **counts, PLANTED: planted, **public}
 
 
 def _at(line: Mapping[str, Any], budget: int) -> dict[str, Any]:
