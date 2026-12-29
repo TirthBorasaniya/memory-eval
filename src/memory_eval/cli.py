@@ -85,9 +85,14 @@ def _campaign(options: argparse.Namespace) -> int:
     dimensions = growth.Settings().dimensions
     connect = partial(Served, options.sockets, options.tokenizer, dimensions, about)
     work = campaign.units(plan, options.longmemeval, options.locomo)
+    instructions = mem0_memory.instructions()
+    if options.dry_run:
+        before = campaign.finished(plan, work, options.output, made_with)
+        print(f"{options.plan}: {len(before)} of {len(work)} units are finished, and the others can start")
+        return 0
     # vLLM may only continue from where an earlier prompt ended, so one has to end with these instructions,
     # which are longer than what follows them.
-    connect().generate(Prompt(mem0_memory.instructions(), "", "Wait."), 1)
+    connect().generate(Prompt(instructions, "", "Wait."), 1)
     failed = campaign.run(plan, work, options.replies, options.output, connect, options.workers, made_with)
     print(campaign_tables(campaign.collect(options.output)))
     if failed:
@@ -203,6 +208,7 @@ def _add_campaign(commands: Any) -> None:
     }.items():
         sub.add_argument(f"--{name}", type=Path, required=True, help=help_text)
     sub.add_argument("--workers", type=int, default=48, help="units at the same time")
+    sub.add_argument("--dry-run", action="store_true", help="check all that needs no model, and stop")
     sub = commands.add_parser("collect", help=_collect.__doc__)
     sub.set_defaults(command=_collect)
     sub.add_argument("output", type=Path)

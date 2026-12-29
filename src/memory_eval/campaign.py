@@ -103,8 +103,15 @@ def run(
     made_with: Mapping[str, Any],
 ) -> int:
     """Do what is not in the output yet, and return how many units failed. Each one connects to the model."""
-    done = _begin(output, {"made_with": dict(made_with), "plan": asdict(plan), "units": len(work)})
-    waiting = [(unit, case) for unit, case in work if unit.name not in done]
+    before = finished(plan, work, output, made_with)
+    # Leaves out the line that was being written when the last job was stopped. The old file stays until the
+    # new one is complete, because the same can happen to this job.
+    lines = _lines(output) if output.exists() else [_header(plan, work, made_with)]
+    part = output.with_name(f"{output.name}.part")
+    text = "".join(f"{json.dumps(line, ensure_ascii=False)}\n" for line in lines)
+    part.write_text(text, encoding="utf-8")
+    part.replace(output)
+    waiting = [(unit, case) for unit, case in work if unit.name not in before]
     log.info("%d of %d units are left", len(waiting), len(work))
     failed = 0
     with ThreadPoolExecutor(workers) as pool:
@@ -146,22 +153,27 @@ def _report(sender: Connection, unit: Unit, *rest: Any) -> None:
     sender.send(line)
 
 
-def _begin(output: Path, header: Mapping[str, Any]) -> set[str]:
-    """Return the names of the units that are finished. Refuses to mix two runs in one file."""
-    header = json.loads(json.dumps(header))
+def finished(plan: Plan, work: Sequence[Work], output: Path, made_with: Mapping[str, Any]) -> set[str]:
+    """Return the names of the units that are in the output. Refuses to mix two runs in one file."""
     if not output.exists():
-        _add(output, header)
         return set()
     old, *lines = _lines(output)
-    # Without the line that was being written when the job was stopped.
-    output.write_text("".join(f"{json.dumps(line, ensure_ascii=False)}\n" for line in (old, *lines)))
-    for entry in (old, header):
+    new = _header(plan, work, made_with)
+    for header in (old, new):
         # Another job can start on another computer. The GPU is part of what describes the models.
         for changing in ("started_at", "machine"):
-            entry["made_with"].pop(changing, None)
-    if old != header:
-        raise ValueError(f"{output} belongs to another run, so choose another file")
+            header["made_with"].pop(changing, None)
+    if old != new:
+        raise ValueError(f"{output} belongs to another run, so move it away or choose another file")
     return {line["unit"] for line in lines if "runs" in line}
+
+
+def _header(plan: Plan, work: Sequence[Work], made_with: Mapping[str, Any]) -> dict[str, Any]:
+    """Describe a run as it is read from a file."""
+    header: dict[str, Any] = json.loads(
+        json.dumps({"made_with": dict(made_with), "plan": asdict(plan), "units": len(work)})
+    )
+    return header
 
 
 def _add(output: Path, line: Mapping[str, Any]) -> None:
