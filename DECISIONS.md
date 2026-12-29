@@ -106,9 +106,10 @@
 - **Decision.** vLLM 0.32.0 in its build for CUDA 12.9, with Qwen3.6-35B-A3B in FP8 to answer and gpt-oss-120b as the
   first candidate for a judge. `scripts/cluster/check_models.sh` tests both before anything else runs there.
 - **Alternatives.** Qwen4 needs a newer vLLM. Its usual package is built for CUDA 13.2.
-- **Consequences.** DeepGEMM and the sampler of FlashInfer compile at run time. The first is switched off where no
-  compiler is installed. The second always is: vLLM tries it at the start, but greedy replies never use it. Results
-  name the versions and the GPU, since vLLM promises equal output only on the same hardware and version.
+- **Consequences.** DeepGEMM and the sampler of FlashInfer compile at run time. The first is switched off where nvcc is
+  missing. The second always is, because it also needs ninja, which the nodes do not have. vLLM tries it at the start,
+  but greedy replies never use it. Results name the versions and the GPU, since vLLM promises equal output only on the
+  same hardware and version.
 
 ## 11. Growing histories are measured without a model
 

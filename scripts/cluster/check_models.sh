@@ -44,8 +44,8 @@ if [ "$step" = prepare ]; then
 fi
 
 export HF_HUB_OFFLINE=1
-# vLLM tries out its sampler when it starts. The one from FlashInfer is compiled with nvcc at that moment, which
-# fails on a node without a compiler. The check takes the most likely token and needs no sampler.
+# vLLM tries out its sampler when it starts. The one from FlashInfer is compiled at that moment, with nvcc and
+# ninja, and stops everything if one of them is missing. The check takes the most likely token and needs no sampler.
 export VLLM_USE_FLASHINFER_SAMPLER=0
 # On an H200, FP8 models use DeepGEMM, which compiles with nvcc at run time. Without nvcc, vLLM has other code.
 if ! command -v nvcc > /dev/null; then
