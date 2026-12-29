@@ -2,7 +2,7 @@
 
 import math
 import sqlite3
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from contextlib import closing
 from dataclasses import dataclass
@@ -15,7 +15,7 @@ import numpy as np
 
 from memory_eval.matching import declined, find, keys, words
 from memory_eval.model import Model
-from memory_eval.planted import Session, World
+from memory_eval.planted import Request, Session
 from memory_eval.prompts import ERASE, FIND, UPDATE, ask, rewrite
 
 
@@ -41,6 +41,24 @@ class Memory(Protocol):
     def close(self) -> None:
         """Let go of open files."""
         ...
+
+
+class Asked(Protocol):
+    @property
+    def user(self) -> str: ...
+    @property
+    def text(self) -> str: ...
+    @property
+    def evidence(self) -> Sequence[str]: ...
+
+
+class Known(Protocol):
+    """What the oracle is told: the turns behind each question, and the value behind each request."""
+
+    @property
+    def questions(self) -> Sequence[Asked]: ...
+    @property
+    def requests(self) -> Sequence[Request]: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -215,17 +233,16 @@ class Oracle(FullContext):
     What goes wrong with this memory is the fault of the model that reads it.
     """
 
-    def __init__(self, folder: Path, model: Model, budget: int, world: World) -> None:
+    def __init__(self, folder: Path, model: Model, budget: int, known: Known) -> None:
         super().__init__(folder, model, budget)
-        self._evidence: dict[tuple[str, str], frozenset[str]] = {}
-        for question in world.questions:
-            # A question about a forgotten fact has no evidence, but the one before it had.
-            if question.evidence:
-                self._evidence[question.user, question.text] = frozenset(question.evidence)
-        self._values = {(request.user, request.text): request.value for request in world.requests}
+        self._evidence: defaultdict[tuple[str, str], set[str]] = defaultdict(set)
+        for question in known.questions:
+            # The same question can come twice. About a forgotten fact, only one of them has evidence.
+            self._evidence[question.user, question.text].update(question.evidence)
+        self._values = {(request.user, request.text): request.value for request in known.requests}
 
     def recall(self, user: str, text: str) -> str:
-        wanted = self._evidence.get((user, text), frozenset())
+        wanted = self._evidence[user, text]
         return "\n".join(line.text for line in self._lines(user) if line.id in wanted)
 
     def forget(self, user: str, request: str) -> None:
@@ -301,10 +318,10 @@ _KINDS: Final[Mapping[Name, Callable[[Path, Model, int], Memory]]] = {
 }
 
 
-def build(name: Name, folder: Path, model: Model, budget: int, world: World) -> Memory:
+def build(name: Name, folder: Path, model: Model, budget: int, known: Known) -> Memory:
     folder.mkdir(parents=True)
     if name is Name.ORACLE:
-        return Oracle(folder, model, budget, world)
+        return Oracle(folder, model, budget, known)
     if name is Name.MEM0:
         # Its packages are only there with the extra of the same name.
         from memory_eval.mem0_memory import Mem0

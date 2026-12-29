@@ -162,3 +162,20 @@
 - **Consequences.** The instructions of Mem0 alone have over 8,000 tokens, so it needs a larger model than the recorded
   run for CI uses. To forget something, the model names the value and Mem0 deletes every memory that contains it, like
   the other stores. What Mem0 keeps in its history afterwards counts as not forgotten.
+
+## 15. Answers to public questions are settled by exact match or left open
+
+- **Context.** The questions of LongMemEval and LoCoMo have answers in free text, and their authors let a model judge
+  them. An [audit of LoCoMo](https://github.com/dial481/locomo-audit) found that such a judge accepted 63% of answers
+  that were vague and wrong on purpose, and that 99 of 1,540 expected answers are wrong themselves.
+- **Decision.** The model is asked for the shortest answer. It counts as right only if it has the expected words in
+  their order and at most three others. Everything else is reported as open, except for NOT STATED.
+  - Of LongMemEval, 100 questions are for development, a fixed fifth of every kind. The other 400 stay sealed until one
+    final run.
+  - Category 5 of LoCoMo is left out, because 444 of its 446 questions come without an answer.
+  - Questions that somebody has called wrong are listed by name in `disputed.toml`. Results are given with and without
+    them.
+- **Alternatives.** A judge settles every answer, but its error has to be measured against human labels first. The share
+  of common words gives every answer a number, but nobody can say how many of them are right.
+- **Consequences.** The share of right answers is a lower bound until a judge has looked at the open ones. Whether the
+  evidence was returned is only known for memories that return turns as they were said.
