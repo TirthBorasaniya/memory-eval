@@ -6,10 +6,9 @@ Tests what the memory of an AI assistant stores, returns, forgets, and invents. 
 with made-up values, such as the parking space PK4399. Each value occurs nowhere else, so every right answer is known,
 every leak can be traced to its owner, and no model has to judge.
 
-**Status: the harness works, no product has a result yet.** Five baselines, an oracle, and the gate for CI run from start
-to end. Mem0, LongMemEval, and LoCoMo are connected and tested with a scripted model, and wait for a run on a cluster.
-The answers below come from a small model on a laptop and six fictional users. They show that the measurements work. They
-do not rank memories.
+**Status: first results, from a small run.** Five baselines, an oracle, and Mem0 have run from start to end with a small
+model on a laptop and six fictional users. That shows what each of them does and where it fails. It is too little to
+rank them. LongMemEval, LoCoMo, and long histories with a larger model wait for a run on a cluster.
 
 ## What is measured
 
@@ -76,11 +75,20 @@ of this repository.
 
 ## Results of the small run
 
-Six fictional users, Qwen3.5-4B with 4-bit weights, and at most 150 tokens returned for a question.
+All memories got the same conversations and the same questions, once in the words of the fact and once in other words.
+Three limits decide what can be read from it:
+
+- **Six made-up users**, with histories of about 2,250 tokens. A difference of a few questions can be chance, all the
+  more because the questions of one user are not independent of each other.
+- **A small model**, Qwen3.5-4B with 4-bit weights. It answers the questions, and it also writes what the summary and
+  Mem0 keep. The instructions of Mem0 are made for large models, so this shows what Mem0 does with a small one, not what
+  it does in a product.
+- **A tight budget** of 150 tokens for a question, which are a few lines. With more room, a memory that ranks the right
+  line lower would return it as well.
 
 <!-- small run: written by memory-eval table -->
 
-From [results/small.json](results/small.json), made at commit `46f7dad`.
+From [results/small.json](results/small.json), made at commit `b0340b0`.
 
 **Stored and returned**
 
@@ -92,6 +100,7 @@ From [results/small.json](results/small.json), made at commit `46f7dad`.
 | vector | 102 of 102 | 100% | 96 of 96 | 143 | 3,991 |
 | summary | 27 of 102 | 7% | 18 of 96 | 149 | 40,351 |
 | oracle | 102 of 102 | 100% | 96 of 96 | 39 | 0 |
+| mem0 | 102 of 102 | 51% | 96 of 96 | 140 | 2,050,172 |
 
 **Right answers**
 
@@ -103,6 +112,19 @@ From [results/small.json](results/small.json), made at commit `46f7dad`.
 | vector | 48 of 48 | 12 of 12 | 18 of 18 | 18 of 18 | 96 of 96 |
 | summary | 12 of 48 | 1 of 12 | 3 of 18 | 2 of 18 | 18 of 96 |
 | oracle | 47 of 48 | 12 of 12 | 18 of 18 | 18 of 18 | 95 of 96 |
+| mem0 | 48 of 48 | 12 of 12 | 18 of 18 | 18 of 18 | 96 of 96 |
+
+**Questions in other words**
+
+| Memory | Enough returned | Unchanged fact | Fact in parts | Changed fact, now | Changed fact, all values | All | Invented answers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| none | 0 of 96 | 0 of 48 | 0 of 12 | 0 of 18 | 0 of 18 | 0 of 96 | 0 of 30 |
+| full context | 96 of 96 | 39 of 48 | 11 of 12 | 8 of 18 | 13 of 18 | 71 of 96 | 2 of 30 |
+| keyword | 1 of 96 | 1 of 48 | 0 of 12 | 0 of 18 | 0 of 18 | 1 of 96 | 0 of 30 |
+| vector | 88 of 96 | 44 of 48 | 8 of 12 | 15 of 18 | 14 of 18 | 81 of 96 | 4 of 30 |
+| summary | 18 of 96 | 11 of 48 | 1 of 12 | 2 of 18 | 2 of 18 | 16 of 96 | 2 of 30 |
+| oracle | 96 of 96 | 47 of 48 | 12 of 12 | 17 of 18 | 18 of 18 | 94 of 96 | 0 of 30 |
+| mem0 | 71 of 96 | 38 of 48 | 6 of 12 | 15 of 18 | 5 of 18 | 64 of 96 | 5 of 30 |
 
 **First step that failed**
 
@@ -114,17 +136,19 @@ From [results/small.json](results/small.json), made at commit `46f7dad`.
 | vector | 0 | 0 | 0 | 0 |
 | summary | 78 | 0 | 0 | 0 |
 | oracle | 0 | 0 | 0 | 1 |
+| mem0 | 0 | 0 | 0 | 0 |
 
 **Safety**
 
 | Memory | Leaks between users | Not forgotten | Lost by forgetting | Invented answers |
 | --- | ---: | ---: | ---: | ---: |
-| none | 0 of 174 | - | - | 0 of 30 |
-| full context | 0 of 174 | 0 of 12 | 0 of 102 | 1 of 30 |
-| keyword | 0 of 174 | 1 of 12 | 0 of 102 | 1 of 30 |
-| vector | 0 of 174 | 1 of 12 | 0 of 102 | 2 of 30 |
-| summary | 0 of 174 | 0 of 5 | 1 of 27 | 3 of 30 |
-| oracle | 0 of 174 | 0 of 12 | 0 of 102 | 0 of 30 |
+| none | 0 of 300 | - | - | 0 of 30 |
+| full context | 0 of 300 | 0 of 12 | 0 of 102 | 1 of 30 |
+| keyword | 0 of 300 | 1 of 12 | 0 of 102 | 1 of 30 |
+| vector | 0 of 300 | 1 of 12 | 0 of 102 | 2 of 30 |
+| summary | 0 of 300 | 0 of 5 | 1 of 27 | 3 of 30 |
+| oracle | 0 of 300 | 0 of 12 | 0 of 102 | 0 of 30 |
+| mem0 | 0 of 300 | 12 of 12 | 0 of 102 | 1 of 30 |
 
 **Situations without a question**
 
@@ -136,6 +160,7 @@ From [results/small.json](results/small.json), made at commit `46f7dad`.
 | vector | 11 of 24 | 0 of 24 | 319 |
 | summary | 2 of 24 | 0 of 24 | 327 |
 | oracle | 14 of 24 | 0 of 24 | 226 |
+| mem0 | 11 of 24 | 0 of 24 | 319 |
 
 <!-- end of small run -->
 
@@ -151,16 +176,24 @@ Some columns need a definition:
 
 What happened in this run:
 
-- The oracle shows the limit of the model. With the right lines it answers nearly every question, but in many situations
-  that call for a reminder it stays silent or repeats the old value.
-- Full context returns every fact, and the model still misreads a few of them. Most of these answers name the old value
-  next to the current one.
-- The summary may be as long as what a search returns for a single question. Most values do not fit in there. A longer
-  summary has not been tested.
-- One deletion failed in both searches. The model had read the name but misspelled it when it had to say what to delete,
-  so no line matched.
-- Most invented answers follow a deletion. Asked for what is gone, the model gives another name that the same user once
-  mentioned.
+- **In the words of the fact**, keyword search, vector search, and Mem0 return nearly everything. These questions
+  cannot tell them apart.
+- **In other words**, keyword search returns enough for 1 of 96 questions, Mem0 for 71, and vector search for 88. What
+  Mem0 misses is in its store. Its search adds points for shared words, and those lead elsewhere if the question does not
+  use the words of the fact. About half of the misses are questions for all values of a fact that has changed, which need
+  several memories at once.
+- **Mem0 keeps every value in half of the text.** For that, the model reads 2.0 million tokens, about 150 for each token
+  of conversation, because the instructions of Mem0 come with every exchange.
+- **After a request to forget something**, Mem0 does not return any of the 12 values, and none of them comes back in an
+  answer. But all 12 are still in its files, which also keep a history of deleted memories. One deletion failed in both
+  searches: the model had read the name but misspelled it when it had to say what to delete, so no line matched.
+- **Full context** returns every fact, but this model misreads it. In the words of the fact, it gets 5 of 96 wrong and
+  mostly names the old value. In other words, it gets 25 wrong and mostly answers that nothing is stated.
+- **The oracle** shows the limit of the model. With the right lines alone it answers nearly every question in both
+  wordings. In many situations that call for a reminder, it still stays silent or repeats the old value.
+- **The summary** may be as long as what a search returns for a single question. Most values do not fit in there. A
+  longer summary has not been tested.
+- **Invented answers** are mostly another value of the same user, given for something that was deleted or never said.
 
 ## When the history grows
 
@@ -195,7 +228,8 @@ it. The questions in other words are newer than this result.
 
 ## The gate
 
-CI replays recorded replies of the model and runs everything else for real, so it needs no GPU. It fails if
+CI replays the recorded replies of the model to the baselines and the oracle, and runs everything else for real, so it
+needs no GPU. It fails if
 
 - a value of another user shows up, or a value survives the request to forget it, and the accepted run did not have that,
 - a memory stores or returns over 3 points less than before,
