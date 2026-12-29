@@ -104,7 +104,7 @@
 - **Context.** The cluster for the large runs has NVIDIA driver 570. NVIDIA supports all of CUDA 12 with it, but CUDA 13
   needs driver 580, and the usual vLLM package is built for CUDA 13.
 - **Decision.** vLLM 0.32.0 in its build for CUDA 12.9, with Qwen3.6-35B-A3B in FP8 to answer and gpt-oss-120b as the
-  first candidate for a judge. `scripts/cluster/check_models.sh` tests both before anything else runs there.
+  first candidate for a judge. `scripts/cluster/check_models.sh` tests each of them before it is used there.
 - **Alternatives.** Qwen4 needs a newer vLLM. Its usual package is built for CUDA 13.2.
 - **Consequences.** DeepGEMM and the sampler of FlashInfer compile at run time. The first is switched off where nvcc is
   missing. The second always is, because it also needs ninja, which the nodes do not have. vLLM tries it at the start,
@@ -196,3 +196,19 @@
   memory has finished it. The cluster gets an exported copy of the code, so the output has a checksum of it, and
   `collect` refuses a result that does not come from the commit that it names. Most layers of the model can only reuse a
   prompt up to certain points, so the output also says how much was reused.
+
+## 17. A job on the cluster loads the models once and ends when nothing moves
+
+- **Context.** Loading the model from the shared disk has taken 47 minutes. The cluster is reached through a website, so
+  nobody watches a job, and one that hangs would hold a GPU until its limit of eight hours.
+- **Decision.** A job checks the packages, the data, and the output file before it loads anything. It copies the weights
+  to a disk of the node with 32 readers, and both servers load them from there. After one start it can do several plans.
+  Every minute it writes how many tokens the model has read, reused, and written since the last line. If neither these
+  counts nor the number of finished units change for 15 minutes, it stops. What takes longest comes first, and the
+  summaries of different users and budgets, which do not depend on each other, are written at the same time.
+- **Alternatives.** vLLM can read the weights ahead into memory, which it does if the node has no room for a copy. But its
+  log says little about the progress, and a start with a refused option would read everything again. A time limit for
+  each unit would need no counts, but the longest units take hours when everything is well.
+- **Consequences.** A copy needs about 50 GB on the node for the time of loading. The replies to the summaries are found
+  on disk when the conversations are played, so the result is that of a run without this. If a later vLLM renames its
+  counters, the job goes on without noticing that it is stuck.
