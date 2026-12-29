@@ -2,20 +2,23 @@
 
 import argparse
 import hashlib
+import json
 import logging
 import os
 import sys
 from collections.abc import Sequence
 from dataclasses import asdict
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from memory_eval import gate, growth, results
+from memory_eval import campaign, gate, growth, mem0_memory, results
 from memory_eval.local import Local, adapter
-from memory_eval.model import Recorded
-from memory_eval.report import growth_table, tables
+from memory_eval.model import Prompt, Recorded
+from memory_eval.report import campaign_tables, growth_table, tables
 from memory_eval.runs import SMALL, run, texts_to_embed
+from memory_eval.served import Served
 
 RESULTS = Path("results/small.json")
 GROWTH = Path("results/growth.json")
@@ -68,6 +71,36 @@ def _growth(options: argparse.Namespace) -> int:
         content = growth.measure(settings, Recorded(Path(folder), local), talk)
     results.write(options.results, {"made_with": made_with, **content})
     print(growth_table(content))
+    return 0
+
+
+def _campaign(options: argparse.Namespace) -> int:
+    """Run every memory on every data set with served models. Goes on where it was stopped."""
+    plan = campaign.PLANS[options.plan]
+    about = json.loads(options.about.read_text(encoding="utf-8"))
+    made_with = results.origin(Path.cwd()) | {
+        "models": about,
+        "data": {file.name: _checksum(file) for file in (options.longmemeval, options.locomo)},
+    }
+    dimensions = growth.Settings().dimensions
+    connect = partial(Served, options.sockets, options.tokenizer, dimensions, about)
+    work = campaign.units(plan, options.longmemeval, options.locomo)
+    # vLLM may only continue from where an earlier prompt ended, so one has to end with these instructions,
+    # which are longer than what follows them.
+    connect().generate(Prompt(mem0_memory.instructions(), "", "Wait."), 1)
+    failed = campaign.run(plan, work, options.replies, options.output, connect, options.workers, made_with)
+    print(campaign_tables(campaign.collect(options.output)))
+    if failed:
+        print(f"{failed} units failed. Start this again to repeat them.", file=sys.stderr)
+    return int(failed > 0)
+
+
+def _collect(options: argparse.Namespace) -> int:
+    """Turn the output of a campaign into a results file, and print its tables."""
+    content = campaign.collect(options.output)
+    results.verify(Path.cwd(), content["made_with"])
+    results.write(options.results, content)
+    print(campaign_tables(content))
     return 0
 
 
@@ -136,6 +169,7 @@ def _checksum(path: Path) -> str:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="memory-eval", description=__doc__)
     commands = parser.add_subparsers(required=True)
+    _add_campaign(commands)
     for name, command in (("record", _record), ("gate", _gate), ("growth", _growth), ("table", _table)):
         sub = commands.add_parser(name, help=command.__doc__)
         sub.set_defaults(command=command)
@@ -152,6 +186,27 @@ def _parser() -> argparse.ArgumentParser:
             sub.add_argument("--models", type=Path, default=Path(folder) if folder else None)
             sub.add_argument("--gpu", action="store_true", help="use the GPU of a Mac")
     return parser
+
+
+def _add_campaign(commands: Any) -> None:
+    sub = commands.add_parser("campaign", help=_campaign.__doc__)
+    sub.set_defaults(command=_campaign)
+    sub.add_argument("--plan", choices=list(campaign.PLANS), required=True)
+    for name, help_text in {
+        "sockets": "folder with the sockets of the two models",
+        "tokenizer": "tokenizer.json of the model that reads",
+        "about": "JSON file that says which models are served, and by what",
+        "longmemeval": "longmemeval_s_cleaned.json",
+        "locomo": "locomo10.json",
+        "replies": "folder to keep every reply in",
+        "output": "file that gets a line for every finished unit",
+    }.items():
+        sub.add_argument(f"--{name}", type=Path, required=True, help=help_text)
+    sub.add_argument("--workers", type=int, default=48, help="units at the same time")
+    sub = commands.add_parser("collect", help=_collect.__doc__)
+    sub.set_defaults(command=_collect)
+    sub.add_argument("output", type=Path)
+    sub.add_argument("--results", type=Path, default=Path("results/campaign.json"))
 
 
 if __name__ == "__main__":

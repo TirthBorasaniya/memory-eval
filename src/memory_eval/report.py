@@ -67,6 +67,27 @@ IN_OTHER_WORDS: Final[Mapping[str, Callable[[Numbers], str]]] = {
     **TABLES["Right answers"],
     "Invented answers": TABLES["Safety"]["Invented answers"],
 }
+MADE_UP: Final[Mapping[str, Callable[[Numbers], str]]] = {
+    "Right answers": lambda memory: TABLES["Right answers"]["All"](memory["numbers"]),
+    "In other words": lambda memory: TABLES["Right answers"]["All"](memory["in other words"]),
+    "Reminded": lambda memory: _count(memory["numbers"]["without a question"]["reminded"]),
+    "False alarms": lambda memory: _count(memory["numbers"]["without a question"]["false alarms"]),
+    **{
+        title: lambda memory, column=column: column(memory["numbers"])
+        for title, column in TABLES["Safety"].items()
+    },
+    "Size of the store": lambda memory: _percent(memory["numbers"]["stored tokens"]),
+}
+PUBLIC: Final[Mapping[str, Callable[[Numbers], str]]] = {
+    "Right for certain": lambda memory: _count(memory["right"]),
+    "Without disputed": lambda memory: _count(memory["without disputed"]["right"]),
+    "Open": lambda memory: _count(memory["open"]),
+    "Says not stated": lambda memory: _count(memory["declined"]),
+    "Nothing to know": lambda memory: _count(memory["nothing to know"]),
+    "Evidence returned": lambda memory: _count(memory["evidence returned"]),
+    "Tokens per question": lambda memory: f"{memory['tokens per question']:,.0f}",
+    "Size of the store": lambda memory: _percent(memory["stored tokens"]),
+}
 GROWTH: Final = {
     "questions": "Enough for a question",
     "in other words": "Enough for one in other words",
@@ -81,6 +102,22 @@ def tables(content: Mapping[str, Any]) -> str:
     hard = {name: memory["in other words"] for name, memory in memories.items() if "in other words" in memory}
     if hard:
         parts.insert(2, _titled("Questions in other words", IN_OTHER_WORDS, hard))
+    return "\n\n".join(parts)
+
+
+def campaign_tables(content: Mapping[str, Any]) -> str:
+    """Show the large run: a table for each length and budget, and for each public benchmark and budget."""
+    read, reused = (content["prompt tokens"][part] for part in ("read", "reused"))
+    parts = [
+        f"{content['finished']} of {content['units']} units are finished. The model was given {read:,} tokens"
+        f" and knew {_percent([reused, read])} of them already."
+    ]
+    for group in content["planted"]:
+        title = f"Made-up facts, histories of {group['tokens']:,} tokens, {group['budget']:,} returned"
+        parts.append(_titled(title, MADE_UP, group["memories"]))
+    for name, title in (("longmemeval", "LongMemEval, 100 questions for development"), ("locomo", "LoCoMo")):
+        for group in content[name]:
+            parts.append(_titled(f"{title}, {group['budget']:,} tokens returned", PUBLIC, group["memories"]))
     return "\n\n".join(parts)
 
 

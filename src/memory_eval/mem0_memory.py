@@ -3,8 +3,10 @@
 Mem0 reports how it is used to PostHog, unless it is told not to before it is imported.
 """
 
+import logging
 import os
 import re
+import warnings
 from collections.abc import Sequence
 from datetime import datetime, time, timedelta
 from pathlib import Path
@@ -16,6 +18,8 @@ from memory_eval.memories import fit
 from memory_eval.model import Model, Prompt
 from memory_eval.planted import Session
 from memory_eval.prompts import FIND, ask
+
+log = logging.getLogger(__name__)
 
 # Room for the list of facts that the model finds in two messages. If it is cut off, Mem0 keeps none of them.
 # This is four times its default.
@@ -116,7 +120,10 @@ class _Link:
         text, found = _DATES.subn(dates, text)
         if not found:
             raise RuntimeError("the prompt of Mem0 no longer says what day it is")
-        return self._model.generate(Prompt(system, "", text, as_json=response_format is not None), LIMIT).text
+        reply = self._model.generate(Prompt(system, "", text, as_json=response_format is not None), LIMIT)
+        if reply.written >= LIMIT:
+            log.warning("a list of facts from %s was cut off, so Mem0 keeps none of them", self.day)
+        return reply.text
 
     def embed(self, text: str, memory_action: str | None = None) -> list[float]:
         return self.embed_batch([text], memory_action)[0]
@@ -137,7 +144,17 @@ def load() -> Any:
 
     if telemetry.MEM0_TELEMETRY:
         raise RuntimeError("Mem0 was imported before its telemetry was switched off")
+    # Mem0 asks for them even if Qdrant runs locally. It works without.
+    warnings.filterwarnings("ignore", message="Payload indexes have no effect in the local Qdrant")
     return Memory
+
+
+def instructions() -> str:
+    """Return what every request of Mem0 to the model starts with."""
+    load()
+    from mem0.configs.prompts import ADDITIVE_EXTRACTION_PROMPT
+
+    return str(ADDITIVE_EXTRACTION_PROMPT)
 
 
 def _by_time(memories: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:

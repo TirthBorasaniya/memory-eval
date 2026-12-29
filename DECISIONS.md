@@ -179,3 +179,20 @@
   of common words gives every answer a number, but nobody can say how many of them are right.
 - **Consequences.** The share of right answers is a lower bound until a judge has looked at the open ones. Whether the
   evidence was returned is only known for memories that return turns as they were said.
+
+## 16. The large run consists of independent units
+
+- **Context.** Seven memories with 30 made-up users at three lengths, 100 questions of LongMemEval, and 10 conversations
+  of LoCoMo are close to a thousand combinations. Within one of them, up to several thousand calls to the model wait for
+  each other, and a job on the cluster ends after eight hours.
+- **Decision.** A unit is one memory with one history, at every budget. Each one runs in a process of its own and adds a
+  line to the output when it is finished. Replies of the model are kept on disk, so that a repeated unit asks for nothing
+  twice. The models run behind the web interface of vLLM and are reached through socket files, because a port on a shared
+  computer can belong to somebody else.
+- **Alternatives.** vLLM in the same process would need no interface, but the memories would have to hand all their
+  prompts to a common batch. One store for all 30 users would be closer to a product and take ten times as long, because
+  the conversations in a store are played one after the other.
+- **Consequences.** Three users share a store, so a leak can only happen between these. A history counts only if every
+  memory has finished it. The cluster gets an exported copy of the code, so the output has a checksum of it, and
+  `collect` refuses a result that does not come from the commit that it names. Most layers of the model can only reuse a
+  prompt up to certain points, so the output also says how much was reused.

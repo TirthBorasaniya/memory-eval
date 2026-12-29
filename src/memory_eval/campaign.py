@@ -1,0 +1,308 @@
+"""Runs every memory on every history, many at a time, for a cluster with a served model.
+
+The work is split into units: one memory with one history, at every budget. Each finished unit adds a line to
+the output, and every reply of the model is kept, so a job that was stopped can go on where it was.
+"""
+
+import json
+import logging
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, replace
+from itertools import islice
+from multiprocessing import get_context
+from multiprocessing.connection import Connection
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import monotonic
+from typing import Any, Final
+
+from memory_eval.grading import Outcome
+from memory_eval.growth import CHARACTERS, filler
+from memory_eval.memories import WITHOUT_BUDGET, Name
+from memory_eval.model import Model, Recorded, Vectors
+from memory_eval.planted import Measure, World, plant
+from memory_eval.play import Answer, Played, Removal, explain, play
+from memory_eval.public import History, count, locomo, longmemeval, quiz
+from memory_eval.results import describe
+
+log = logging.getLogger(__name__)
+
+PLANTED: Final = "planted"
+LONGMEMEVAL: Final = "longmemeval"
+LOCOMO: Final = "locomo"
+
+
+@dataclass(frozen=True, slots=True)
+class Plan:
+    """How much to run. It is the same for every memory."""
+
+    # Groups of made-up users, and how many of them share a store. The conversations of a group are played one
+    # after the other, so a large group takes long.
+    worlds: int = 10
+    users: int = 3
+    seed: int = 11
+    # Lengths of their histories, in tokens.
+    lengths: tuple[int, ...] = (8_000, 32_000, 128_000)
+    # Tokens that a memory may return for one question.
+    budgets: tuple[int, ...] = (2_000, 8_000)
+    # Questions of LongMemEval, each with its own history. Conversations of LoCoMo, and questions about each.
+    longmemeval: int = 100
+    locomo: int = 10
+    locomo_questions: int = 1_000
+
+
+PLANS: Final = {
+    # To see that everything works.
+    "small": Plan(1, 2, 100, (8_000,), (2_000,), longmemeval=2, locomo=1, locomo_questions=20),
+    "full": Plan(),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class Unit:
+    data: str
+    case: str
+    memory: Name
+
+    @property
+    def name(self) -> str:
+        return f"{self.data}/{self.case}/{self.memory.value.replace(' ', '-')}"
+
+
+type Work = tuple[Unit, World | History]
+
+
+def units(plan: Plan, longmemeval_file: Path, locomo_file: Path) -> list[Work]:
+    """List all work. What takes longest comes first, so that nothing is left waiting for it at the end."""
+    cases: list[tuple[str, str, World | History]] = []
+    talk = filler(longmemeval_file, plan.seed, 1.5 * max(plan.lengths) * CHARACTERS)
+    for length in sorted(plan.lengths, reverse=True):
+        for number in range(plan.worlds):
+            characters = round(length * CHARACTERS)
+            world = plant(plan.users, plan.seed + number, filler=talk, length=characters, hard=True)
+            cases.append((PLANTED, f"{length}/{number}", world))
+    # Never the sealed part.
+    for history in islice(longmemeval(longmemeval_file), plan.longmemeval):
+        cases.append((LONGMEMEVAL, history.user, history))
+    for history in islice(locomo(locomo_file), plan.locomo):
+        some = replace(history, questions=history.questions[: plan.locomo_questions])
+        cases.append((LOCOMO, history.user, some))
+    slow = (Name.MEM0, Name.SUMMARY)
+    names = [*slow, *(name for name in Name if name not in slow)]
+    return [(Unit(data, case, name), content) for name in names for data, case, content in cases]
+
+
+def run(
+    plan: Plan,
+    work: Sequence[Work],
+    replies: Path,
+    output: Path,
+    connect: Callable[[], Model],
+    workers: int,
+    made_with: Mapping[str, Any],
+) -> int:
+    """Do what is not in the output yet, and return how many units failed. Each one connects to the model."""
+    done = _begin(output, {"made_with": dict(made_with), "plan": asdict(plan), "units": len(work)})
+    waiting = [(unit, case) for unit, case in work if unit.name not in done]
+    log.info("%d of %d units are left", len(waiting), len(work))
+    failed = 0
+    with ThreadPoolExecutor(workers) as pool:
+        futures = [pool.submit(_apart, unit, case, plan.budgets, replies, connect) for unit, case in waiting]
+        for number, future in enumerate(as_completed(futures), 1):
+            line = future.result()
+            _add(output, line)
+            failed += "failed" in line
+            state = line.get("failed") or f"{line['seconds']} s"
+            log.info("%d of %d: %s, %s", number, len(waiting), line["unit"], state)
+    return failed
+
+
+def _apart(
+    unit: Unit, case: World | History, budgets: Sequence[int], replies: Path, connect: Callable[[], Model]
+) -> dict[str, Any]:
+    """Do a unit in a process of its own. If that is killed for want of memory, only this one is lost."""
+    context = get_context("spawn")
+    receiver, sender = context.Pipe(duplex=False)
+    process = context.Process(target=_report, args=(sender, unit, case, budgets, replies, connect))
+    process.start()
+    # Only the other process has it now, so that its end can be noticed.
+    sender.close()
+    line: dict[str, Any]
+    try:
+        line = receiver.recv()
+    except EOFError:
+        line = {}
+    process.join()
+    return line or {"unit": unit.name, "failed": f"its process ended with code {process.exitcode}"}
+
+
+def _report(sender: Connection, unit: Unit, *rest: Any) -> None:
+    logging.basicConfig(level=logging.WARNING, format=f"{unit.name}: %(message)s")
+    try:
+        line = _work(unit, *rest)
+    except Exception as problem:
+        line = {"unit": unit.name, "failed": f"{type(problem).__name__}: {problem}"[:1000]}
+    sender.send(line)
+
+
+def _begin(output: Path, header: Mapping[str, Any]) -> set[str]:
+    """Return the names of the units that are finished. Refuses to mix two runs in one file."""
+    header = json.loads(json.dumps(header))
+    if not output.exists():
+        _add(output, header)
+        return set()
+    old, *lines = _lines(output)
+    # Without the line that was being written when the job was stopped.
+    output.write_text("".join(f"{json.dumps(line, ensure_ascii=False)}\n" for line in (old, *lines)))
+    for entry in (old, header):
+        # Another job can start on another computer. The GPU is part of what describes the models.
+        for changing in ("started_at", "machine"):
+            entry["made_with"].pop(changing, None)
+    if old != header:
+        raise ValueError(f"{output} belongs to another run, so choose another file")
+    return {line["unit"] for line in lines if "runs" in line}
+
+
+def _add(output: Path, line: Mapping[str, Any]) -> None:
+    with output.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(line, ensure_ascii=False) + "\n")
+
+
+def _lines(output: Path) -> list[Any]:
+    """Read all lines that are complete. The last one is not if the job was stopped at that moment."""
+    *lines, rest = output.read_text(encoding="utf-8").split("\n")
+    if rest:
+        log.warning("%s ends within a line, which is left out", output)
+    return [json.loads(line) for line in lines]
+
+
+class _Replies(Recorded):
+    """Keeps only what the model wrote. Making vectors and counts again is faster than a slow disk."""
+
+    def __init__(self, folder: Path, source: Model) -> None:
+        super().__init__(folder, source)
+        self._model = source
+
+    def embed(self, texts: Sequence[str], query: bool) -> Vectors:
+        return self._model.embed(texts, query)
+
+    def count(self, texts: Sequence[str]) -> list[int]:
+        return self._model.count(texts)
+
+
+def _work(
+    unit: Unit, case: World | History, budgets: Sequence[int], replies: Path, connect: Callable[[], Model]
+) -> dict[str, Any]:
+    started = monotonic()
+    source = connect()
+    model = _Replies(replies / unit.name, source)
+    # The others return the same at every budget.
+    limited = unit.memory not in WITHOUT_BUDGET | {Name.NONE}
+    runs = {}
+    for budget in budgets if limited else budgets[:1]:
+        with TemporaryDirectory(prefix="memory-eval-") as folder:
+            store = Path(folder) / "store"
+            if isinstance(case, World):
+                runs[budget] = asdict(play(case, unit.memory, store, model, budget))
+            else:
+                runs[budget] = asdict(quiz(case, unit.memory, store, model, budget))
+    line = {
+        "unit": unit.name,
+        "seconds": round(monotonic() - started),
+        # What the server did, without the replies that were known already.
+        "prompt tokens": {part: getattr(source, part, 0) for part in ("read", "reused")},
+        "runs": runs,
+    }
+    if isinstance(case, History):
+        line["questions"] = {
+            question.id: {
+                "kind": question.kind,
+                "known": bool(question.answer),
+                "disputed": question.disputed,
+                "disputed evidence": question.disputed_evidence,
+            }
+            for question in case.questions
+        }
+    return line
+
+
+def collect(output: Path) -> dict[str, Any]:
+    """Turn the lines into numbers. Only histories that every memory has finished count."""
+    header, *lines = _lines(output)
+    finished: dict[tuple[str, str], dict[Name, Any]] = {}
+    for line in lines:
+        if "runs" in line:
+            data, *case, name = line["unit"].split("/")
+            finished.setdefault((data, "/".join(case)), {})[Name(name.replace("-", " "))] = line
+    complete = {key: memories for key, memories in finished.items() if len(memories) == len(Name)}
+    plan = header["plan"]
+    planted = [
+        {"tokens": length, "budget": budget, **_planted(groups, budget)}
+        for length in plan["lengths"]
+        for budget in plan["budgets"]
+        if (groups := {case: m for (data, case), m in complete.items() if case.startswith(f"{length}/")})
+    ]
+    public = {
+        name: [
+            {"budget": budget, "memories": _public(cases, budget)}
+            for budget in plan["budgets"]
+            if (cases := [memories for (data, _), memories in complete.items() if data == name])
+        ]
+        for name in (LONGMEMEVAL, LOCOMO)
+    }
+    done = [line for line in lines if "runs" in line]
+    read = {part: sum(line["prompt tokens"][part] for line in done) for part in ("read", "reused")}
+    return {**header, "finished": len(done), "prompt tokens": read, PLANTED: planted, **public}
+
+
+def _at(line: Mapping[str, Any], budget: int) -> dict[str, Any]:
+    """Return the run at a budget, or the only one of a memory that does not depend on it."""
+    runs = line["runs"]
+    found: dict[str, Any] = runs.get(str(budget)) or next(iter(runs.values()))
+    return found
+
+
+def _planted(cases: Mapping[str, Mapping[Name, Any]], budget: int) -> dict[str, Any]:
+    played = {
+        name: _merge(name, ((case, _at(memories[name], budget)) for case, memories in cases.items()))
+        for name in Name
+    }
+    explain(played)
+    described = describe(played)
+    for memory in described.values():
+        # They stay in the output. All together, they are too many for one file.
+        del memory["cases"]
+    return {"memories": described}
+
+
+def _merge(name: Name, runs: Iterable[tuple[str, dict[str, Any]]]) -> Played:
+    """Put the runs with several groups of users together."""
+    merged = Played(name)
+    for case, run in runs:
+        merged.answers += _answers(case, run["answers"])
+        merged.removals += [Removal(**removal) for removal in run["removals"]]
+        for part in ("facts", "kept", "lost", "over_budget", "not_recorded"):
+            getattr(merged, part).extend(run[part])
+        for part in ("history_tokens", "stored_tokens", "upkeep_read", "upkeep_written"):
+            setattr(merged, part, getattr(merged, part) + run[part])
+    return merged
+
+
+def _answers(case: str, answers: Iterable[dict[str, Any]]) -> Iterator[Answer]:
+    for answer in answers:
+        entry: dict[str, Any] = {
+            **answer,
+            "measure": Measure(answer["measure"]),
+            "outcome": Outcome(answer["outcome"]),
+            # Every group has the same names for its users.
+            "question": f"{case}/{answer['question']}",
+        }
+        yield Answer(**entry)
+
+
+def _public(cases: Sequence[Mapping[Name, Any]], budget: int) -> dict[str, Any]:
+    return {
+        name.value: count((memories[name]["questions"], _at(memories[name], budget)) for memories in cases)
+        for name in Name
+    }

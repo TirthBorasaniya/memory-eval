@@ -1,6 +1,7 @@
 """The numbers in a results file and the tables made from them."""
 
 from collections import defaultdict
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -156,3 +157,25 @@ def test_refuses_to_make_a_result_from_code_that_is_not_committed(monkeypatch: p
         results.origin(Path())
     status["status"] = ""
     assert results.origin(Path())["commit"] == "abc123"
+
+
+def test_a_result_has_to_come_from_the_code_of_the_commit_that_it_names(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    code = {file.name: file.read_bytes() for file in files("memory_eval").iterdir() if file.is_file()}
+
+    def git(_: Path, command: str, *arguments: str) -> bytes:
+        if command == "show":
+            return code[arguments[0].rsplit("/", 1)[1]]
+        listed = "\n".join(f"src/memory_eval/{name}" for name in code)
+        return {"status": "", "rev-parse": "abc123", "ls-tree": listed}[command].encode()
+
+    monkeypatch.setattr(results, "_git_bytes", git)
+    made_with = results.origin(Path())
+    results.verify(Path(), made_with)
+    # In a copy from `git archive`, this file has the commit. That is no difference.
+    code["commit.txt"] = b"abc123"
+    results.verify(Path(), made_with)
+    code["play.py"] += b"# changed on the cluster"
+    with pytest.raises(results.NotReproducible, match="other code than that of commit abc123"):
+        results.verify(Path(), made_with)

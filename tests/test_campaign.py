@@ -1,0 +1,176 @@
+"""The large run on a small scale: real processes, a scripted model, and a job that is stopped halfway."""
+
+import json
+import os
+from collections import Counter
+from collections.abc import Sequence
+from functools import partial
+from importlib.util import find_spec
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from memory_eval import campaign, results
+from memory_eval.campaign import Plan, collect, units
+from memory_eval.cli import main
+from memory_eval.memories import Name
+from memory_eval.model import Prompt, Reply, Vectors
+from memory_eval.planted import World
+from memory_eval.public import longmemeval
+from memory_eval.report import campaign_tables
+from tests.served import Speaks
+from tests.test_public import entry, sample
+
+# Every memory has to finish a history before it counts, and Mem0 is one of them.
+if find_spec("mem0") is None:
+    pytest.skip("the extra mem0 is not installed", allow_module_level=True)
+
+PLAN = Plan(1, 2, 5, (3_000,), (200, 400), longmemeval=1, locomo=1, locomo_questions=2)
+MADE_WITH = {"commit": "0" * 40, "started_at": "now", "machine": "one"}
+
+
+class Talks(Speaks):
+    """Writes down every prompt, because it lives in another process. Fails on request."""
+
+    def __init__(self, notes: Path) -> None:
+        self.notes = notes
+        self.identity = {"model": "scripted"}
+
+    def generate(self, prompt: Prompt, limit: int) -> Reply:
+        with self.notes.open("a") as file:
+            file.write("json\n" if prompt.as_json else "text\n")
+        if (self.notes.parent / "broken").exists() and prompt.as_json:
+            raise RuntimeError("the model is gone")
+        text = self.reply(prompt.system, prompt.shared + prompt.rest, prompt.as_json)
+        return Reply(text, 10, 1)
+
+    def embed(self, texts: Sequence[str], query: bool) -> Vectors:
+        return super().embed(texts, query)
+
+
+def write_data(folder: Path) -> tuple[Path, Path]:
+    """Write files in the formats of both benchmarks. The first one also has the general conversations."""
+    entries = [entry(f"q{number}") for number in range(10)]
+    talk = [
+        {"role": role, "content": f"Water is wet, said a {role}. " * 20} for role in ("user", "assistant")
+    ]
+    for number in range(80):
+        entries[0]["haystack_session_ids"].append(f"ultrachat_{number}")
+        entries[0]["haystack_dates"].append("2023/05/22 (Mon) 10:00")
+        entries[0]["haystack_sessions"].append(talk)
+    longmemeval, locomo = folder / "longmemeval_s_cleaned.json", folder / "locomo10.json"
+    longmemeval.write_text(json.dumps(entries))
+    locomo.write_text(json.dumps([sample()]))
+    return longmemeval, locomo
+
+
+@pytest.fixture(scope="module")
+def data(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    return write_data(tmp_path_factory.mktemp("data"))
+
+
+def test_lists_every_memory_with_every_history_and_the_slowest_first(data: tuple[Path, Path]) -> None:
+    work = units(Plan(2, 2, 5, (3_000, 9_000), (200,), 2, 1, 2), *data)
+    names = [unit.name for unit, _ in work]
+    assert len(set(names)) == len(names) == (2 * 2 + 2 + 1) * len(Name)
+    assert names[:2] == ["planted/9000/0/mem0", "planted/9000/1/mem0"]
+    assert Counter(unit.data for unit, _ in work) == {"planted": 28, "longmemeval": 14, "locomo": 7}
+    # Two of ten questions are for development. The others stay sealed.
+    develop = {history.user for history in longmemeval(data[0])}
+    assert {unit.case for unit, _ in work if unit.data == "longmemeval"} == develop
+
+
+def test_goes_on_where_it_was_stopped(
+    data: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    work, output, notes = units(PLAN, *data), tmp_path / "output.jsonl", tmp_path / "notes"
+    # The first time, the model fails whenever Mem0 wants something from it.
+    (tmp_path / "broken").touch()
+
+    def go(machine: str = "one") -> int:
+        connect, made_with = partial(Talks, notes), MADE_WITH | {"machine": machine}
+        return campaign.run(PLAN, work, tmp_path / "replies", output, connect, 3, made_with)
+
+    assert go() == 3
+    lines = [json.loads(line) for line in output.read_text().splitlines()]
+    assert (lines[0]["made_with"], lines[0]["units"]) == (MADE_WITH, 21)
+    failed = {line["unit"] for line in lines[1:] if "failed" in line}
+    assert failed == {unit.name for unit, _ in work if unit.memory is Name.MEM0}
+    assert all("the model is gone" in line["failed"] for line in lines[1:] if "failed" in line)
+    # What is not finished by every memory does not count.
+    assert collect(output)["planted"] == []
+
+    # The second time, the job is killed while it writes the last line.
+    (tmp_path / "broken").rename(tmp_path / "repaired")
+    notes.write_text("")
+    assert go() == 0
+    asked = Counter(notes.read_text().split())
+    text = output.read_text()
+    output.write_text(text[: text.rindex('"seconds"')])
+
+    # The third time, on another computer, only repeats that one. It asks the model nothing, because it knows
+    # all of the replies.
+    notes.write_text("")
+    assert go("two") == 0
+    assert notes.read_text() == ""
+    assert output.read_text().count("\n") == 1 + 21 + 3
+
+    # Mem0 writes its memories once for both budgets, although it runs at each of them.
+    exchanges = 0
+    for unit, case in work:
+        if unit.memory is Name.MEM0:
+            later = case.later if isinstance(case, World) else ()
+            exchanges += sum((len(session.turns) + 1) // 2 for session in (*case.sessions, *later))
+    assert asked["json"] == exchanges
+    check(collect(output))
+    checked: list[Any] = []
+    monkeypatch.setattr(results, "verify", lambda _, made_with: checked.append(made_with["commit"]))
+    assert main(["collect", str(output), "--results", str(tmp_path / "results" / "campaign.json")]) == 0
+    check(results.read(tmp_path / "results" / "campaign.json"))
+    assert checked == [MADE_WITH["commit"]]
+    with pytest.raises(ValueError, match="belongs to another run"):
+        campaign.run(PLAN, work, tmp_path, output, Speaks, 1, MADE_WITH | {"commit": "1" * 40})
+
+
+def test_a_process_that_is_killed_costs_only_its_own_unit(data: tuple[Path, Path], tmp_path: Path) -> None:
+    work = [entry for entry in units(PLAN, *data) if entry[0].memory is Name.NONE][:1]
+    assert campaign.run(PLAN, work, tmp_path, tmp_path / "output", partial(os._exit, 9), 1, MADE_WITH) == 1
+    line = json.loads((tmp_path / "output").read_text().splitlines()[1])
+    assert line == {"unit": work[0][0].name, "failed": "its process ended with code 9"}
+
+
+def check(content: dict[str, Any]) -> None:
+    assert (content["finished"], content["units"]) == (21, 21)
+    assert [(group["tokens"], group["budget"]) for group in content["planted"]] == [(3000, 200), (3000, 400)]
+    for group in content["planted"]:
+        assert list(group["memories"]) == list(Name)
+        for memory in group["memories"].values():
+            # Two users with 16 questions that have an answer, in both wordings.
+            assert memory["numbers"]["returned"][1] == memory["in other words"]["returned"][1] == 32
+            assert "cases" not in memory
+    first, second = (group["memories"]["oracle"] for group in content["planted"])
+    # It returns the same at every budget, so it ran once.
+    assert first == second
+    for name, kinds, questions in (
+        ("longmemeval", {"multi-session"}, 1),
+        ("locomo", {"temporal", "multi-hop"}, 2),
+    ):
+        for group in content[name]:
+            memories = group["memories"]
+            assert memories["full context"]["by kind"].keys() == kinds
+            # One of the two questions about LoCoMo cites a turn that does not exist.
+            assert memories["full context"]["evidence returned"] == [1, 1]
+            assert memories["mem0"]["evidence returned"] == [0, 0]
+            assert memories["mem0"]["upkeep tokens"]["written"] > 0
+            totals = [memories["mem0"][outcome][1] for outcome in ("right", "declined", "open")]
+            assert totals == [questions] * 3
+    right = content["longmemeval"][0]["memories"]
+    assert right["full context"]["right"] == right["mem0"]["right"] == [1, 1]
+    assert right["none"]["declined"] == [1, 1]
+    printed = campaign_tables(content)
+    assert printed.startswith("21 of 21 units are finished.")
+    assert "**Made-up facts, histories of 3,000 tokens, 200 returned**" in printed
+    assert "**LoCoMo, 400 tokens returned**" in printed
+    assert printed.count("| mem0 |") == 6

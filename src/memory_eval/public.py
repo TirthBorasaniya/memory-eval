@@ -6,7 +6,7 @@ Their data is not part of this repository. LongMemEval-S (cleaned) is under MIT,
 import json
 import re
 import tomllib
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from enum import StrEnum
@@ -246,3 +246,36 @@ def quiz(history: History, name: Name, folder: Path, model: Model, budget: int) 
 
 def _returned(evidence: Sequence[str], lines: dict[str, str], text: str) -> bool | None:
     return all(lines[turn] in text for turn in evidence) if evidence else None
+
+
+def count(runs: Iterable[tuple[Mapping[str, Any], Mapping[str, Any]]]) -> dict[str, Any]:
+    """Count what happened in several histories. Each one comes with what is known about its questions."""
+    runs = list(runs)
+    asked = [(known[answer["question"]], answer) for known, run in runs for answer in run["answers"]]
+    returned = [
+        bool(answer["returned"])
+        for question, answer in asked
+        if answer["returned"] is not None and not question["disputed evidence"]
+    ]
+    kinds = dict.fromkeys(sorted(question["kind"] for question, _ in asked))
+    return {
+        **_outcomes(asked),
+        "without disputed": _outcomes([pair for pair in asked if not pair[0]["disputed"]]),
+        "by kind": {kind: _outcomes([pair for pair in asked if pair[0]["kind"] == kind]) for kind in kinds},
+        "evidence returned": [sum(returned), len(returned)],
+        "tokens per question": round(sum(answer["tokens"] for _, answer in asked) / max(len(asked), 1), 1),
+        "stored tokens": [sum(run[part] for _, run in runs) for part in ("stored_tokens", "history_tokens")],
+        "upkeep tokens": {
+            part: sum(run[f"upkeep_{part}"] for _, run in runs) for part in ("read", "written")
+        },
+    }
+
+
+def _outcomes(asked: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]]) -> dict[str, list[int]]:
+    """Every pair is a number of questions and the total that it is out of."""
+    known = [answer["outcome"] for question, answer in asked if question["known"]]
+    unknown = [answer["outcome"] for question, answer in asked if not question["known"]]
+    return {
+        **{outcome.value: [known.count(outcome), len(known)] for outcome in Settled},
+        "nothing to know": [unknown.count(Settled.RIGHT), len(unknown)],
+    }
