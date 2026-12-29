@@ -230,14 +230,15 @@ uv run memory-eval table --into README.md
 
 The results in this repository were made on the processor. `--gpu` uses the GPU of a Mac, which can change replies.
 
-For more than that, two jobs run on a SLURM cluster with one GPU. Each script says how to start it.
+For more than that, two scripts run on a SLURM cluster with one GPU. Each one says how to start it.
 `scripts/cluster/check_models.sh` checks whether the larger models run there, and how fast they read. So far, the model
 that answers the questions has passed it, Qwen3.6-35B-A3B-FP8. `scripts/cluster/run_memories.sh` runs every memory on
-made-up users, LongMemEval, and LoCoMo. If it is stopped, it goes on where it was the next time. If nothing moves any
-more, it ends by itself. This turns its output into a results file:
+made-up users, LongMemEval, and LoCoMo. It downloads what it needs to the node and checks it. Several jobs can share the
+work, and one that was stopped goes on where it was. This puts their outputs together and writes a results file. It
+refuses to do so if something is missing or there twice:
 
 ```bash
-uv run memory-eval collect campaign-full.jsonl
+uv run memory-eval collect campaign-full-*.jsonl
 ```
 
 ## Limits

@@ -190,7 +190,9 @@
 - **Decision.** A unit is one memory with one history, at every budget. Each one runs in a process of its own and adds a
   line to the output when it is finished. Replies of the model are kept on disk, so that a repeated unit asks for nothing
   twice. The models run behind the web interface of vLLM and are reached through socket files, because a port on a shared
-  computer can belong to somebody else.
+  computer can belong to somebody else. Several jobs can share a plan. A history goes to one of them with all memories,
+  so that these are compared on the same GPU. `collect` puts the outputs together and refuses missing units, units that
+  came twice, and parts of different runs.
 - **Alternatives.** vLLM in the same process would need no interface, but the memories would have to hand all their
   prompts to a common batch. One store for all 30 users would be closer to a product and take ten times as long, because
   the conversations in a store are played one after the other.
@@ -199,18 +201,21 @@
   `collect` refuses a result that does not come from the commit that it names. Most layers of the model can only reuse a
   prompt up to certain points, so the output also says how much was reused.
 
-## 17. A job on the cluster loads the models once and ends when nothing moves
+## 17. A job on the cluster brings everything to its node and ends when nothing moves
 
-- **Context.** Loading the model from the shared disk has taken 47 minutes. The cluster is reached through a website, so
-  nobody watches a job, and one that hangs would hold a GPU until its limit of eight hours.
-- **Decision.** A job checks the packages, the data, and the output file before it loads anything. It copies the weights
-  to a disk of the node with 32 readers, and both servers load them from there. After one start it can do several plans.
-  Every minute it writes how many tokens the model has read, reused, and written since the last line. If neither these
-  counts nor the number of finished units change for 15 minutes, it stops. What takes longest comes first, and the
-  summaries of different users and budgets, which do not depend on each other, are written at the same time.
-- **Alternatives.** vLLM can read the weights ahead into memory, which it does if the node has no room for a copy. But its
-  log says little about the progress, and a start with a refused option would read everything again. A time limit for
-  each unit would need no counts, but the longest units take hours when everything is well.
-- **Consequences.** A copy needs about 50 GB on the node for the time of loading. The replies to the summaries are found
-  on disk when the conversations are played, so the result is that of a run without this. If a later vLLM renames its
+- **Context.** The shared disk of the cluster can be very slow. Loading the model from it has taken 47 minutes, and 500
+  small files over a minute. The cluster is reached through a website, so nobody watches a job, and one that hangs would
+  hold a GPU until its limit of eight hours.
+- **Decision.** A job gets one archive with the code. It downloads the packages, the models, and the data to a disk of
+  its node and checks each of them against a checksum in the archive. For that, the environment of vLLM has a lock file
+  of its own, with the versions that have passed `check_models.sh`. The shared disk gets one line for each finished unit
+  and, every ten minutes, one file with all replies. Every minute the job writes how many tokens the model has read,
+  reused, and written. If neither these counts nor the number of finished units change for 15 minutes, it stops. What
+  takes longest comes first, and the summaries of different users and budgets, which do not depend on each other, are
+  written at the same time.
+- **Alternatives.** Reading from the shared disk needs no internet, but takes as long as the disk wants. A container
+  would be a single file, but it has to be built, stored, and read from the same disk.
+- **Consequences.** Every job downloads 45 GB, needs 65 GB on its node, and leaves the GPU idle for that time. If a job
+  is killed without a warning, the replies of the last ten minutes are lost. The replies to the summaries are found on
+  disk when the conversations are played, so the result is that of a run without this. If a later vLLM renames its
   counters, the job goes on without noticing that it is stuck.
