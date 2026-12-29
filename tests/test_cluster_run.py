@@ -35,6 +35,7 @@ def SparseTextEmbedding(name):
 """
 # Puts programs in the place of an environment, and notes what it was asked for.
 UV = """#!/bin/sh
+[ "$1" != --version ] || { echo "uv 0"; [ ! -e "$STANDINS/no-programs" ]; exit; }
 echo "$(basename "$UV_PROJECT_ENVIRONMENT"): $*" >> "$STANDINS/asked"
 [ ! -e "$STANDINS/no-packages" ] || { echo "a package has another checksum"; exit 1; }
 mkdir -p "$UV_PROJECT_ENVIRONMENT/bin"
@@ -264,7 +265,7 @@ def test_says_what_is_wrong_before_it_downloads_anything(cluster: Cluster) -> No
         assert reason in job.stderr
     job = cluster.submit("small", SPACE="999999999")
     assert job.returncode == 1
-    assert "this needs 65 GB on the node" in job.stderr
+    assert "this needs 65 GB on a disk of the node" in job.stderr
     assert not (cluster.standins / "asked").exists()
     assert list(cluster.results.iterdir()) == []
 
@@ -276,10 +277,11 @@ def test_says_what_is_wrong_before_it_downloads_anything(cluster: Cluster) -> No
         ("weights", "weights is not the expected file: its SHA-256 is"),
         ("locomo10.json", "locomo10.json is not the expected file: its SHA-256 is"),
         ("no-packages", "cannot install the packages of the client"),
+        ("no-programs", "Name another disk of the node with SLURM_TMPDIR"),
     ],
 )
 def test_uses_nothing_that_has_another_checksum(cluster: Cluster, file: str, reason: str) -> None:
-    if file == "no-packages":
+    if file.startswith("no-"):
         (cluster.standins / file).touch()
     else:
         content = bytearray((cluster.web / file).read_bytes())
@@ -339,12 +341,17 @@ def test_saves_the_replies_when_the_time_is_up(cluster: Cluster) -> None:
         with subprocess.Popen(
             cluster.command("small"),
             cwd=cluster.results,
-            env=cluster.variables | {"SLURM_JOB_ID": number},
+            env=cluster.variables | {"SLURM_JOB_ID": number, "SAVE": "1"},
             stdout=subprocess.PIPE,
             text=True,
         ) as job:
             assert job.stdout
             printed = [line for line in iter(job.stdout.readline, "working\n") if line]
+            # It also saves now and then while it works.
+            saved, begun = cluster.results / "campaign-small.tar.gz", time.monotonic()
+            while not saved.exists() or f"replies/{number}" not in cluster.packed(saved.name):
+                assert time.monotonic() - begun < 20
+                time.sleep(0.2)
             begun = time.monotonic()
             job.send_signal(signal.SIGTERM)
             printed += job.stdout.readlines()

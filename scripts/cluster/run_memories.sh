@@ -11,8 +11,8 @@
 # has the code: git archive --format=tar.gz --prefix=memory-eval/ -o <archive> HEAD
 #
 # A job downloads everything else to a disk of its node, which needs 65 GB there: the packages, both models, and the
-# data. The archive has the checksum of each of them. The shared disk only gets a few files, in the folder in which the
-# job was submitted:
+# data. The archive has the checksum of each of them. The disk is that of /tmp, or of the folder in SLURM_TMPDIR. The
+# shared disk only gets a few files, in the folder in which the job was submitted:
 #
 #   campaign-<plan>.jsonl     results, one line for each finished unit
 #   campaign-<plan>.tar.gz    replies of the model and logs of the servers, saved every ten minutes
@@ -70,7 +70,8 @@ finish() {
     kill $(jobs -p) 2> /dev/null || true
     # What an earlier job has saved is kept, unless this one has taken it over.
     [ ! -e "$logs" ] || save last || say "could not save the replies" >&2
-    rm -rf "${here:?}"
+    # A server that is about to end can still write something.
+    rm -rf "${here:?}" 2> /dev/null || { sleep 10 && rm -rf "${here:?}"; }
 }
 trap finish EXIT
 # Comes three minutes before the time is up.
@@ -78,7 +79,7 @@ trap 'say "the time is up, submit the same command again to go on"; exit 143' TE
 
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
 free=$(df -Pk "$here" | awk 'NR == 2 { print int($4 / 1000000) }')
-((free >= ${SPACE:-65})) || fail "this needs 65 GB on the node, and $here has $free"
+((free >= ${SPACE:-65})) || fail "this needs 65 GB on a disk of the node, and $here has $free GB"
 tar xzf "$archive" -C "$here"
 code=$here/memory-eval
 cluster=$code/scripts/cluster
@@ -90,6 +91,7 @@ curl --silent --show-error --fail --location --retry 5 --max-time 600 --output "
     fail "this node cannot download uv from github.com"
 [ "$(sha256sum "$here/uv.tar.gz" | cut -d ' ' -f 1)" = "$UV_SHA256" ] || fail "uv is not the expected file"
 tar xzf "$here/uv.tar.gz" -C "$here/bin" --strip-components=1
+"$here/bin/uv" --version || fail "programs cannot run from $here. Name another disk of the node with SLURM_TMPDIR"
 # The home folder is on the shared disk, and libraries keep things there.
 export HOME=$here/home PATH=$here/bin:$PATH TMPDIR=$here/tmp
 export XDG_CACHE_HOME=$here/cache HF_HOME=$here/hf FASTEMBED_CACHE_PATH=$here/words
@@ -165,8 +167,8 @@ rm -f "${here:?}"/reader/*.safetensors "${here:?}"/embedder/*.safetensors
 
 # Many processes run at once, so each one gets a single thread.
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 RAYON_NUM_THREADS=1
-# It must not hold on to the output of the job, which would then seem to go on.
-(while sleep "${SAVE:-600}"; do save now; done) > /dev/null 2>&1 &
+# A sleep that outlives the job must not hold on to its output, because the job would then seem to go on.
+(while sleep "${SAVE:-600}" > /dev/null 2>&1; do save now || say "could not save the replies" >&2; done) &
 # In the background, because the shell only listens to signals while it waits.
 "${campaign[@]}" &
 wait $!
