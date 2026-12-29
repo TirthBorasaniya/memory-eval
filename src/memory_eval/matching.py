@@ -4,6 +4,7 @@ import re
 from collections.abc import Iterable, Mapping
 from functools import cache
 from pathlib import Path
+from typing import Final
 
 _PART = re.compile(r"[0-9a-z]+")
 # A model may write TK4418 as TK-4418 or 480213 as 480 213. The last six are the dashes of Unicode.
@@ -50,6 +51,24 @@ def find(text: str, values: Mapping[str, str]) -> list[str]:
             end = parts[last][1]
             word += text[parts[last][0] : end]
     return list(found)
+
+
+_WORD: Final = re.compile(r"\w+")
+
+
+def words(text: str) -> list[str]:
+    """Split a text into words and make plurals singular, by the three rules of Harman's S stemmer."""
+    return [_singular(word) for word in _WORD.findall(text.lower().replace("'", ""))]
+
+
+def _singular(word: str) -> str:
+    if word.endswith("ies") and not word.endswith(("eies", "aies")):
+        return word[:-3] + "y"
+    if word.endswith("es") and not word.endswith(("aes", "ees", "oes")):
+        return word[:-1]
+    if word.endswith("s") and not word.endswith(("us", "ss")):
+        return word[:-1]
+    return word
 
 
 def declined(answer: str) -> bool:

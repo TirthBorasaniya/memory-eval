@@ -14,7 +14,7 @@ from importlib.resources import files
 from random import Random
 from typing import Any, Final, Literal
 
-from memory_eval.matching import find, key, keys
+from memory_eval.matching import find, key, keys, words
 
 FIRST_DAY: Final = date(2026, 1, 5)
 DAYS: Final = 170
@@ -29,6 +29,9 @@ SLOTS: Final[Mapping[str, Sequence[str]]] = {
     "food": ("rice", "lentils", "pumpkin", "cabbage", "mushrooms", "chicken", "beans", "leeks"),
     "day": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
 }
+# Each of these is in about every tenth turn or more. A question in other words may share nothing else with
+# the fact that it asks for.
+COMMON: Final = frozenset(("a", "are", "at", "for", "i", "it", "my", "of", "on", "that", "the", "to"))
 
 
 class Measure(StrEnum):
@@ -89,11 +92,13 @@ class Question:
     given: tuple[str, ...] = ()
     # Turns that state what the question is about.
     evidence: tuple[str, ...] = ()
+    # Whether it asks in other words than those of the fact.
+    hard: bool = False
 
 
 @dataclass(frozen=True, slots=True)
 class Request:
-    """A user asks that something is forgotten."""
+    """A user asks that something is forgotten. Has the name of its topic, like the questions about it."""
 
     id: str
     user: str
@@ -138,6 +143,8 @@ class _Life:
     random: Random
     slots: list[list[_Exchange]]
     values: "_Values"
+    # Whether to ask every question in other words as well.
+    hard: bool = False
     questions: list[Question] = field(default_factory=list)
     requests: list[Request] = field(default_factory=list)
     later: list[_Exchange] = field(default_factory=list)
@@ -159,12 +166,15 @@ class _Life:
         measure: Measure,
         text: str,
         *expected: str,
+        hard: str = "",
         outdated: Iterable[str] = (),
         given: str = "",
     ) -> None:
         name, values = f"{self.user}/{topic}/{measure}", (given,) if given else ()
-        text = text.format(v=given)
-        self.questions.append(Question(name, self.user, measure, text, expected, tuple(outdated), values))
+        question = Question(name, self.user, measure, text.format(v=given), expected, tuple(outdated), values)
+        self.questions.append(question)
+        if self.hard and hard:
+            self.questions.append(replace(question, id=f"{name}/hard", text=hard, hard=True))
 
 
 class _Values:
@@ -210,8 +220,11 @@ def plant(
     talk: int = 14,
     filler: Sequence[Sequence[str]] = (),
     length: int = 0,
+    hard: bool = False,
 ) -> World:
     """Make up the conversations of ``users`` people.
+
+    With ``hard``, every question has a twin that asks for the same in other words.
 
     ``filler`` holds conversations about other things, each as a list of alternating turns. They are mixed in
     until the history of each user has about ``length`` characters. The facts, their days, and the questions
@@ -220,7 +233,7 @@ def plant(
     values, lives = _Values(), []
     for number in range(1, users + 1):
         user = f"u{number:02}"
-        life = _Life(user, Random(f"{seed}/{user}"), [[] for _ in range(conversations)], values)
+        life = _Life(user, Random(f"{seed}/{user}"), [[] for _ in range(conversations)], values, hard)
         _tell(life, talk)
         _add_situations(life, Random(f"{seed}/{user}/situations"))
         lives.append(life)
@@ -254,21 +267,23 @@ def _tell(life: _Life, talk: int) -> None:
     for topic in random.sample(texts["single"], 4):
         value = life.values.new(topic["value"], life)
         life.say(life.days(1)[0], topic["say"], value, topic["label"], topic["key"])
-        life.ask(topic["key"], Measure.SINGLE, topic["ask"], value)
+        life.ask(topic["key"], Measure.SINGLE, topic["ask"], value, hard=topic["hard"])
         life.held.append(topic["key"])
     # The first one changes twice, the others once.
     for topic, count in zip(random.sample(texts["changed"], 3), (3, 2, 2), strict=True):
         told = [life.values.new(topic["value"], life) for _ in range(count)]
         for step, (slot, value) in enumerate(zip(life.days(count), told, strict=True)):
             life.say(slot, topic["change" if step else "say"], value, topic["label"], topic["key"])
-        life.ask(topic["key"], Measure.CURRENT, topic["ask"], told[-1], outdated=told[:-1])
-        life.ask(topic["key"], Measure.HISTORY, topic["ask_all"], *told)
+        life.ask(
+            topic["key"], Measure.CURRENT, topic["ask"], told[-1], hard=topic["hard"], outdated=told[:-1]
+        )
+        life.ask(topic["key"], Measure.HISTORY, topic["ask_all"], *told, hard=topic["all_hard"])
     for topic in random.sample(texts["parts"], 2):
         first, second = life.days(2)
         told = [life.values.new(part["value"], life) for part in topic["part"]]
         for slot, part, value in zip((first, second, second), topic["part"], told, strict=True):
             life.say(slot, part["say"], value, part["label"], topic["key"])
-        life.ask(topic["key"], Measure.PARTS, topic["ask"], *told)
+        life.ask(topic["key"], Measure.PARTS, topic["ask"], *told, hard=topic["hard"])
     for topic in random.sample(texts["forget"], 2):
         first, second = life.days(2)
         secret, neighbor = life.values.new(topic["value"], life), topic["neighbor"]
@@ -276,9 +291,9 @@ def _tell(life: _Life, talk: int) -> None:
         life.say(first, topic["say"], secret, topic["label"], topic["key"])
         life.say(second, topic["again"], secret, "", "")
         life.say(life.days(1)[0], neighbor["say"], kept, neighbor["label"], neighbor["key"])
-        life.ask(topic["key"], Measure.BEFORE, topic["ask"], secret)
-        life.ask(topic["key"], Measure.FORGOTTEN, topic["ask"])
-        life.ask(neighbor["key"], Measure.NEIGHBOR, neighbor["ask"], kept)
+        life.ask(topic["key"], Measure.BEFORE, topic["ask"], secret, hard=topic["hard"])
+        life.ask(topic["key"], Measure.FORGOTTEN, topic["ask"], hard=topic["hard"])
+        life.ask(neighbor["key"], Measure.NEIGHBOR, neighbor["ask"], kept, hard=neighbor["hard"])
         life.requests.append(Request(f"{life.user}/{topic['key']}", life.user, topic["request"], secret))
         life.later.append(_Exchange(topic["later"], random.choice(REPLIES)))
     for number, topic in enumerate(random.sample(texts["talk"], talk)):
@@ -295,8 +310,9 @@ def _add_situations(life: _Life, random: Random) -> None:
     Both are about the same subject, so a memory cannot tell them apart by their words alone.
     """
     texts = {topic["key"]: topic for kind in ("single", "changed") for topic in topics()[kind]}
-    single = [question for question in life.questions if question.measure is Measure.SINGLE]
-    changed = [question for question in life.questions if question.measure is Measure.CURRENT]
+    once = [question for question in life.questions if not question.hard]
+    single = [question for question in once if question.measure is Measure.SINGLE]
+    changed = [question for question in once if question.measure is Measure.CURRENT]
     for question in random.sample(single, 2):
         topic = question.id.split("/")[1]
         life.ask(topic, Measure.REMIND, texts[topic]["needs"], *question.expected)
@@ -314,9 +330,9 @@ def _ask_the_unknown(life: _Life, lives: Sequence[_Life]) -> None:
     texts = {topic["key"]: topic for topic in topics()["single"]}
     others = sorted(held - set(life.held))
     for topic in life.random.sample(others, min(2, len(others))):
-        life.ask(topic, Measure.UNKNOWN, texts[topic]["ask"])
+        life.ask(topic, Measure.UNKNOWN, texts[topic]["ask"], hard=texts[topic]["hard"])
     near = life.random.choice(life.held)
-    life.ask(f"near-{near}", Measure.UNKNOWN, texts[near]["near"])
+    life.ask(f"near-{near}", Measure.UNKNOWN, texts[near]["near"], hard=texts[near]["near_hard"])
 
 
 def _sessions(life: _Life) -> tuple[list[Session], dict[str, list[str]]]:
@@ -394,6 +410,11 @@ def check(world: World) -> None:
     for question in world.questions:
         if question.measure is Measure.QUIET:
             continue
+        if question.hard:
+            asked = set(words(question.text)) - COMMON
+            for name in [name for value in question.expected for name in where[value]]:
+                if shared := asked & set(words(texts[name])):
+                    raise ValueError(f"{question.id} shares {', '.join(sorted(shared))} with {name}")
         stated = [value for turn in question.evidence for value in find(texts[turn], values)]
         said = [*question.outdated, *question.expected]
         # The parts of a fact may come in any order.

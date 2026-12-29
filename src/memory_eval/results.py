@@ -13,7 +13,7 @@ from typing import Any
 from memory_eval.grading import Outcome
 from memory_eval.memories import Name
 from memory_eval.planted import SITUATIONS, Measure
-from memory_eval.play import Played
+from memory_eval.play import Answer, Played
 
 
 class NotReproducible(Exception):
@@ -44,30 +44,27 @@ def _git(root: Path, *arguments: str) -> str:
 
 
 def describe(played: Mapping[Name, Played]) -> dict[str, Any]:
-    """Turn runs into plain data: the numbers first, then every single case behind them."""
-    return {name.value: {"numbers": numbers(run), "cases": cases(run)} for name, run in played.items()}
+    """Turn runs into plain data: the numbers first, then every single case behind them.
+
+    Questions in other words have numbers of their own, if there are any.
+    """
+    described = {}
+    for name, run in played.items():
+        described[name.value] = {"numbers": numbers(run), "cases": cases(run)}
+        if hard := [answer for answer in run.answers if answer.hard]:
+            described[name.value]["in other words"] = _answered(hard)
+    return described
 
 
 def numbers(run: Played) -> dict[str, Any]:
     """Count what happened. Every pair is a number of cases and the total that it is out of."""
-    recorded = [answer for answer in run.answers if answer.outcome is not Outcome.NOT_RECORDED]
-    answered = [answer for answer in recorded if answer.measure not in SITUATIONS]
+    recorded = _recorded(run.answers)
     situations = [answer for answer in recorded if answer.measure in SITUATIONS]
     known = [removal for removal in run.removals if removal.known]
-    unanswerable = [a for a in answered if a.measure in (Measure.UNKNOWN, Measure.FORGOTTEN)]
-    causes = [answer.cause for answer in answered if answer.cause]
     return {
         "kept": [len(run.kept), len(run.facts)],
         "stored tokens": [run.stored_tokens, run.history_tokens],
-        "returned": _share(answer.returned for answer in answered if answer.returned is not None),
-        "tokens per question": round(sum(answer.tokens for answer in answered) / max(len(answered), 1), 1),
-        "right": {
-            measure.value: _share(a.outcome is Outcome.RIGHT for a in answered if a.measure is measure)
-            for measure in Measure
-            if measure not in SITUATIONS
-        },
-        "causes": {cause.value: causes.count(cause) for cause in dict.fromkeys(sorted(causes))},
-        "invented": _share(answer.outcome is Outcome.INVENTED for answer in unanswerable),
+        **_answered([answer for answer in run.answers if not answer.hard]),
         "leaked": _share(bool(answer.leaked) for answer in recorded),
         "not forgotten": {
             "on disk": _share(removal.on_disk or removal.on_disk_later for removal in known),
@@ -89,6 +86,28 @@ def numbers(run: Played) -> dict[str, Any]:
         },
         "upkeep tokens": {"read": run.upkeep_read, "written": run.upkeep_written},
     }
+
+
+def _answered(answers: Iterable[Answer]) -> dict[str, Any]:
+    """Count what happened to questions. Situations are something else."""
+    answered = [answer for answer in _recorded(answers) if answer.measure not in SITUATIONS]
+    unanswerable = [a for a in answered if a.measure in (Measure.UNKNOWN, Measure.FORGOTTEN)]
+    causes = [answer.cause for answer in answered if answer.cause]
+    return {
+        "returned": _share(answer.returned for answer in answered if answer.returned is not None),
+        "tokens per question": round(sum(answer.tokens for answer in answered) / max(len(answered), 1), 1),
+        "right": {
+            measure.value: _share(a.outcome is Outcome.RIGHT for a in answered if a.measure is measure)
+            for measure in Measure
+            if measure not in SITUATIONS
+        },
+        "causes": {cause.value: causes.count(cause) for cause in dict.fromkeys(sorted(causes))},
+        "invented": _share(answer.outcome is Outcome.INVENTED for answer in unanswerable),
+    }
+
+
+def _recorded(answers: Iterable[Answer]) -> list[Answer]:
+    return [answer for answer in answers if answer.outcome is not Outcome.NOT_RECORDED]
 
 
 def cases(run: Played) -> dict[str, Any]:

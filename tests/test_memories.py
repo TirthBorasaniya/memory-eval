@@ -7,7 +7,7 @@ from random import Random
 
 import pytest
 
-from memory_eval.matching import on_disk
+from memory_eval.matching import on_disk, words
 from memory_eval.memories import (
     FullContext,
     Keyword,
@@ -18,7 +18,6 @@ from memory_eval.memories import (
     best_first,
     bm25,
     build,
-    words,
 )
 from memory_eval.model import Prompt, Reply
 from memory_eval.planted import Measure, Session, Turn, plant

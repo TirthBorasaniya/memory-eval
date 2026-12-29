@@ -1,13 +1,15 @@
 """The numbers in a results file and the tables made from them."""
 
+from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from memory_eval import results
-from memory_eval.memories import Name
-from memory_eval.play import Played, Removal
+from memory_eval.memories import FullContext, Name
+from memory_eval.planted import World, plant
+from memory_eval.play import Played, Removal, play
 from memory_eval.report import TABLES, tables
 from memory_eval.runs import Settings, run
 from tests.scripted import Scripted
@@ -58,6 +60,51 @@ def test_every_table_has_a_row_for_every_memory(content: dict[str, Any]) -> None
         assert [line.split(" | ")[0] for line in table.splitlines()[2:]] == [f"| {name}" for name in Name]
     # All 32 questions that have an answer are in one of the columns.
     assert "| oracle | 16 of 16 | 4 of 4 | 6 of 6 | 6 of 6 | 32 of 32 |" in blocks[3]
+
+
+def test_questions_in_other_words_are_counted_on_their_own(content: dict[str, Any]) -> None:
+    class Harder(Settings):
+        def world(self) -> World:
+            return plant(self.users, self.seed, hard=True)
+
+    settings = Harder(**content["settings"])
+    harder = run(settings, Scripted(settings.world()))
+    for name in Name:
+        # The old questions are not affected by the new ones.
+        assert harder["memories"][name]["numbers"]["right"] == content["memories"][name]["numbers"]["right"]
+    for name in (Name.ORACLE, Name.FULL):
+        numbers = harder["memories"][name]["in other words"]
+        assert all(right == total > 0 for right, total in numbers["right"].values())
+        assert numbers["returned"] == [32, 32]
+    keyword = harder["memories"][Name.KEYWORD]
+    assert keyword["in other words"]["returned"][0] < keyword["numbers"]["returned"][0]
+    assert "**Questions in other words**" in tables(harder)
+    assert "**Questions in other words**" not in tables(content)
+
+
+def test_a_deleted_value_that_only_other_words_bring_back_is_not_forgotten(tmp_path: Path) -> None:
+    world = plant(users=2, seed=1, hard=True)
+    hard = {question.text for question in world.questions if question.hard}
+
+    before: defaultdict[str, str] = defaultdict(str)
+
+    class Hides(FullContext):
+        def forget(self, user: str, request: str) -> None:
+            before[user] += self.stored(user)
+            super().forget(user, request)
+
+        def recall(self, user: str, text: str) -> str:
+            lines = super().recall(user, text)
+            return f"{before[user]}\n{lines}" if text in hard else lines
+
+    def make(_: Name, folder: Path, model: Any, budget: int, __: World) -> Hides:
+        folder.mkdir()
+        return Hides(folder, model, budget)
+
+    removals = play(world, Name.FULL, tmp_path / "store", Scripted(world), 9999, make).removals
+    assert len(removals) == 4
+    assert all(removal.returned and removal.returned_later and removal.answered for removal in removals)
+    assert not any(removal.on_disk for removal in removals)
 
 
 def test_every_number_is_in_its_own_column() -> None:

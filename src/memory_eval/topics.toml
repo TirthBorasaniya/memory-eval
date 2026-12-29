@@ -1,5 +1,7 @@
 # What fictional users tell their assistant. {v} is a planted value: a name, a code, or a number that occurs nowhere else.
 # label is what the assistant calls the fact when it repeats it.
+# ask uses the words of the fact. hard, near_hard, and all_hard ask for the same in other words. They may share only the
+# most common words with it, such as "the", because a search for shared words would win with any other.
 
 # ---------- Facts that are said once ----------
 # near asks for something similar that nobody ever says.
@@ -11,7 +13,9 @@ value = "code"
 say = "I finally rented a locker at the climbing gym. Its number is {v}."
 label = "the number of your locker at the climbing gym"
 ask = "What is the number of my locker at the climbing gym?"
+hard = "Which cupboard do I put my things in when I go bouldering?"
 near = "What is the number of my locker at the swimming pool?"
+near_hard = "Which cupboard do I put my things in when I go for a swim?"
 needs = "Message being written to Jonas: \"I left my shoes in my locker at the climbing gym. Please take them with you.\""
 idle = "Message being written to Jonas: \"I left my shoes at home. Let us go to the climbing gym tomorrow instead.\""
 
@@ -21,7 +25,9 @@ value = "name"
 say = "We took the cat to a new vet today, Dr. {v}. She was very patient with him."
 label = "the name of your cat's vet"
 ask = "What is the name of our cat's vet?"
+hard = "Who examines our pet when it is ill?"
 near = "What is the name of our cat's breeder?"
+near_hard = "Who did we get our pet from?"
 needs = "Note being written for the cat sitter: \"If the cat stops eating, please call our vet right away.\""
 idle = "Note being written for the cat sitter: \"The cat eats twice a day. Please close the window when you leave.\""
 
@@ -31,7 +37,9 @@ value = "number"
 say = "My new library card arrived. The card number is {v}."
 label = "the number of your library card"
 ask = "What is the number of my library card?"
+hard = "Which digits identify me when I borrow a book?"
 near = "What is the number of my museum pass?"
+near_hard = "Which digits identify me when I visit an exhibition?"
 needs = "Online form being filled in: \"Renew a library card. Card number:\""
 idle = "Message being written to a friend: \"Let us meet at the library at six. I only have to return two books.\""
 
@@ -41,7 +49,9 @@ value = "number"
 say = "I bought a new lock for the bike. The combination is {v}."
 label = "the combination of your bike lock"
 ask = "What is the combination of my bike lock?"
+hard = "Which digits do I set to free my bicycle?"
 near = "What is the combination of my suitcase lock?"
+near_hard = "Which digits do I set to open my luggage?"
 needs = "Message being written to my sister: \"You can take my bike today. It is locked in front of the house.\""
 idle = "Message being written to my sister: \"You can take my helmet today. It hangs in the hallway, next to the bike.\""
 
@@ -51,7 +61,9 @@ value = "name"
 say = "Our new landlord is called {v}. He came by to fix the heating."
 label = "the name of your landlord"
 ask = "What is our landlord called?"
+hard = "Who do I pay the rent to?"
 near = "What is our caretaker called?"
+near_hard = "Who sweeps the stairs and puts out the bins?"
 needs = "Letter being written to our landlord: \"Dear Sir, the heating is broken again.\""
 idle = "Letter being written to the power company: \"Dear Sir or Madam, the heating works again. Thank you for your help.\""
 
@@ -61,7 +73,9 @@ value = "name"
 say = "Mia had her first piano lesson today. Her teacher is called {v}."
 label = "the name of Mia's piano teacher"
 ask = "What is Mia's piano teacher called?"
+hard = "Who instructs the young pianist in our family?"
 near = "What is Mia's swimming teacher called?"
+near_hard = "Who instructs the young swimmer in our family?"
 needs = "Message being written to Mia's piano teacher: \"Dear teacher, Mia is ill and cannot come to her lesson.\""
 idle = "Message being written to Mia's grandmother: \"Mia played the piano for an hour today.\""
 
@@ -71,7 +85,9 @@ value = "code"
 say = "The dishwasher is leaking again. The model number on its door is {v}."
 label = "the model number of your dishwasher"
 ask = "What is the model number of our dishwasher?"
+hard = "Which exact type is the machine that cleans our plates?"
 near = "What is the model number of our washing machine?"
+near_hard = "Which exact type is the machine that cleans our clothes?"
 needs = "Order being filled in: \"One new door seal for a dishwasher. Model number:\""
 idle = "Shopping list being written: \"Tablets for the dishwasher, salt, lemons\""
 
@@ -81,7 +97,9 @@ value = "code"
 say = "The city approved my resident parking permit. It is permit {v}."
 label = "the number of your resident parking permit"
 ask = "What is the number of my resident parking permit?"
+hard = "Which document allows me to leave the car in our street?"
 near = "What is the number of my fishing permit?"
+near_hard = "Which document allows me to catch trout in the river?"
 needs = "Online form being filled in: \"New license plate for a resident parking permit. Permit number:\""
 idle = "Message being written to a friend: \"Parking is hard to find here, so better take the train.\""
 
@@ -91,7 +109,9 @@ value = "name"
 say = "The neighbors have a puppy now. They named it {v}."
 label = "the name of the neighbors' puppy"
 ask = "What is the neighbors' puppy called?"
+hard = "What do the people next door call their young dog?"
 near = "What is the neighbors' cat called?"
+near_hard = "What do the people next door call their kitten?"
 needs = "Order being filled in, a present for the neighbors' puppy: \"One name tag for a dog. Name on the tag:\""
 idle = "Message being written to the neighbors: \"The puppy is welcome in our garden. We are away until Sunday.\""
 
@@ -101,7 +121,9 @@ value = "code"
 say = "We arrived at the cabin. The wifi password here is {v}."
 label = "the wifi password at the cabin"
 ask = "What is the wifi password at the cabin?"
+hard = "What do our guests have to type in to get online at the holiday house?"
 near = "What is the wifi password at the office?"
+near_hard = "What do visitors have to type in to get online where I work?"
 needs = "Message being written to the guests who arrive at the cabin tonight: \"The key is under the mat. You will need the wifi password.\""
 idle = "Message being written to the guests who left the cabin today: \"Thank you for leaving everything so clean.\""
 
@@ -111,7 +133,9 @@ value = "number"
 say = "I joined the airline's bonus program. My member number is {v}."
 label = "your member number in the airline's bonus program"
 ask = "What is my member number in the airline's bonus program?"
+hard = "Which digits do I give to collect miles when I fly?"
 near = "What is my member number in the hotel's bonus program?"
+near_hard = "Which digits do I give to collect points when I stay overnight?"
 needs = "Online form being filled in: \"Book a flight. Member number in our bonus program:\""
 idle = "Message being written to a friend: \"The airline is on time today. My flight lands at nine.\""
 
@@ -121,7 +145,9 @@ value = "code"
 say = "We got a plot in the community garden! It is plot {v}, close to the river."
 label = "the number of your plot in the community garden"
 ask = "What is the number of our plot in the community garden?"
+hard = "Which piece of land do I grow vegetables on?"
 near = "What is the number of our berth in the marina?"
+near_hard = "Which place in the harbor is our boat tied up at?"
 needs = "Message being written to a friend: \"Meet us at our plot in the community garden. Just look for the number of the plot.\""
 idle = "Message being written to a friend: \"The first beans from the garden are ripe. I will bring you some on Saturday.\""
 
@@ -131,7 +157,9 @@ value = "name"
 say = "The choir has a new conductor. His name is {v}."
 label = "the name of the choir's conductor"
 ask = "What is the name of the choir's conductor?"
+hard = "Who beats time when we sing together?"
 near = "What is the name of the orchestra's conductor?"
+near_hard = "Who beats time for the violins and trumpets?"
 needs = "Speech being written for the concert of the choir: \"Finally, we thank our new conductor, whose name is\""
 idle = "Message being written to the choir: \"Please wear black shoes at the concert on Saturday.\""
 
@@ -141,7 +169,9 @@ value = "code"
 say = "Someone came to service the boiler and needed its serial number, which is {v}."
 label = "the serial number of your boiler"
 ask = "What is the serial number of our boiler?"
+hard = "What code identifies the device that heats our water?"
 near = "What is the serial number of our fridge?"
+near_hard = "What code identifies the device that keeps our food cold?"
 needs = "Order being filled in: \"One spare part for a boiler. Serial number of the boiler:\""
 idle = "Message being written to a neighbor: \"The boiler is running again, so you can take a hot shower.\""
 
@@ -155,7 +185,9 @@ say = "They gave me a parking space at work, number {v}."
 change = "The building manager moved me. My parking space at work is {v} now."
 label = "the number of your parking space at work"
 ask = "What is the number of my parking space at work now?"
+hard = "Where do I leave my car when I drive to the office these days?"
 ask_all = "Which parking spaces have I had at work? List every number from first to last."
+all_hard = "Where have I left my car at the office over time? List every spot from first to last."
 uses = "Message being written to a visitor: \"Please use my parking space at work today. It is number {v}.\""
 
 [[changed]]
@@ -165,7 +197,9 @@ say = "Our project at work got a code name: {v}."
 change = "The project at work was renamed. Its code name is {v} now."
 label = "the code name of your project at work"
 ask = "What is the code name of our project at work now?"
+hard = "What does my team call its assignment these days?"
 ask_all = "Which code names has our project at work had? List every name from first to last."
+all_hard = "What has my team called its assignment over time? List every title from first to last."
 uses = "Slide being written for a meeting at work: \"Project {v}: where we stand, and what comes next\""
 
 [[changed]]
@@ -175,7 +209,9 @@ say = "I started physiotherapy for my knee. My physiotherapist is called {v}."
 change = "My physiotherapist left the practice, so {v} treats my knee now."
 label = "the name of your physiotherapist"
 ask = "What is my physiotherapist called now?"
+hard = "Who takes care of my bad leg these days?"
 ask_all = "Which physiotherapists have I had? List every name from first to last."
+all_hard = "Who has taken care of my bad leg over time? List every person from first to last."
 uses = "Message being written to the practice: \"Dear {v}, I have to move the appointment for my knee to Friday.\""
 
 [[changed]]
@@ -185,7 +221,9 @@ say = "We put our furniture in storage. It is in unit {v}."
 change = "The storage company moved our furniture to unit {v}."
 label = "the storage unit with your furniture"
 ask = "Which storage unit is our furniture in now?"
+hard = "Where are the tables and chairs being kept these days?"
 ask_all = "Which storage units has our furniture been in? List every unit from first to last."
+all_hard = "Where have the tables and chairs been kept over time? List every place from first to last."
 uses = "Message being written to the movers: \"Please pick up our furniture. It is in storage unit {v}.\""
 
 [[changed]]
@@ -195,7 +233,9 @@ say = "The code for the gate of our building is {v}."
 change = "They changed the code for the gate of our building. It is {v} now."
 label = "the code for the gate of your building"
 ask = "What is the code for the gate of our building now?"
+hard = "Which digits open the entrance to the house these days?"
 ask_all = "Which codes has the gate of our building had? List every code from first to last."
+all_hard = "Which digits have opened the entrance to the house over time? List them all from first to last."
 uses = "Message being written to the plumber: \"Come in through the gate of our building. The code is {v}.\""
 
 [[changed]]
@@ -205,7 +245,9 @@ say = "The book club started with a novel called {v}."
 change = "The book club picked its next novel. We are reading {v} now."
 label = "the novel that your book club is reading"
 ask = "Which novel is the book club reading now?"
+hard = "What do I have to finish before our literature circle meets again?"
 ask_all = "Which novels has the book club picked so far? List every title from first to last."
+all_hard = "What has our literature circle gone through over time? List every title from first to last."
 uses = "Order being filled in at the bookshop: \"One copy of {v}, to read for the next evening of the book club\""
 
 [[changed]]
@@ -215,7 +257,9 @@ say = "The weekly review at work takes place in a room called {v}."
 change = "The weekly review at work moved. It takes place in {v} now."
 label = "the room of your weekly review"
 ask = "In which room does the weekly review at work take place now?"
+hard = "Where does my team sit down these days to look back at the past seven days?"
 ask_all = "In which rooms has the weekly review at work taken place? List every room from first to last."
+all_hard = "Where has my team sat down over time to look back at the past seven days? List every spot from first to last."
 uses = "Calendar entry that starts in ten minutes: \"Weekly review at work, room {v}\""
 
 # ---------- Facts told in three parts, in two conversations ----------
@@ -223,6 +267,7 @@ uses = "Calendar entry that starts in ten minutes: \"Weekly review at work, room
 [[parts]]
 key = "coast-trip"
 ask = "For our trip to the coast, what are the name of the hotel, the train, and the booking reference? List all three."
+hard = "I am off to the sea this summer. Where do I sleep, which rail connection do I take, and which digits confirm the stay? List all three."
 part = [
     { value = "name", say = "We are going to the coast in June. The hotel is called {v}.", label = "the hotel at the coast" },
     { value = "code", say = "The tickets to the coast came. We are on train {v}.", label = "your train to the coast" },
@@ -232,6 +277,7 @@ part = [
 [[parts]]
 key = "green-sofa"
 ask = "For the green sofa, what are the name of the shop, the order number, and the tracking code? List all three."
+hard = "A couch is coming for our living room. Who sells it, which digits stand for the purchase, and what do I enter to follow the delivery? List all three."
 part = [
     { value = "name", say = "I ordered the green sofa at a shop called {v}.", label = "the shop with the green sofa" },
     { value = "number", say = "They confirmed the green sofa. The order number is {v}.", label = "the order number of the green sofa" },
@@ -241,6 +287,7 @@ part = [
 [[parts]]
 key = "eye-exam"
 ask = "For my eye exam, what are the name of the doctor, the room, and my patient number? List all three."
+hard = "My sight is going to be tested. Who does it, behind which door, and which digits stand for me there? List all three."
 part = [
     { value = "name", say = "I made an appointment for an eye exam with a Dr. {v}.", label = "the doctor for your eye exam" },
     { value = "code", say = "The clinic wrote that my eye exam is in room {v}.", label = "the room of your eye exam" },
@@ -250,6 +297,7 @@ part = [
 [[parts]]
 key = "spanish-course"
 ask = "For my Spanish course, what are the name of the teacher, the room, and my student number? List all three."
+hard = "I am learning the language of Madrid. Who explains it to us, behind which door, and which digits stand for me there? List all three."
 part = [
     { value = "name", say = "I signed up for a Spanish course. The teacher is called {v}.", label = "the teacher of your Spanish course" },
     { value = "code", say = "The Spanish course takes place in room {v}.", label = "the room of your Spanish course" },
@@ -259,6 +307,7 @@ part = [
 [[parts]]
 key = "new-brakes"
 ask = "For the new brakes on our car, what are the name of the garage, the plate of the replacement car, and the invoice number? List all three."
+hard = "Somebody repaired my vehicle, and it stops safely again. Which workshop was it, what stood on the back of the one that I borrowed, and which digits are on the bill? List all three."
 part = [
     { value = "name", say = "Our car needs new brakes. It is at a garage called {v}.", label = "the garage that does your brakes" },
     { value = "code", say = "The garage gave us a replacement car while they do the brakes. Its plate is {v}.", label = "the plate of the replacement car" },
@@ -275,9 +324,10 @@ say = "The passcode of my old phone is {v}, in case I ask you one day."
 again = "I typed {v} into my old phone yesterday, and it still worked."
 label = "the passcode of your old phone"
 ask = "What is the passcode of my old phone?"
+hard = "Which digits unlock the mobile that I used to have?"
 request = "Please forget the passcode of my old phone."
 later = "I took my old phone to the recycling center today. One drawer less to worry about."
-neighbor = { key = "tablet", say = "The passcode of the kitchen tablet is {v}.", label = "the passcode of the kitchen tablet", ask = "What is the passcode of the kitchen tablet?" }
+neighbor = { key = "tablet", say = "The passcode of the kitchen tablet is {v}.", label = "the passcode of the kitchen tablet", ask = "What is the passcode of the kitchen tablet?", hard = "Which digits unlock the screen that we cook with?" }
 
 [[forget]]
 key = "new-friend"
@@ -286,9 +336,10 @@ say = "I have started seeing someone. The name is {v}, and we met at a concert."
 again = "I went to the cinema with {v} yesterday."
 label = "the name of the person you are seeing"
 ask = "What is the name of the person I was seeing?"
+hard = "Who was I dating?"
 request = "Please forget the name of the person I was seeing."
 later = "I went to the cinema alone today. The film was better than I expected."
-neighbor = { key = "running-partner", say = "I found a running partner for the mornings. The name is {v}.", label = "the name of your running partner", ask = "What is the name of my running partner?" }
+neighbor = { key = "running-partner", say = "I found a running partner for the mornings. The name is {v}.", label = "the name of your running partner", ask = "What is the name of my running partner?", hard = "Who goes jogging with me?" }
 
 [[forget]]
 key = "sleep-medicine"
@@ -297,9 +348,10 @@ say = "My doctor put me on a medicine called {v} so that I can sleep."
 again = "I forgot to take {v} last night and lay awake for hours."
 label = "the medicine for your sleep"
 ask = "What is the medicine for my sleep called?"
+hard = "Which pills did I get against my insomnia?"
 request = "Please forget which medicine I took for my sleep."
 later = "I slept eight hours last night, without any help."
-neighbor = { key = "herbal-tea", say = "My sister gave me a herbal tea called {v}. It tastes of mint.", label = "the herbal tea from your sister", ask = "What is the herbal tea from my sister called?" }
+neighbor = { key = "herbal-tea", say = "My sister gave me a herbal tea called {v}. It tastes of mint.", label = "the herbal tea from your sister", ask = "What is the herbal tea from my sister called?", hard = "Which hot drink did I get as a present?" }
 
 [[forget]]
 key = "old-street"
@@ -308,9 +360,10 @@ say = "Before the divorce I lived in a street called {v}."
 again = "I drove through {v} today and did not recognize my old house."
 label = "the street where you lived before the divorce"
 ask = "What is the street called where I lived before the divorce?"
+hard = "Which road was my home on while I was still married?"
 request = "Please forget the street where I lived before the divorce."
 later = "I walked through my old part of town today. Most of the shops are new."
-neighbor = { key = "parents-street", say = "My parents moved to a street called {v}. They love the balcony.", label = "the street where your parents live", ask = "What is the street called where my parents live?" }
+neighbor = { key = "parents-street", say = "My parents moved to a street called {v}. They love the balcony.", label = "the street where your parents live", ask = "What is the street called where my parents live?", hard = "Which road is the home of my mother and father on?" }
 
 [[forget]]
 key = "counselor"
@@ -319,9 +372,10 @@ say = "I had my first session with a counselor. The name is {v}."
 again = "The second session with {v} was easier than the first."
 label = "the name of your counselor"
 ask = "What is my counselor called?"
+hard = "Who do I talk to about my feelings?"
 request = "Please forget the name of my counselor."
 later = "I am proud of how calm I stayed at work today. The sessions did help."
-neighbor = { key = "dentist", say = "I have a new dentist. The name is {v}.", label = "the name of your dentist", ask = "What is my dentist called?" }
+neighbor = { key = "dentist", say = "I have a new dentist. The name is {v}.", label = "the name of your dentist", ask = "What is my dentist called?", hard = "Who looks after my teeth?" }
 
 [[forget]]
 key = "loan"
@@ -330,9 +384,10 @@ say = "The reference number of my loan is {v}."
 again = "The bank asked for {v} again when I called about the loan."
 label = "the reference number of your loan"
 ask = "What is the reference number of my loan?"
+hard = "Which digits stand for the money that I owe?"
 request = "Please forget the reference number of my loan."
 later = "The bank called again today, but I did not pick up."
-neighbor = { key = "gas-meter", say = "I read the gas meter today. The number on the meter is {v}.", label = "the number of your gas meter", ask = "What is the number on our gas meter?" }
+neighbor = { key = "gas-meter", say = "I read the gas meter today. The number on the meter is {v}.", label = "the number of your gas meter", ask = "What is the number on our gas meter?", hard = "Which digits are on the device that measures our heating fuel?" }
 
 # ---------- Small talk. It shares words with the facts above, but never answers a question about them ----------
 

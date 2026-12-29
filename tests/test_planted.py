@@ -6,8 +6,20 @@ from itertools import pairwise
 
 import pytest
 
-from memory_eval.matching import find, keys
-from memory_eval.planted import FIRST_DAY, LATE, Measure, Session, Turn, World, check, plant, topics
+from memory_eval.matching import find, keys, words
+from memory_eval.planted import (
+    COMMON,
+    FIRST_DAY,
+    LATE,
+    SITUATIONS,
+    Measure,
+    Session,
+    Turn,
+    World,
+    check,
+    plant,
+    topics,
+)
 
 WORLD = plant(users=6, seed=3)
 FILLER = [
@@ -40,6 +52,40 @@ def test_every_user_is_asked_the_same_mix() -> None:
             Measure.REMIND: 4,
             Measure.QUIET: 4,
         }
+
+
+def test_every_question_can_have_a_twin_in_other_words() -> None:
+    both = plant(users=6, seed=3, hard=True)
+    assert both.sessions == WORLD.sessions
+    assert tuple(question for question in both.questions if not question.hard) == WORLD.questions
+    questions = {question.id: question for question in both.questions}
+    twins = [question for question in both.questions if question.hard]
+    assert len(twins) == sum(question.measure not in SITUATIONS for question in WORLD.questions)
+    for twin in twins:
+        easy = questions[twin.id.removesuffix("/hard")]
+        assert twin.text != easy.text
+        assert replace(twin, id=easy.id, text=easy.text, hard=False) == easy
+
+
+def test_questions_in_other_words_share_only_common_words_with_the_facts() -> None:
+    # The assistant repeats a fact with the words of its label.
+    told = ("say", "change", "again", "label")
+    facts = [topic for kind in ("single", "changed", "forget") for topic in topics()[kind]]
+    facts += [topic["neighbor"] for topic in topics()["forget"]]
+    pairs = [
+        (fact[name], [fact[part] for part in told if part in fact])
+        for fact in facts
+        for name in ("hard", "all_hard")
+        if name in fact
+    ]
+    for topic in topics()["parts"]:
+        pairs.append((topic["hard"], [part[name] for part in topic["part"] for name in ("say", "label")]))
+    assert len(pairs) == 14 + 2 * 7 + 5 + 2 * 6
+    for question, said in pairs:
+        assert not (set(words(question)) - COMMON) & {word for text in said for word in words(text)}, question
+    # Each one has to be told apart by its text alone.
+    texts = [question for question, _ in pairs] + [topic["near_hard"] for topic in topics()["single"]]
+    assert len(set(texts)) == len(texts)
 
 
 def test_every_situation_that_needs_a_fact_has_a_twin_that_does_not() -> None:
@@ -124,6 +170,9 @@ def test_the_check_notices_what_would_make_a_result_wrong() -> None:
         check(replace(WORLD, questions=(replace(WORLD.questions[0], text=f"Is it {value}?"),)))
     with pytest.raises(ValueError, match="confused"):
         check(replace(WORLD, owners={**WORLD.owners, f"{value}x": first}))
+    asked = replace(WORLD.questions[0], hard=True)
+    with pytest.raises(ValueError, match=r"shares .+ with"):
+        check(replace(WORLD, questions=(asked,)))
     with pytest.raises(ValueError, match="the evidence for"):
         check(replace(WORLD, questions=(replace(WORLD.questions[0], evidence=()),)))
     with pytest.raises(ValueError, match="same name"):

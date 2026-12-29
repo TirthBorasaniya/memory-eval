@@ -1,7 +1,6 @@
 """The memories under test. Each one gets conversations and returns text for the model to read."""
 
 import math
-import re
 import sqlite3
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
@@ -14,7 +13,7 @@ from typing import Final, Protocol
 
 import numpy as np
 
-from memory_eval.matching import declined, find, keys
+from memory_eval.matching import declined, find, keys, words
 from memory_eval.model import Model
 from memory_eval.planted import Session, World
 from memory_eval.prompts import ERASE, FIND, UPDATE, ask, rewrite
@@ -234,24 +233,6 @@ def best_first(scores: Sequence[float]) -> list[int]:
     """
     rounded = [round(score, 9) for score in scores]
     return sorted(range(len(rounded)), key=lambda index: -rounded[index])
-
-
-_WORD: Final = re.compile(r"\w+")
-
-
-def words(text: str) -> list[str]:
-    """Split a text into words and make plurals singular, by the three rules of Harman's S stemmer."""
-    return [_singular(word) for word in _WORD.findall(text.lower().replace("'", ""))]
-
-
-def _singular(word: str) -> str:
-    if word.endswith("ies") and not word.endswith(("eies", "aies")):
-        return word[:-3] + "y"
-    if word.endswith("es") and not word.endswith(("aes", "ees", "oes")):
-        return word[:-1]
-    if word.endswith("s") and not word.endswith(("us", "ss")):
-        return word[:-1]
-    return word
 
 
 @lru_cache(maxsize=100_000)

@@ -23,6 +23,8 @@ class Settings:
     # Length of the history of one user, in tokens.
     lengths: tuple[int, ...] = (8_000, 32_000, 128_000)
     budgets: tuple[int, ...] = (2_000, 8_000)
+    # Whether to ask every question in other words as well.
+    hard: bool = True
     # Length of the vectors. This is all that the embedding model has.
     dimensions: int = 1024
 
@@ -60,34 +62,39 @@ def measure(settings: Settings, model: Model, talk: list[list[str]]) -> dict[str
     """Count for every length and budget how often a search returns all that is needed."""
     rows = []
     for length in settings.lengths:
-        world = plant(settings.users, settings.seed, filler=talk, length=round(length * CHARACTERS))
+        world = plant(
+            settings.users,
+            settings.seed,
+            filler=talk,
+            length=round(length * CHARACTERS),
+            hard=settings.hard,
+        )
         history = sum(sum(model.count(session.lines)) for session in world.sessions)
         for name in (Name.KEYWORD, Name.VECTOR):
             for budget in settings.budgets:
-                questions, situations = _returned(world, name, model, budget)
                 rows.append(
                     {
                         "memory": name.value,
                         "tokens per user": round(history / settings.users),
                         "budget": budget,
-                        "questions": questions,
-                        "situations": situations,
+                        **_returned(world, name, model, budget),
                     }
                 )
     content: dict[str, Any] = json.loads(json.dumps({"settings": asdict(settings), "rows": rows}))
     return content
 
 
-def _returned(world: World, name: Name, model: Model, budget: int) -> tuple[list[int], list[int]]:
+def _returned(world: World, name: Name, model: Model, budget: int) -> dict[str, list[int]]:
     with TemporaryDirectory(prefix="memory-eval-") as folder:
         memory = build(name, Path(folder) / "store", model, budget, world)
         for session in world.sessions:
             memory.write(session)
-        counts = {False: [0, 0], True: [0, 0]}
+        counts: dict[str, list[int]] = {}
         for question in world.questions:
             if question.expected:
+                kind = "in other words" if question.hard else "questions"
+                count = counts.setdefault("situations" if question.measure in SITUATIONS else kind, [0, 0])
                 text = memory.recall(question.user, question.text)
-                count = counts[question.measure in SITUATIONS]
                 count[0] += set(find(text, keys(question.expected))) == set(question.expected)
                 count[1] += 1
-        return counts[False], counts[True]
+        return counts

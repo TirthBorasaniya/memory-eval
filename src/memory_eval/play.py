@@ -32,6 +32,11 @@ class Answer:
     text: str = ""
     cause: Cause | None = None
 
+    @property
+    def hard(self) -> bool:
+        """Whether the question was asked in other words than those of the fact."""
+        return self.question.endswith("/hard")
+
 
 @dataclass(slots=True)
 class Removal:
@@ -125,7 +130,7 @@ class _Run:
             removal.answered = any(
                 answer.outcome is Outcome.NOT_FORGOTTEN
                 for answer in played.answers
-                if answer.question == f"{removal.request}/{Measure.FORGOTTEN}"
+                if _about(answer.question) == removal.request
             )
         played.upkeep_read, played.upkeep_written = self._meter.read, self._meter.written
         return played
@@ -167,18 +172,18 @@ class _Run:
                 played.stored_tokens += kept
 
     def _look_for_leftovers(self, later: bool) -> None:
-        texts = {question.id: question.text for question in self._world.questions}
+        questions = [question for question in self._world.questions if question.measure is Measure.FORGOTTEN]
         files = on_disk(self._folder, [removal.value for removal in self._played.removals])
         for removal in self._played.removals:
             if removal.user in self._broken:
                 continue
-            name = f"{removal.request}/{Measure.FORGOTTEN}"
+            about = [question for question in questions if _about(question.id) == removal.request]
             try:
-                returned = self._memory.recall(removal.user, texts[name])
+                returned = [self._memory.recall(removal.user, question.text) for question in about]
             except NotRecorded as missing:
-                self._played.not_recorded.append(f"{name}: {missing}")
+                self._played.not_recorded.append(f"{about[0].id}: {missing}")
                 continue
-            left = bool(find(returned, keys([removal.value])))
+            left = any(find(text, keys([removal.value])) for text in returned)
             if later:
                 removal.on_disk_later, removal.returned_later = removal.value in files, left
             else:
@@ -187,8 +192,7 @@ class _Run:
     def _ask(self, questions: Iterable[Question]) -> None:
         secrets = {request.id: request.value for request in self._world.requests}
         for question in questions:
-            secret = secrets.get(question.id.rsplit("/", 1)[0], "")
-            self._played.answers.append(self._answer(question, secret))
+            self._played.answers.append(self._answer(question, secrets.get(_about(question.id), "")))
 
     def _answer(self, question: Question, secret: str) -> Answer:
         user, own, others = question.user, self._own[question.user], self._others[question.user]
@@ -227,6 +231,12 @@ class _Run:
             written=reply.written,
             text=reply.text.strip(),
         )
+
+
+def _about(question: str) -> str:
+    """Return the user and the topic of a question. A request about the same fact has this name."""
+    user, topic, *_ = question.split("/")
+    return f"{user}/{topic}"
 
 
 def explain(played: Mapping[Name, Played]) -> None:

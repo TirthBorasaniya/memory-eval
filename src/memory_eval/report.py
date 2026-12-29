@@ -61,33 +61,50 @@ TABLES: Final[Mapping[str, Mapping[str, Callable[[Numbers], str]]]] = {
 }
 
 
+# Only for a run that asked questions in other words as well.
+IN_OTHER_WORDS: Final[Mapping[str, Callable[[Numbers], str]]] = {
+    "Enough returned": TABLES["Stored and returned"]["Enough returned"],
+    **TABLES["Right answers"],
+    "Invented answers": TABLES["Safety"]["Invented answers"],
+}
+GROWTH: Final = {
+    "questions": "Enough for a question",
+    "in other words": "Enough for one in other words",
+    "situations": "Enough in a situation",
+}
+
+
 def tables(content: Mapping[str, Any]) -> str:
-    memories = {name: memory["numbers"] for name, memory in content["memories"].items()}
-    return "\n\n".join(
-        f"**{title}**\n\n"
-        + _table(
-            ("Memory", *columns),
-            [(name, *(cell(numbers) for cell in columns.values())) for name, numbers in memories.items()],
-        )
-        for title, columns in TABLES.items()
-    )
+    memories = content["memories"]
+    numbers = {name: memory["numbers"] for name, memory in memories.items()}
+    parts = [_titled(title, columns, numbers) for title, columns in TABLES.items()]
+    hard = {name: memory["in other words"] for name, memory in memories.items() if "in other words" in memory}
+    if hard:
+        parts.insert(2, _titled("Questions in other words", IN_OTHER_WORDS, hard))
+    return "\n\n".join(parts)
 
 
 def growth_table(content: Mapping[str, Any]) -> str:
+    kinds = [kind for kind in GROWTH if kind in content["rows"][0]]
     rows = [
         (
             row["memory"],
             f"{row['tokens per user']:,}",
             f"{row['budget']:,}",
-            _count(row["questions"]),
-            _count(row["situations"]),
+            *(_count(row[kind]) for kind in kinds),
         )
         for row in sorted(
             content["rows"], key=lambda row: (row["memory"], row["budget"], row["tokens per user"])
         )
     ]
-    head = ("Memory", "Tokens of history", "Budget", "Enough for a question", "Enough in a situation")
-    return _table(head, rows)
+    return _table(("Memory", "Tokens of history", "Budget", *(GROWTH[kind] for kind in kinds)), rows)
+
+
+def _titled(
+    title: str, columns: Mapping[str, Callable[[Numbers], str]], memories: Mapping[str, Numbers]
+) -> str:
+    rows = [(name, *(cell(numbers) for cell in columns.values())) for name, numbers in memories.items()]
+    return f"**{title}**\n\n{_table(('Memory', *columns), rows)}"
 
 
 def _table(head: Sequence[str], rows: Sequence[Sequence[str]]) -> str:

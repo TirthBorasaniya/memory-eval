@@ -130,3 +130,16 @@
 - **Alternatives.** SQLite's full-text index ranks with the statistics of all users, and keeps deleted words in its
   index unless told otherwise.
 - **Consequences.** Slow for very large stores, which does not matter here.
+
+## 13. Every question can also be asked in other words
+
+- **Context.** The first questions use the words of the facts. One uncommon word was enough to find the right turn, so
+  both searches returned nearly everything, even from long histories.
+- **Decision.** Every question has a twin that asks for the same in other words, such as "Who do I pay the rent to?"
+  for "What is our landlord called?". It may share only a dozen of the most common words with any turn that states the
+  fact. The generator checks that with the word splitting of the keyword search. The first questions stay unchanged as
+  the easy level.
+- **Alternatives.** Paraphrases by a model would vary more, but some would ask for something else. Choosing them by the
+  distance between vectors would favor or punish the search that uses vectors.
+- **Consequences.** A search for shared words has almost no chance here, by design. This level shows what a search by
+  meaning adds, not which search is better. The recorded run for CI has only the easy level until it is recorded again.
