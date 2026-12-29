@@ -33,14 +33,11 @@ def origin(root: Path) -> dict[str, Any]:
 
     In a copy that ``git archive`` made, nobody can tell what has changed since. ``verify`` finds out later.
     """
-    exported = files("memory_eval").joinpath(COMMIT).read_text(encoding="utf-8").strip()
-    if not exported.startswith("$"):
-        commit = exported
-    elif changed := _git(
-        root, "status", "--porcelain", "--", ".", ":(exclude)results", ":(exclude)recordings"
-    ):
-        raise NotReproducible(f"commit these changes first: {changed}")
-    else:
+    commit = _exported()
+    if not commit:
+        ours = ("--", ".", ":(exclude)results", ":(exclude)recordings")
+        if changed := _git(root, "status", "--porcelain", *ours):
+            raise NotReproducible(f"commit these changes first: {changed}")
         commit = _git(root, "rev-parse", "HEAD")
     return {
         "commit": commit,
@@ -60,6 +57,12 @@ def verify(root: Path, made_with: Mapping[str, Any]) -> None:
     code = {name.removeprefix(folder): _git_bytes(root, "show", f"{commit}:{name}") for name in names}
     if _fingerprint(code) != made_with["code"]:
         raise NotReproducible(f"this result was made with other code than that of commit {commit}")
+
+
+def _exported() -> str:
+    """Return the commit that ``git archive`` wrote into this copy, or nothing in the repository itself."""
+    text = files("memory_eval").joinpath(COMMIT).read_text(encoding="utf-8").strip()
+    return "" if text.startswith("$") else text
 
 
 def _fingerprint(code: Mapping[str, bytes]) -> str:

@@ -151,12 +151,17 @@ def test_a_value_that_shows_up_once_is_not_forgotten(flag: str) -> None:
 
 
 def test_refuses_to_make_a_result_from_code_that_is_not_committed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(results, "_exported", lambda: "")
     status = {"status": " M src/memory_eval/play.py", "rev-parse": "abc123"}
     monkeypatch.setattr(results, "_git", lambda _, command, *arguments: status[command])
     with pytest.raises(results.NotReproducible, match=r"play\.py"):
         results.origin(Path())
     status["status"] = ""
     assert results.origin(Path())["commit"] == "abc123"
+    # A copy from `git archive` has no repository to ask, but it knows its commit.
+    status.clear()
+    monkeypatch.setattr(results, "_exported", lambda: "def456")
+    assert results.origin(Path())["commit"] == "def456"
 
 
 def test_a_result_has_to_come_from_the_code_of_the_commit_that_it_names(
@@ -170,6 +175,7 @@ def test_a_result_has_to_come_from_the_code_of_the_commit_that_it_names(
         listed = "\n".join(f"src/memory_eval/{name}" for name in code)
         return {"status": "", "rev-parse": "abc123", "ls-tree": listed}[command].encode()
 
+    monkeypatch.setattr(results, "_exported", lambda: "")
     monkeypatch.setattr(results, "_git_bytes", git)
     made_with = results.origin(Path())
     results.verify(Path(), made_with)
