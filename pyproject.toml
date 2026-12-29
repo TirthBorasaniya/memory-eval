@@ -24,6 +24,9 @@ mem0 = [
     "mem0ai[nlp]==2.2.1",
 ]
 
+# For models that vLLM serves. vLLM itself has an environment of its own.
+served = ["tokenizers>=0.22"]
+
 [project.scripts]
 memory-eval = "memory_eval.cli:main"
 
@@ -91,6 +94,7 @@ module = [
     "llama_cpp.*",
     "mem0.*",
     "spacy.*",
+    "tokenizers.*",
     "torch.*",
     "transformers.*",
     "vllm.*",
