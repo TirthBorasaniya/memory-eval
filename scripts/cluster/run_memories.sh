@@ -1,117 +1,141 @@
 #!/bin/bash
 # Runs every memory on made-up users, LongMemEval, and LoCoMo, on one GPU of a SLURM cluster.
 #
-# It uses the folder of check_models.sh, with the vLLM and the first model in it, so that one has to pass before.
+#   cd <folder for the results>
+#   sbatch --partition=<with GPU> --gres=gpu:h200:1 run_memories.sh <archive> small
+#   for i in 1 2 3; do
+#       sbatch --partition=<with GPU> --gres=gpu:h200:1 run_memories.sh <archive> full --part $i/3
+#   done
 #
-#   job=$(sbatch --parsable --partition=<without GPU> --mem=16G --time=01:00:00 \
-#       scripts/cluster/run_memories.sh prepare <folder>)
-#   sbatch --dependency=afterok:$job --partition=<with GPU> --gres=gpu:h200:1 \
-#       scripts/cluster/run_memories.sh run <folder> small
-#   bash scripts/cluster/run_memories.sh pack <folder> small
+# "small" shows that everything works, and how fast. "full" is the real run, which several jobs can share. The archive
+# has the code: git archive --format=tar.gz --prefix=memory-eval/ -o <archive> HEAD
 #
-# "small" shows that everything works, and how fast. "full" is the real run. "small full" loads the models once for
-# both, and does not start the second if something failed in the first. Results go to campaign-<plan>.jsonl, one line
-# for each finished part. If a job is stopped or a part fails, submit the same command again: it does what is missing.
-# That needs the same kind of GPU, because all results in one file have to come from the same one.
+# A job downloads everything else to a disk of its node, which needs 65 GB there: the packages, both models, and the
+# data. The archive has the checksum of each of them. The shared disk only gets a few files, in the folder in which the
+# job was submitted:
+#
+#   campaign-<plan>.jsonl     results, one line for each finished unit
+#   campaign-<plan>.tar.gz    replies of the model and logs of the servers, saved every ten minutes
+#   memory-eval-<job>.log     what the job says
+#
+# With --part, the first two have the part in their name, as in campaign-full-1of3.jsonl. `memory-eval collect` puts
+# them together. If a job is stopped or a unit fails, submit the same command again: it does what is missing. That needs
+# the same kind of GPU, because the results of a run have to come from the same one.
 #
 # The log gets a line about every minute. As long as the numbers in it change, the job is slow and not stuck. If
-# nothing moves for 10 to 30 minutes, depending on the step, it says so and ends by itself. "pack" puts the results, the
-# logs, and the replies of the model into memory-eval-<plan>.tar.gz, also after a job that failed.
-#SBATCH --job-name=memory-eval-run
+# nothing moves for 10 to 30 minutes, depending on the step, it says so and ends by itself.
+#SBATCH --job-name=memory-eval
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=128G
 #SBATCH --time=08:00:00
-#SBATCH --output=memory-eval-run-%j.log
+#SBATCH --signal=B:TERM@180
+#SBATCH --output=memory-eval-%j.log
 set -euo pipefail
 
+UV=https://github.com/astral-sh/uv/releases/download/0.13.0/uv-x86_64-unknown-linux-gnu.tar.gz
+UV_SHA256=1468ebd5a5541121837c5a2817b9972ba6090fa6caa3d142620850a47fb75154
+
+say() { echo "$(date +%T) $1"; }
 fail() {
-    echo "$(date +%T) $1" >&2
+    say "$1" >&2
     exit 1
 }
 
-step=${1:?say prepare, run, or pack}
-work=${2:?name the folder of check_models.sh}
-shift 2
-[ -x "$work/venv/bin/vllm" ] || fail "$work is not the folder of check_models.sh"
-[ "$step" = prepare ] || [ $# -gt 0 ] || fail "say small or full after the folder"
-for plan; do
-    [[ $plan =~ ^(small|full)$ ]] || fail "$plan is neither small nor full"
-done
-repo=${SLURM_SUBMIT_DIR:-$PWD}
-client=$work/client
-
-if [ "$step" = pack ]; then
-    cd "$repo"
-    shopt -s nullglob
-    files=(campaign-"$1".jsonl* memory-eval-*.log check-models-*.jsonl)
-    [ ! -d "$work/replies/$1" ] || files+=(-C "$work/replies" "$1")
-    # 1 means that a log grew at that moment.
-    tar czf "memory-eval-$1.tar.gz" "${files[@]}" || [ $? = 1 ]
-    ls -lh "$repo/memory-eval-$1.tar.gz"
-    exit
+archive=${1:?name the archive with the code}
+plan=${2:-}
+part=1/1
+[ "${3:-}" != --part ] || part=${4:-}
+[[ $plan =~ ^(small|full)$ ]] || fail "say small or full after the archive"
+if ! [[ $part =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] || ((BASH_REMATCH[1] > BASH_REMATCH[2])); then
+    fail "${part:-nothing} is not a part such as 2/3"
 fi
+results=${SLURM_SUBMIT_DIR:-$PWD}
+job=${SLURM_JOB_ID:-local}
+name=campaign-$plan
+[ "$part" = 1/1 ] || name=$name-${part/\//of}
 
-export UV_CACHE_DIR=$work/uv-cache UV_PYTHON_INSTALL_DIR=$work/python HF_HOME=$work/hf XDG_CACHE_HOME=$work/cache
-export FASTEMBED_CACHE_PATH=$work/fastembed
-fetch() { "$client/bin/python" "$repo/scripts/cluster/fetch.py" "$work" "$@"; }
-if [ "$step" = prepare ]; then
-    command -v uv > /dev/null || fail "install uv first: https://docs.astral.sh/uv/"
-    # The memories do not share an environment with vLLM, whose packages they could replace.
-    (cd "$repo" && UV_PROJECT_ENVIRONMENT=$client uv sync --locked --no-dev --extra mem0 --extra served)
-    fetch words
-else
-    export HF_HUB_OFFLINE=1
-fi
-embedder=$(fetch embedder)
-reader=$(fetch reader)
-longmemeval=$(fetch longmemeval)
-locomo=$(fetch locomo)
-
-# A folder on this node for models, sockets, and stores. TMPDIR would be the one of the computer that sent the job.
+# A folder on this node. TMPDIR would be the one of the computer that sent the job.
 here=$(mktemp -d "${SLURM_TMPDIR:-/tmp}/memory-eval-XXXXXX")
-trap 'kill $(jobs -p) 2> /dev/null || true; rm -rf "${here:?}"' EXIT
-export TMPDIR=$here
+mkdir "$here/bin" "$here/home" "$here/tmp" "$here/sockets" "$here/replies" "$here/logs"
+logs=$here/logs/$job
 
-campaign() { # plan, description of the models, output, options
-    "$client/bin/memory-eval" campaign --plan "$1" --about "$2" --output "$3" --sockets "$here" \
-        --tokenizer "$reader/tokenizer.json" --longmemeval "$longmemeval" --locomo "$locomo" \
-        --replies "$work/replies/$1" --workers "${WORKERS:-48}" "${@:4}"
+save() { # a name for the file while it is written
+    # 1 means that a file grew at that moment. Its last line is left out when it is read.
+    tar czf "$results/$name.tar.gz.$1" -C "$here" replies logs || [ $? = 1 ] || return
+    mv "$results/$name.tar.gz.$1" "$results/$name.tar.gz"
 }
+finish() {
+    # shellcheck disable=SC2046
+    kill $(jobs -p) 2> /dev/null || true
+    # What an earlier job has saved is kept, unless this one has taken it over.
+    [ ! -e "$logs" ] || save last || say "could not save the replies" >&2
+    rm -rf "${here:?}"
+}
+trap finish EXIT
+# Comes three minutes before the time is up.
+trap 'say "the time is up, submit the same command again to go on"; exit 143' TERM
 
-if [ "$step" = prepare ]; then
-    # What is wrong with the packages or the files should come up here, and not on the GPU.
-    campaign small <(echo '{}') "$here/none.jsonl" --dry-run
-    exit
-fi
+nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+free=$(df -Pk "$here" | awk 'NR == 2 { print int($4 / 1000000) }')
+((free >= ${SPACE:-65})) || fail "this needs 65 GB on the node, and $here has $free"
+tar xzf "$archive" -C "$here"
+code=$here/memory-eval
+cluster=$code/scripts/cluster
+[ ! -e "$results/$name.tar.gz" ] || tar xzf "$results/$name.tar.gz" -C "$here"
+mkdir -p "$logs"
+
+say "downloading everything to $here, which has $free GB"
+curl --silent --show-error --fail --location --retry 5 --max-time 600 --output "$here/uv.tar.gz" "$UV" ||
+    fail "this node cannot download uv from github.com"
+[ "$(sha256sum "$here/uv.tar.gz" | cut -d ' ' -f 1)" = "$UV_SHA256" ] || fail "uv is not the expected file"
+tar xzf "$here/uv.tar.gz" -C "$here/bin" --strip-components=1
+# The home folder is on the shared disk, and libraries keep things there.
+export HOME=$here/home PATH=$here/bin:$PATH TMPDIR=$here/tmp
+export XDG_CACHE_HOME=$here/cache HF_HOME=$here/hf FASTEMBED_CACHE_PATH=$here/words
+export UV_CACHE_DIR=$here/uv UV_PYTHON_INSTALL_DIR=$here/python UV_PYTHON=3.13.16 UV_PYTHON_PREFERENCE=only-managed
+
+packages() { # name, folder of the project, options
+    UV_PROJECT_ENVIRONMENT=$here/$1 uv sync --frozen --no-dev --project "$2" "${@:3}" > "$logs/$1-packages.log" 2>&1 || {
+        tail -n 20 "$logs/$1-packages.log" >&2
+        fail "cannot install the packages of the $1"
+    }
+    say "the packages of the $1 are here"
+}
+# The memories do not share an environment with vLLM, whose packages they could replace. The code itself is not
+# installed, because that would download tools to build it, and nothing would check those.
+packages client "$code" --extra mem0 --extra served --no-install-project
+export PYTHONPATH=$code/src
+"$here/client/bin/python" "$cluster/fetch.py" "$here" &
+fetching=$!
+packages server "$cluster/server"
+wait $fetching || fail "cannot download the models and the data"
+export HF_HUB_OFFLINE=1
+
+campaign=("$here/client/bin/python" -m memory_eval.cli campaign --plan "$plan" --part "$part"
+    --about "$here/about.json" --sockets "$here/sockets" --tokenizer "$here/reader/tokenizer.json"
+    --longmemeval "$here/longmemeval/longmemeval_s_cleaned.json" --locomo "$here/locomo/locomo10.json"
+    --replies "$here/replies" --output "$results/$name.jsonl" --workers "${WORKERS:-48}")
+"$here/server/bin/python" "$cluster/fetch.py" --about > "$here/about.json"
+# What is wrong with the results of an earlier job should come up before the models are loaded.
+"${campaign[@]}" --dry-run
 
 # See check_models.sh for these two.
 export VLLM_USE_FLASHINFER_SAMPLER=0
 if ! command -v nvcc > /dev/null; then
     export VLLM_USE_DEEP_GEMM=0
 fi
-nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
-"$work/venv/bin/python" "$repo/scripts/cluster/fetch.py" --about > "$here/about.json"
-for plan; do
-    campaign "$plan" "$here/about.json" "$repo/campaign-$plan.jsonl" --dry-run
-done
 
-# From the shared disk, one start has taken 47 minutes. From this node it can be repeated if an option is refused.
-mkdir "$here/models"
-models=$("$client/bin/python" "$repo/scripts/cluster/local_copy.py" "$here/models" "$embedder" "$reader")
-{ read -r embedder && read -r reader; } <<< "$models"
-
-serve() { # name, folder of the model, options
-    local name=$1 log=$repo/memory-eval-$1-${SLURM_JOB_ID:-local}.log
-    local size=0 grown=$SECONDS told=$SECONDS
+serve() { # name, options
+    local log=$logs/$1.log size=0 grown=$SECONDS told=$SECONDS
     # A server that failed before leaves its socket behind, which would stop the next one.
-    rm -f "${here:?}/${name:?}"
-    "$work/venv/bin/vllm" serve "$2" --served-model-name "$name" --uds "$here/$name" \
-        --disable-uvicorn-access-log --safetensors-load-strategy prefetch "${@:3}" > "$log" 2>&1 &
+    rm -f "${here:?}/sockets/${1:?}"
+    "$here/server/bin/vllm" serve "$here/$1" --served-model-name "$1" --uds "$here/sockets/$1" \
+        --disable-uvicorn-access-log "${@:2}" > "$log" 2>&1 &
     local process=$!
-    until curl --silent --fail --max-time 10 --unix-socket "$here/$name" http://localhost/health > /dev/null; do
+    until curl --silent --fail --max-time 10 --unix-socket "$here/sockets/$1" http://localhost/health > /dev/null; do
         if ! kill -0 "$process" 2> /dev/null; then
-            echo "the $name did not start:" >&2
+            echo "the $1 did not start:" >&2
             tail -n 50 "$log" >&2
             return 1
         fi
@@ -119,29 +143,31 @@ serve() { # name, folder of the model, options
             size=$(wc -c < "$log")
             grown=$SECONDS
         fi
-        # Without a copy on this node, a single file of the model can take a quarter of an hour.
-        ((SECONDS - grown < ${PATIENCE:-1800})) || fail "the $name is stuck: its log has stopped growing"
+        ((SECONDS - grown < ${PATIENCE:-1800})) || fail "the $1 is stuck: its log has stopped growing"
         if ((SECONDS - told >= ${EVERY:-60})); then
             told=$SECONDS
-            echo "$(date +%T) starting the $name: $(tr '\r' '\n' < "$log" | tail -n 1 | cut -c 1-150)"
+            say "starting the $1: $(tr '\r' '\n' < "$log" | tail -n 1 | cut -c 1-150)"
         fi
         sleep 2
     done
-    echo "$(date +%T) the $name is ready"
+    say "the $1 is ready"
 }
 
 # One after the other, because each one measures how much memory is free. The first needs little.
-serve embedder "$embedder" --runner pooling --max-model-len 8192 --gpu-memory-utilization 0.08
+serve embedder --runner pooling --max-model-len 8192 --gpu-memory-utilization 0.08
 options=(--language-model-only --max-model-len 200000 --gpu-memory-utilization 0.85 --seed 0
     --enable-prefix-caching --enable-prompt-tokens-details)
 # Three of four layers of this model can only continue at the end of an earlier prompt, rounded down to a block. With
 # the usual 16 tokens, that is within the question, so nothing would be reused for the next question about a memory.
-serve reader "$reader" "${options[@]}" --mamba-block-size 512 || serve reader "$reader" "${options[@]}"
+serve reader "${options[@]}" --mamba-block-size 512 || serve reader "${options[@]}"
 # The weights are on the GPU now, and others on this node may need the space.
-rm -f "${here:?}"/models/*/*.safetensors
+rm -f "${here:?}"/reader/*.safetensors "${here:?}"/embedder/*.safetensors
 
 # Many processes run at once, so each one gets a single thread.
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 RAYON_NUM_THREADS=1
-for plan; do
-    campaign "$plan" "$here/about.json" "$repo/campaign-$plan.jsonl"
-done
+# It must not hold on to the output of the job, which would then seem to go on.
+(while sleep "${SAVE:-600}"; do save now; done) > /dev/null 2>&1 &
+# In the background, because the shell only listens to signals while it waits.
+"${campaign[@]}" &
+wait $!
+say "$name is finished"

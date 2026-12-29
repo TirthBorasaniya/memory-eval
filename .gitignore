@@ -8,9 +8,11 @@
 # What the model replied to Mem0. The gate cannot replay it on another processor.
 /recordings/small/mem0/
 
-# Results of the check on a cluster
+# What the jobs on a cluster leave
 check-models-*.jsonl
-memory-eval-check-*.log
+campaign-*.jsonl
+campaign-*.tar.gz
+memory-eval-*.log
 
 # Secrets
 .env

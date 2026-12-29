@@ -1,213 +1,368 @@
-"""Runs the job for the cluster from start to end, with stand-ins for vLLM, the GPU, and the downloads."""
+"""Runs the job for the cluster from start to end, with stand-ins for the internet, uv, vLLM, and the GPU."""
 
 import json
 import os
+import re
 import shutil
+import signal
 import subprocess
 import sys
 import tarfile
+import time
 from collections.abc import Iterator
+from dataclasses import dataclass
 from hashlib import sha256
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
-from runpy import run_path
 from tempfile import TemporaryDirectory
+from threading import Thread
 
 import pytest
 
+from memory_eval.campaign import collect, merge
 from tests.test_campaign import write_data
+from tests.test_download import Server
 from tests.test_served import write_tokenizer
 
 ROOT = Path(__file__).parents[1]
 COMMIT = "a" * 40
-type Cluster = tuple[Path, Path, dict[str, str]]
-HUB = """
-import os
-def snapshot_download(repository, revision):
-    assert len(revision) == 40
-    return os.environ["HF_HOME"]
+# Loads the word lists for the search of Mem0 like the real one, but from this computer.
+FASTEMBED = """
+import os, shutil
+def SparseTextEmbedding(name):
+    assert name == "Qdrant/bm25"
+    shutil.copytree({lists!r}, os.environ["FASTEMBED_CACHE_PATH"], symlinks=True)
 """
+# Puts programs in the place of an environment, and notes what it was asked for.
+UV = """#!/bin/sh
+echo "$(basename "$UV_PROJECT_ENVIRONMENT"): $*" >> "$STANDINS/asked"
+[ ! -e "$STANDINS/no-packages" ] || { echo "a package has another checksum"; exit 1; }
+mkdir -p "$UV_PROJECT_ENVIRONMENT/bin"
+cp "$STANDINS/$(basename "$UV_PROJECT_ENVIRONMENT")"/* "$UV_PROJECT_ENVIRONMENT/bin"
+"""
+
+
+@dataclass(frozen=True)
+class Cluster:
+    results: Path
+    archive: Path
+    # Files that can be downloaded, and programs that a job finds.
+    web: Path
+    standins: Path
+    variables: dict[str, str]
+
+    def command(self, *arguments: str) -> list[str]:
+        script = self.archive.parent / "memory-eval" / "scripts" / "cluster" / "run_memories.sh"
+        return ["bash", str(script), str(self.archive), *arguments]
+
+    def submit(self, *arguments: str, **more: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            self.command(*arguments),
+            cwd=self.results,
+            env=self.variables | more,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def packed(self, name: str) -> dict[str, str]:
+        """Return the files that a job has saved, by their name."""
+        with tarfile.open(self.results / name) as packed:
+            return {
+                file.name: content.read().decode()
+                for file in packed
+                if (content := packed.extractfile(file)) is not None
+            }
+
+
+def program(path: Path, *lines: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(["#!/bin/bash", *lines, ""]))
+    path.chmod(0o755)
 
 
 @pytest.fixture
 def cluster(tmp_path: Path, word_lists: Path) -> Iterator[Cluster]:
-    """Build what the first job leaves. Returns the code, the other folder, and the variables of a job."""
-    code, work, packages = tmp_path / "code", tmp_path / "work", tmp_path / "packages"
-    for folder in (work / "venv" / "bin", work / "client" / "bin", work / "hf", work / "data", packages):
-        folder.mkdir(parents=True)
-    (work / "fastembed").symlink_to(word_lists)
-    write_tokenizer(work / "hf")
-    # The code comes from `git archive`, which writes the commit into it.
-    for name in ("src", "scripts"):
-        shutil.copytree(ROOT / name, code / name, ignore=shutil.ignore_patterns("__pycache__"))
-    (code / "src" / "memory_eval" / "commit.txt").write_text(f"{COMMIT}\n")
-    script = code / "scripts" / "cluster" / "fetch.py"
-    text = script.read_text()
-    checksums = [checksum for _, checksum in run_path(str(script))["FILES"].values()]
-    for path, checksum in zip(write_data(work / "data"), checksums, strict=True):
-        text = text.replace(checksum, sha256(path.read_bytes()).hexdigest())
-    script.write_text(text)
-    # Here, everything is on the same disk, which would be a reason not to copy the models.
-    script = code / "scripts" / "cluster" / "local_copy.py"
-    text = script.read_text()
-    assert "folder.stat().st_dev == target.stat().st_dev" in text
-    script.write_text(text.replace("folder.stat().st_dev == target.stat().st_dev", "False"))
-    (packages / "huggingface_hub.py").write_text(HUB)
-    # The real one does not work with that. Its word lists are there already.
-    (packages / "fastembed.py").write_text("SparseTextEmbedding = {'Qdrant/bm25': 'word lists'}.__getitem__")
+    results, web, standins, packages = (
+        tmp_path / name for name in ("results", "web", "standins", "packages")
+    )
+    for folder in (results, web, packages):
+        folder.mkdir()
+
+    class Files(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            content = (web / self.path[1:]).read_bytes()
+            wanted = self.headers.get("Range")
+            if wanted:
+                start, end = map(int, wanted.removeprefix("bytes=").split("-"))
+                content = content[start : end + 1]
+            self.send_response(206 if wanted else 200)
+            self.send_header("Content-Length", str(len(content)))
+            self.end_headers()
+            self.wfile.write(content)
+
+        def log_message(self, *_: object) -> None:
+            pass
+
+    # What can be downloaded.
+    write_tokenizer(web)
+    (web / "weights").write_bytes(b"many numbers")
+    longmemeval, locomo = write_data(web)
+    program(tmp_path / "uv" / "uv", *UV.splitlines()[1:])
+    with tarfile.open(web / "uv.tar.gz", "w:gz") as packed:
+        packed.add(tmp_path / "uv", "uv-x86_64-unknown-linux-gnu")
+
+    # What is installed.
+    python = f"exec {sys.executable}"
+    program(
+        standins / "client" / "python",
+        f'case "$1" in *fetch.py) export PYTHONPATH={packages} ;; esac',
+        f'{python} "$@"',
+    )
+    program(standins / "server" / "python", f'PYTHONPATH={packages} {python} "$@"')
+    program(standins / "server" / "vllm", f'PYTHONPATH={ROOT} {python} {ROOT}/tests/served.py "$@"')
+    program(standins / "path" / "nvidia-smi", 'echo "a GPU, 570"')
+    (packages / "fastembed.py").write_text(FASTEMBED.format(lists=str(word_lists)))
     for name in ("vllm", "torch"):
         (packages / f"{name}-1.dist-info").mkdir()
         (packages / f"{name}-1.dist-info" / "METADATA").write_text(f"Name: {name}\nVersion: 1\n")
-    programs = {
-        packages / "nvidia-smi": 'echo "a GPU, 570"',
-        packages / "uv": 'echo "$UV_PROJECT_ENVIRONMENT: $*"',
-        work
-        / "venv"
-        / "bin"
-        / "vllm": f'PYTHONPATH={ROOT} exec {sys.executable} {ROOT}/tests/served.py "$@"',
-        work / "client" / "bin" / "memory-eval": (
-            f'PYTHONPATH={code}/src exec {Path(sys.executable).parent}/memory-eval "$@"'
-        ),
-    }
-    for name in ("venv", "client"):
-        programs[work / name / "bin" / "python"] = f'PYTHONPATH={packages} exec {sys.executable} "$@"'
-    for path, line in programs.items():
-        path.write_text(f"#!/bin/sh\n{line}\n")
-        path.chmod(0o755)
+
+    # The code comes from `git archive`, which writes the commit into it. Here, it names the files above.
+    code = tmp_path / "memory-eval"
+    for name in ("src", "scripts"):
+        shutil.copytree(ROOT / name, code / name, ignore=shutil.ignore_patterns("__pycache__"))
+    (code / "src" / "memory_eval" / "commit.txt").write_text(f"{COMMIT}\n")
     # The path of a socket may have about 100 characters.
-    with TemporaryDirectory(prefix="me-") as node:
-        variables = {"PATH": f"{packages}:{os.environ['PATH']}", "HOME": str(tmp_path), "WORKERS": "4"}
-        variables |= {"SLURM_SUBMIT_DIR": str(code), "SLURM_JOB_ID": "7", "SLURM_TMPDIR": node}
-        yield code, work, variables | {"TMPDIR": "/a/folder/of/the/computer/that/sent/the/job"}
+    with Server(("127.0.0.1", 0), Files) as server, TemporaryDirectory(prefix="me-") as node:
+        Thread(target=server.serve_forever, daemon=True).start()
+        address = f"http://127.0.0.1:{server.server_port}/"
+
+        def entry(path: Path, name: str = "") -> str:
+            return f'["{name or path.name}", {path.stat().st_size}, "{digest(path)}"]'
+
+        (code / "scripts" / "cluster" / "files.toml").write_text(
+            "\n".join(
+                f'[{group}]\nname = "{group}@1"\naddress = "{address}"\nfiles = [{", ".join(files)}]'
+                for group, files in {
+                    "reader": [entry(web / "tokenizer.json"), entry(web / "weights")],
+                    "embedder": [entry(web / "weights")],
+                    "longmemeval": [entry(longmemeval)],
+                    "locomo": [entry(locomo)],
+                }.items()
+            )
+        )
+        script = code / "scripts" / "cluster" / "run_memories.sh"
+        lines = script.read_text().splitlines()
+        for number, line in enumerate(lines):
+            if line.startswith("UV="):
+                lines[number] = f"UV={address}uv.tar.gz"
+            if line.startswith("UV_SHA256="):
+                lines[number] = f"UV_SHA256={digest(web / 'uv.tar.gz')}"
+        script.write_text("\n".join([*lines, ""]))
+        archive = tmp_path / "memory-eval.tar.gz"
+        with tarfile.open(archive, "w:gz") as packed:
+            packed.add(code, "memory-eval")
+        variables = {
+            "PATH": f"{standins / 'path'}:{os.environ['PATH']}",
+            "HOME": "/a/slow/disk",
+            "STANDINS": str(standins),
+            "SLURM_SUBMIT_DIR": str(results),
+            "SLURM_JOB_ID": "7",
+            "SLURM_TMPDIR": node,
+            "TMPDIR": "/a/folder/of/the/computer/that/sent/the/job",
+            "WORKERS": "3",
+            "SPACE": "1",
+            "no_proxy": "127.0.0.1",
+            # Otherwise the tar of a Mac adds files of its own.
+            "COPYFILE_DISABLE": "1",
+        }
+        yield Cluster(results, archive, web, standins, variables)
         # Whatever happens, nothing stays behind on the node.
         assert list(Path(node).iterdir()) == []
+        server.shutdown()
 
 
-def submit(cluster: Cluster, step: str, *plans: str, **more: str) -> subprocess.CompletedProcess[str]:
-    code, work, variables = cluster
-    command = ["bash", "scripts/cluster/run_memories.sh", step, str(work), *plans]
-    return subprocess.run(
-        command, cwd=code, env=variables | more, capture_output=True, text=True, check=False
+def digest(path: Path) -> str:
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def pretend(cluster: Cluster, *lines: str) -> None:
+    """Replace the program that runs the memories. What it is asked for is in ``$*``."""
+    real = (cluster.standins / "client" / "python").read_text().splitlines()[1:]
+    program(
+        cluster.standins / "client" / "python",
+        'case "$*" in',
+        "*fetch.py*) ;;",
+        "*--dry-run*) exit 0 ;;",
+        "*)",
+        *lines,
+        "exit 0 ;;",
+        "esac",
+        *real,
     )
 
 
-def replace_program(path: Path, *lines: str) -> None:
-    path.write_text("\n".join(["#!/bin/sh", *lines, ""]))
-
-
-def test_the_job_runs_every_memory_and_has_nothing_left_to_do_the_second_time(cluster: Cluster) -> None:
-    code, *_ = cluster
-    job = submit(cluster, "run", "small")
-    assert job.returncode == 0, job.stdout + job.stderr
-    header, *lines = map(json.loads, (code / "campaign-small.jsonl").read_text().splitlines())
+def test_two_jobs_share_the_work_and_their_parts_fit_together(cluster: Cluster) -> None:
+    units = []
+    for part in ("1", "2"):
+        job = cluster.submit("small", "--part", f"{part}/2")
+        assert job.returncode == 0, job.stdout + job.stderr
+        mine = re.search(r"small: 0 of (\d+) units are finished, and the others can start", job.stdout)
+        assert mine
+        units.append(int(mine[1]))
+        assert f"{units[-1]} of 28 units are finished. The model was given" in job.stdout
+        assert " downloaded and checked 0.0 of 0.0 GB" in job.stderr
+        assert job.stdout.endswith(f" campaign-small-{part}of2 is finished\n")
+    assert min(units) >= 7
+    assert sum(units) == 28
+    # Only a few files, whatever the size of the run is.
+    names = [f"campaign-small-{part}of2.{end}" for part in "12" for end in ("jsonl", "tar.gz")]
+    assert sorted(path.name for path in cluster.results.iterdir()) == names
+    header, lines = merge([cluster.results / name for name in names if name.endswith("jsonl")])
     assert len(lines) == len(header["units"]) == 28
-    assert all("runs" in line for line in lines)
     assert header["made_with"]["commit"] == COMMIT
-    assert header["made_with"]["models"]["vllm"] == "1"
-    assert header["made_with"]["models"]["gpu"] == "a GPU, 570"
-    assert header["made_with"]["models"]["reader"].startswith("Qwen/Qwen3.6-35B-A3B-FP8@")
-    assert "28 of 28 units are finished. The model was given" in job.stdout
-    assert job.stdout.count("| mem0 |") == 3
-    # The models come from the node and not from the shared disk.
-    assert " copied 0.0 of 0.0 GB" in job.stderr
-    for number, name in enumerate(("embedder", "reader")):
-        started = (code / f"memory-eval-{name}-7.log").read_text()
-        assert started.startswith(f"serving {name} from {cluster[2]['SLURM_TMPDIR']}/memory-eval-")
-        assert started.endswith(f"/models/{number}-hf\n")
+    assert header["made_with"]["models"] == {
+        "reader": "reader@1",
+        "embedder": "embedder@1",
+        "vllm": "1",
+        "torch": "1",
+        "gpu": "a GPU",
+    }
+    assert {part["driver"] for part in header["made_with"]["parts"]} == {"570"}
+    content = collect(header, lines)
+    assert (content["finished"], content["units"]) == (28, 28)
+    assert len(content["longmemeval"][0]["memories"]) == 7
 
-    again = submit(cluster, "run", "small")
+    packed = cluster.packed("campaign-small-1of2.tar.gz")
+    started = packed["logs/7/reader.log"]
+    assert started.startswith(f"serving reader from {cluster.variables['SLURM_TMPDIR']}/memory-eval-")
+    assert any(name.endswith("/mem0/replies.jsonl") for name in packed)
+    asked = (cluster.standins / "asked").read_text().splitlines()
+    assert "client: sync --frozen --no-dev --project" in asked[0]
+    assert asked[0].endswith("--extra mem0 --extra served --no-install-project")
+    assert asked[1].endswith("/memory-eval/scripts/cluster/server")
+
+    # The same job again finds everything that it needs in the two files, and has nothing to do.
+    again = cluster.submit("small", "--part", "1/2", SLURM_JOB_ID="8")
     assert again.returncode == 0, again.stdout + again.stderr
-    assert "small: 28 of 28 units are finished" in again.stdout
-    assert "0 of 28 units are left" in again.stderr
-
-    (code / "memory-eval-run-7.log").write_text("what the job printed")
-    pack = submit(cluster, "pack", "small")
-    assert pack.returncode == 0, pack.stdout + pack.stderr
-    assert str(code / "memory-eval-small.tar.gz") in pack.stdout
-    with tarfile.open(code / "memory-eval-small.tar.gz") as packed:
-        names = set(packed.getnames())
-    logs = {f"memory-eval-{name}-7.log" for name in ("run", "reader", "embedder")}
-    assert {"campaign-small.jsonl", "small/planted/8000/0/mem0/replies.jsonl", *logs} <= names
+    assert f"0 of {units[0]} units are left" in again.stderr
+    kept = cluster.packed("campaign-small-1of2.tar.gz")
+    assert packed.items() <= kept.items()
+    assert "logs/8/reader.log" in kept
 
 
-def test_the_first_job_finds_out_whether_the_packages_and_the_files_work(cluster: Cluster) -> None:
-    code, work, _ = cluster
-    job = submit(cluster, "prepare")
-    assert job.returncode == 0, job.stdout + job.stderr
-    assert f"{work}/client: sync --locked --no-dev --extra mem0 --extra served" in job.stdout
-    assert "small: 0 of 28 units are finished, and the others can start" in job.stdout
-    assert not (code / "campaign-small.jsonl").exists()
-    (work / "data" / "locomo10.json").write_text("[]")
-    job = submit(cluster, "prepare")
-    assert job.returncode == 1
-    assert "locomo10.json is not the expected file" in job.stderr
-
-
-def test_says_what_is_wrong_before_it_loads_the_models(cluster: Cluster) -> None:
-    code, work, variables = cluster
-    for step, plans, reason in (
-        ("run", ("large",), "large is neither small nor full"),
-        ("run", (), "say small or full after the folder"),
-        ("pack", (), "say small or full after the folder"),
+def test_says_what_is_wrong_before_it_downloads_anything(cluster: Cluster) -> None:
+    for arguments, reason in (
+        (("large",), "say small or full after the archive"),
+        ((), "say small or full after the archive"),
+        (("full", "--part", "4/3"), "4/3 is not a part such as 2/3"),
+        (("full", "--part", "0/3"), "0/3 is not a part such as 2/3"),
+        (("full", "--part"), "nothing is not a part such as 2/3"),
     ):
-        job = submit(cluster, step, *plans)
+        job = cluster.submit(*arguments)
         assert job.returncode == 1
         assert reason in job.stderr
-    assert "is not the folder of check_models.sh" in submit((code, code, variables), "prepare").stderr
-    (code / "campaign-small.jsonl").write_text('{"made_with": {"commit": "b"}, "plan": {}, "units": 28}\n')
-    job = submit(cluster, "run", "small")
+    job = cluster.submit("small", SPACE="999999999")
+    assert job.returncode == 1
+    assert "this needs 65 GB on the node" in job.stderr
+    assert not (cluster.standins / "asked").exists()
+    assert list(cluster.results.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    ("file", "reason"),
+    [
+        ("uv.tar.gz", "uv is not the expected file"),
+        ("weights", "weights is not the expected file: its SHA-256 is"),
+        ("locomo10.json", "locomo10.json is not the expected file: its SHA-256 is"),
+        ("no-packages", "cannot install the packages of the client"),
+    ],
+)
+def test_uses_nothing_that_has_another_checksum(cluster: Cluster, file: str, reason: str) -> None:
+    if file == "no-packages":
+        (cluster.standins / file).touch()
+    else:
+        content = bytearray((cluster.web / file).read_bytes())
+        content[-1] ^= 1
+        (cluster.web / file).write_bytes(content)
+    job = cluster.submit("small")
+    assert job.returncode == 1
+    assert reason in job.stderr
+    assert "is ready" not in job.stdout
+    assert not (cluster.results / "campaign-small.jsonl").exists()
+
+
+def test_does_not_load_the_models_for_results_of_another_run(cluster: Cluster) -> None:
+    header = {"made_with": {"commit": "b"}, "plan": {}, "part": "1/1", "units": []}
+    (cluster.results / "campaign-small.jsonl").write_text(f"{json.dumps(header)}\n")
+    job = cluster.submit("small")
     assert job.returncode == 1
     assert "campaign-small.jsonl belongs to another run" in job.stderr
-    assert not (code / "memory-eval-embedder-7.log").exists()
-    assert work.exists()
-
-
-def test_starts_the_second_plan_only_if_the_first_has_worked(cluster: Cluster) -> None:
-    _, work, _ = cluster
-    # Nothing has to run for this, so the program only says what it was asked for.
-    replace_program(
-        work / "client" / "bin" / "memory-eval",
-        'case "$*" in *--dry-run*) exit 0 ;; esac',
-        'echo "ran $3"',
-        '[ "$3" = full ] || exit "$SMALL"',
-    )
-    job = submit(cluster, "run", "small", "full", SMALL="0")
-    assert job.returncode == 0, job.stdout + job.stderr
-    assert job.stdout.endswith("ran small\nran full\n")
-    job = submit(cluster, "run", "small", "full", SMALL="1")
-    assert job.returncode == 1
-    assert job.stdout.endswith("ran small\n")
+    assert "is ready" not in job.stdout
 
 
 def test_starts_the_model_without_large_blocks_if_it_refuses_them(cluster: Cluster) -> None:
-    _, work, _ = cluster
-    replace_program(work / "client" / "bin" / "memory-eval", "echo everything is ready")
-    job = submit(cluster, "run", "small", REFUSES_BLOCKS="1")
+    pretend(cluster, "echo everything is ready")
+    job = cluster.submit("small", REFUSES_BLOCKS="1")
     assert job.returncode == 0, job.stdout + job.stderr
-    assert "the reader did not start:\nserving" not in job.stderr
     assert "this model has no such blocks" in job.stderr
-    assert "the reader is ready" in job.stdout
-    assert job.stdout.endswith("everything is ready\n")
+    assert "the reader is ready\neverything is ready\n" in job.stdout
 
 
 def test_says_why_a_model_did_not_start(cluster: Cluster) -> None:
-    code, work, _ = cluster
-    replace_program(work / "venv" / "bin" / "vllm", "echo 'CUDA out of memory'", "exit 1")
-    job = submit(cluster, "run", "small")
+    program(cluster.standins / "server" / "vllm", "echo 'CUDA out of memory'", "exit 1")
+    job = cluster.submit("small")
     assert job.returncode == 1
     assert "the embedder did not start:\nCUDA out of memory" in job.stderr
-    assert not (code / "campaign-small.jsonl").exists()
-    # The logs say more, so they can be packed without any results.
-    assert submit(cluster, "pack", "small").returncode == 0
-    with tarfile.open(code / "memory-eval-small.tar.gz") as packed:
-        assert packed.getnames() == ["memory-eval-embedder-7.log"]
+    # The logs say more, so they are saved without any results.
+    assert cluster.packed("campaign-small.tar.gz")["logs/7/embedder.log"] == "CUDA out of memory\n"
 
 
 def test_a_model_that_stops_loading_ends_the_job(cluster: Cluster) -> None:
-    _, work, _ = cluster
-    replace_program(
-        work / "venv" / "bin" / "vllm", "printf 'Loading shards: 1/7\\rLoading shards: 2/7'", "exec sleep 60"
+    program(
+        cluster.standins / "server" / "vllm",
+        "printf 'Loading shards: 1/7\\rLoading shards: 2/7'",
+        "exec sleep 60",
     )
-    job = submit(cluster, "run", "small", EVERY="1", PATIENCE="5")
+    job = cluster.submit("small", EVERY="1", PATIENCE="5")
     assert job.returncode == 1
     assert " starting the embedder: Loading shards: 2/7\n" in job.stdout
     assert "the embedder is stuck: its log has stopped growing" in job.stderr
+
+
+def test_saves_the_replies_when_the_time_is_up(cluster: Cluster) -> None:
+    replies = 'folder=$(sed "s/.*--replies \\([^ ]*\\).*/\\1/" <<< "$*")'
+    pretend(
+        cluster, replies, 'ls "$folder"; echo more >> "$folder/$SLURM_JOB_ID"', "echo working; exec sleep 60"
+    )
+    for number in ("7", "8"):
+        with subprocess.Popen(
+            cluster.command("small"),
+            cwd=cluster.results,
+            env=cluster.variables | {"SLURM_JOB_ID": number},
+            stdout=subprocess.PIPE,
+            text=True,
+        ) as job:
+            assert job.stdout
+            printed = [line for line in iter(job.stdout.readline, "working\n") if line]
+            begun = time.monotonic()
+            job.send_signal(signal.SIGTERM)
+            printed += job.stdout.readlines()
+        assert job.returncode == 143
+        assert time.monotonic() - begun < 10
+        assert "the time is up, submit the same command again" in printed[-1]
+    # The second job has found what the first one had saved.
+    assert "7\n" in printed
+    assert {"replies/7", "replies/8"} < cluster.packed("campaign-small.tar.gz").keys()
+
+
+def test_a_job_that_fails_early_keeps_what_was_saved_before(cluster: Cluster) -> None:
+    saved = cluster.results / "campaign-small.tar.gz"
+    with tarfile.open(saved, "w:gz") as packed:
+        packed.add(cluster.web / "weights", "replies/old")
+    before = saved.read_bytes()
+    assert cluster.submit("small", SPACE="999999999").returncode == 1
+    assert saved.read_bytes() == before
+    (cluster.web / "uv.tar.gz").write_bytes(b"something else")
+    assert cluster.submit("small").returncode == 1
+    assert cluster.packed(saved.name)["replies/old"] == "many numbers"

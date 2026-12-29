@@ -31,7 +31,12 @@ if find_spec("mem0") is None:
     pytest.skip("the extra mem0 is not installed", allow_module_level=True)
 
 PLAN = Plan(1, 2, 5, (3_000,), (200, 400), longmemeval=1, locomo=1, locomo_questions=2)
-MADE_WITH = {"commit": "0" * 40, "started_at": "now", "machine": "one"}
+MADE_WITH: dict[str, Any] = {
+    "commit": "0" * 40,
+    "started_at": "now",
+    "machine": "one",
+    "models": {"gpu": "H200", "driver": "570"},
+}
 
 
 class Talks(Speaks):
@@ -115,13 +120,16 @@ def write_part(path: Path, part: str, finished: Sequence[str], **more: Any) -> P
 def test_only_parts_that_fit_exactly_are_put_together(tmp_path: Path) -> None:
     first = write_part(tmp_path / "1", "1/2", ["c", "a"])
     made_with = MADE_WITH | {"machine": "two", "started_at": "later"}
+    made_with["models"] = {"gpu": "H200", "driver": "580"}
     second = write_part(tmp_path / "2", "2/2", ["b", "d"], made_with=made_with)
     header, lines = merge([first, second])
     assert [line["unit"] for line in lines] == ["c", "a", "b", "d"]
     assert header["made_with"]["parts"] == [
-        {"part": "1/2", "started_at": "now", "machine": "one"},
-        {"part": "2/2", "started_at": "later", "machine": "two"},
+        {"part": "1/2", "started_at": "now", "machine": "one", "driver": "570"},
+        {"part": "2/2", "started_at": "later", "machine": "two", "driver": "580"},
     ]
+    assert header["made_with"]["models"] == {"gpu": "H200"}
+    other = MADE_WITH | {"models": {"gpu": "A100", "driver": "570"}}
     assert "part" not in header
     for outputs, problem in (
         ([first], "2 of 4 units are missing, such as b"),
@@ -137,6 +145,7 @@ def test_only_parts_that_fit_exactly_are_put_together(tmp_path: Path) -> None:
         ),
         ([first, write_part(tmp_path / "6", "2/2", ["b", "d"], units=["a", "b", "d"])], "different runs"),
         ([first, write_part(tmp_path / "7", "2/2", ["b", "d"], plan={"seed": 1})], "different runs"),
+        ([first, write_part(tmp_path / "9", "2/2", ["b", "d"], made_with=other)], "different runs"),
         (
             [first, write_part(tmp_path / "8", "2/2", ["b", "d"], made_with=MADE_WITH | {"commit": "1"})],
             "different runs",

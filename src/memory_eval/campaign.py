@@ -36,6 +36,8 @@ LOCOMO: Final = "locomo"
 # Seconds between two lines about the progress, and until a run in which nothing moves is given up.
 EVERY: Final = 60
 PATIENCE: Final = 900
+# What may differ between the jobs that share a run.
+CHANGING: Final = frozenset({"started_at", "machine", "driver"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -294,12 +296,18 @@ def _header(job: Job) -> dict[str, Any]:
 
 
 def _lasting(header: Mapping[str, Any]) -> dict[str, Any]:
-    """Leave out what is different if a job starts again on another computer.
-
-    The GPU has to be the same. It is part of what describes the models.
-    """
-    made_with = {k: v for k, v in header["made_with"].items() if k not in ("started_at", "machine")}
+    """Leave out what may be different on another computer. The type of the GPU has to be the same."""
+    made_with = {name: value for name, value in header["made_with"].items() if name not in CHANGING}
+    if "models" in made_with:
+        models = made_with["models"].items()
+        made_with["models"] = {name: value for name, value in models if name not in CHANGING}
     return {**header, "made_with": made_with}
+
+
+def _changing(header: Mapping[str, Any]) -> dict[str, Any]:
+    made_with = header["made_with"]
+    everything = {**made_with, **made_with.get("models", {})}
+    return {name: value for name, value in everything.items() if name in CHANGING}
 
 
 def _add(output: Path, line: Mapping[str, Any]) -> None:
@@ -408,13 +416,7 @@ def merge(outputs: Sequence[Path]) -> tuple[dict[str, Any], list[Any]]:
     }.items():
         if names:
             raise ValueError(f"{len(names)} of {len(units)} units are {problem}, such as {names[0]}")
-    parts = [
-        {
-            "part": header["part"],
-            **{name: header["made_with"].get(name) for name in ("started_at", "machine")},
-        }
-        for header in headers
-    ]
+    parts = [{"part": header["part"], **_changing(header)} for header in headers]
     whole = _lasting(headers[0])
     del whole["part"]
     whole["made_with"]["parts"] = parts

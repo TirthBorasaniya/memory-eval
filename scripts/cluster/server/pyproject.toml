@@ -1,0 +1,32 @@
+# The environment of the server that runs the models on a GPU node. `uv lock --project scripts/cluster/server` updates
+# the lock file, which has the checksum of every package.
+[project]
+name = "memory-eval-server"
+version = "0"
+requires-python = "==3.13.*"
+# vLLM needs the other three as well. They are named because uv only takes named packages from the index below.
+dependencies = ["torch", "torchaudio", "torchvision", "vllm"]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+required-environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+# These versions have passed check_models.sh on the day before.
+exclude-newer = "2026-12-28T16:00:00Z"
+# The index of PyTorch does not say when a package was uploaded.
+exclude-newer-package = { torch = false, torchaudio = false }
+# Only for audio and video, and there is no build for CUDA 12.
+override-dependencies = ["torchcodec ; sys_platform == 'never'"]
+
+[tool.uv.sources]
+# The usual package needs CUDA 13 and with it driver 580. This one is built for CUDA 12.9.
+vllm = { url = "https://github.com/vllm-project/vllm/releases/download/v0.32.0/vllm-0.32.0+cu129-cp38-abi3-manylinux_2_28_x86_64.whl" }
+torch = { index = "pytorch" }
+torchaudio = { index = "pytorch" }
+# The index has no checksum for it, so uv has to find it out from the file.
+torchvision = { url = "https://download.pytorch.org/whl/cu129/torchvision-0.28.0%2Bcu129-cp313-cp313-manylinux_2_28_x86_64.whl" }
+
+[[tool.uv.index]]
+name = "pytorch"
+url = "https://download.pytorch.org/whl/cu129"
+explicit = true

@@ -1,10 +1,9 @@
-"""Downloads what the large run needs, checks it, and prints where it is.
+"""Downloads what a job on the cluster needs besides packages, and checks it against files.toml.
 
-    python scripts/cluster/fetch.py FOLDER NAME [NAME ...]
+    python scripts/cluster/fetch.py FOLDER
     python scripts/cluster/fetch.py --about
 
-What is already there is not downloaded again. The second command describes the models and the computer, and
-has to run in the environment of vLLM.
+The second command describes the models and the computer. It has to run in the environment of vLLM.
 """
 
 import hashlib
@@ -12,78 +11,65 @@ import json
 import os
 import subprocess
 import sys
-import urllib.request
+import tomllib
 from importlib.metadata import version
 from pathlib import Path
+from typing import Any
 
-# Fixed versions. The first model is the one that check_models.py has downloaded.
-MODELS = {
-    "reader": ("Qwen/Qwen3.6-35B-A3B-FP8", "c653bba46dfa06e9658dcc0b0dc87fe4685f14a2"),
-    "embedder": ("Qwen/Qwen3-Embedding-0.6B", "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"),
-}
-FILES = {
-    "longmemeval": (
-        "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/"
-        "98d7416c24c778c2fee6e6f3006e7a073259d48f/longmemeval_s_cleaned.json",
-        "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
-    ),
-    "locomo": (
-        "https://raw.githubusercontent.com/snap-research/locomo/"
-        "cbfbc1dba6bc53d00625212a0f22d55ffee7c1fc/data/locomo10.json",
-        "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
-    ),
-}
+# Of the words that the search of Mem0 leaves out in English. Its package loads them itself.
+STOP_WORDS = "019f104ba2ed07436d05f9cdd3383034ad66014edc27fc651f837e1a038b6451"
 
 
-def main(arguments: list[str]) -> None:
+def main(arguments: list[str]) -> int:
+    groups = tomllib.loads(Path(__file__).with_name("files.toml").read_text(encoding="utf-8"))
     if arguments == ["--about"]:
-        print(json.dumps(about()))
-        return
-    folder, *names = arguments
-    for name in names:
-        print(model(name) if name in MODELS else words() if name == "words" else file(Path(folder), name))
+        print(json.dumps(about(groups)))
+        return 0
+    try:
+        fetch(groups, Path(arguments[0]))
+        words()
+    except (OSError, ValueError) as problem:
+        print(f"cannot download: {problem}", file=sys.stderr)
+        sys.stderr.flush()
+        # Some readers may still wait for an answer, and Python would wait for them.
+        os._exit(1)
+    return 0
 
 
-def model(name: str) -> str:
-    from huggingface_hub import snapshot_download
+def fetch(groups: dict[str, Any], folder: Path) -> None:
+    from download import File, download
 
-    repository, revision = MODELS[name]
-    folder: str = snapshot_download(repository, revision=revision)
-    return folder
-
-
-def file(folder: Path, name: str) -> str:
-    address, checksum = FILES[name]
-    path = folder / "data" / address.rsplit("/", 1)[1]
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        part = path.with_suffix(".part")
-        urllib.request.urlretrieve(address, part)  # noqa: S310
-        part.rename(path)
-    with path.open("rb") as content:
-        if hashlib.file_digest(content, "sha256").hexdigest() != checksum:
-            raise SystemExit(f"{path} is not the expected file. Remove it and start again.")
-    return str(path)
+    download(
+        [
+            File(f"{group['address']}{name}", folder / key / name, size, sha256)
+            for key, group in groups.items()
+            for name, size, sha256 in group["files"]
+        ]
+    )
 
 
-def words() -> str:
-    """Load the word lists that the search of Mem0 needs."""
+def words() -> None:
     from fastembed import SparseTextEmbedding
 
     SparseTextEmbedding("Qdrant/bm25")
-    return os.environ["FASTEMBED_CACHE_PATH"]
+    for file in Path(os.environ["FASTEMBED_CACHE_PATH"]).rglob("english.txt"):
+        if hashlib.sha256(file.read_bytes()).hexdigest() == STOP_WORDS:
+            return
+    raise ValueError("the word list for the search of Mem0 is not the expected one")
 
 
-def about() -> dict[str, str]:
+def about(groups: dict[str, Any]) -> dict[str, str]:
     command = ["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"]
-    gpu = subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip()  # noqa: S603
+    found = subprocess.run(command, capture_output=True, text=True, check=True).stdout  # noqa: S603
+    gpu, driver = found.strip().split(", ")
     return {
-        **{name: f"{repository}@{revision}" for name, (repository, revision) in MODELS.items()},
+        **{model: groups[model]["name"] for model in ("reader", "embedder")},
         "vllm": version("vllm"),
         "torch": version("torch"),
         "gpu": gpu,
+        "driver": driver,
     }
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))
