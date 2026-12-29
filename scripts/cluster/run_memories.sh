@@ -6,6 +6,7 @@
 #   for i in 1 2 3; do
 #       sbatch --partition=<with GPU> --gres=gpu:h200:1 run_memories.sh <archive> full --part $i/3
 #   done
+#   python3 merge.py campaign-full-*.jsonl
 #
 # "small" shows that everything works, and how fast. "full" is the real run, which several jobs can share. The archive
 # has the code: git archive --format=tar.gz --prefix=memory-eval/ -o <archive> HEAD
@@ -18,9 +19,10 @@
 #   campaign-<plan>.tar.gz    replies of the model and logs of the servers, saved every ten minutes
 #   memory-eval-<job>.log     what the job says
 #
-# With --part, the first two have the part in their name, as in campaign-full-1of3.jsonl. `memory-eval collect` puts
-# them together. If a job is stopped or a unit fails, submit the same command again: it does what is missing. That needs
-# the same kind of GPU, because the results of a run have to come from the same one.
+# With --part, the first two have the part in their name, as in campaign-full-1of3.jsonl. If a job is stopped or a unit
+# fails, submit the same command for this part again, once the old job has ended: it does what is missing. That needs
+# the same kind of GPU, because the results of a run have to come from the same one. merge.py, which is next to the code
+# in the archive, puts all parts together and packs them. It says so if something is missing or there twice.
 #
 # The log gets a line about every minute. As long as the numbers in it change, the job is slow and not stuck. If
 # nothing moves for 10 to 30 minutes, depending on the step, it says so and ends by itself.

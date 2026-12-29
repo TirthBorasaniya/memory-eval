@@ -191,8 +191,8 @@
   line to the output when it is finished. Replies of the model are kept on disk, so that a repeated unit asks for nothing
   twice. The models run behind the web interface of vLLM and are reached through socket files, because a port on a shared
   computer can belong to somebody else. Several jobs can share a plan. A history goes to one of them with all memories,
-  so that these are compared on the same GPU. `collect` puts the outputs together and refuses missing units, units that
-  came twice, and parts of different runs.
+  so that these are compared on the same GPU. `merge.py` puts the outputs together and refuses missing units, units that
+  came twice, and parts of different runs. It works without any package, because the cluster has none ready.
 - **Alternatives.** vLLM in the same process would need no interface, but the memories would have to hand all their
   prompts to a common batch. One store for all 30 users would be closer to a product and take ten times as long, because
   the conversations in a store are played one after the other.

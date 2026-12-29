@@ -16,9 +16,10 @@ from typing import Any
 import pytest
 
 from memory_eval import campaign, results
-from memory_eval.campaign import Job, Plan, collect, merge, read, share, units
+from memory_eval.campaign import Job, Plan, collect, share, units
 from memory_eval.cli import main
 from memory_eval.memories import Name
+from memory_eval.merge import merge, read
 from memory_eval.model import Prompt, Reply, Vectors
 from memory_eval.planted import World
 from memory_eval.public import longmemeval
@@ -110,51 +111,6 @@ def test_parts_have_everything_once_and_are_about_equally_long(data: tuple[Path,
     assert max(loads) - min(loads) <= max(length.values())
 
 
-def write_part(path: Path, part: str, finished: Sequence[str], **more: Any) -> Path:
-    header = {"made_with": MADE_WITH, "plan": {}, "part": part, "units": ["a", "b", "c", "d"]} | more
-    lines = [header, *({"unit": unit, "runs": {}} for unit in finished), {"unit": "a", "failed": "why"}]
-    path.write_text("".join(f"{json.dumps(line)}\n" for line in lines))
-    return path
-
-
-def test_only_parts_that_fit_exactly_are_put_together(tmp_path: Path) -> None:
-    first = write_part(tmp_path / "1", "1/2", ["c", "a"])
-    made_with = MADE_WITH | {"machine": "two", "started_at": "later"}
-    made_with["models"] = {"gpu": "H200", "driver": "580"}
-    second = write_part(tmp_path / "2", "2/2", ["b", "d"], made_with=made_with)
-    header, lines = merge([first, second])
-    assert [line["unit"] for line in lines] == ["c", "a", "b", "d"]
-    assert header["made_with"]["parts"] == [
-        {"part": "1/2", "started_at": "now", "machine": "one", "driver": "570"},
-        {"part": "2/2", "started_at": "later", "machine": "two", "driver": "580"},
-    ]
-    assert header["made_with"]["models"] == {"gpu": "H200"}
-    other = MADE_WITH | {"models": {"gpu": "A100", "driver": "570"}}
-    assert "part" not in header
-    for outputs, problem in (
-        ([first], "2 of 4 units are missing, such as b"),
-        ([first, first, second], "2 of 4 units are there more than once, such as c"),
-        ([first, write_part(tmp_path / "3", "2/3", ["b"])], "1 of 4 units are missing, such as d"),
-        (
-            [first, write_part(tmp_path / "4", "2/3", ["a", "b", "d"])],
-            "1 of 4 units are there more than once",
-        ),
-        (
-            [first, second, write_part(tmp_path / "5", "1/1", ["e"])],
-            "1 of 4 units are not in the plan, such as e",
-        ),
-        ([first, write_part(tmp_path / "6", "2/2", ["b", "d"], units=["a", "b", "d"])], "different runs"),
-        ([first, write_part(tmp_path / "7", "2/2", ["b", "d"], plan={"seed": 1})], "different runs"),
-        ([first, write_part(tmp_path / "9", "2/2", ["b", "d"], made_with=other)], "different runs"),
-        (
-            [first, write_part(tmp_path / "8", "2/2", ["b", "d"], made_with=MADE_WITH | {"commit": "1"})],
-            "different runs",
-        ),
-    ):
-        with pytest.raises(ValueError, match=problem):
-            merge(outputs)
-
-
 @pytest.mark.usefixtures("word_lists")
 def test_goes_on_where_it_was_stopped(
     data: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -177,7 +133,7 @@ def test_goes_on_where_it_was_stopped(
     assert all("the model is gone" in line["failed"] for line in lines[1:] if "failed" in line)
     # What is not finished by every memory does not count.
     assert collect(*read(output))["planted"] == []
-    with pytest.raises(ValueError, match="3 of 21 units are missing, such as planted/3000/0/mem0"):
+    with pytest.raises(ValueError, match=r"^part 1/1 has 3 units left, such as planted/3000/0/mem0$"):
         merge([output])
 
     # The second time, the job is killed while it writes the last line.

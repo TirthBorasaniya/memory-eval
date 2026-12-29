@@ -19,7 +19,8 @@ from threading import Thread
 
 import pytest
 
-from memory_eval.campaign import collect, merge
+from memory_eval.campaign import collect
+from memory_eval.merge import merge
 from tests.test_campaign import write_data
 from tests.test_download import Server
 from tests.test_served import write_tokenizer
@@ -219,7 +220,16 @@ def test_two_jobs_share_the_work_and_their_parts_fit_together(cluster: Cluster) 
     # Only a few files, whatever the size of the run is.
     names = [f"campaign-small-{part}of2.{end}" for part in "12" for end in ("jsonl", "tar.gz")]
     assert sorted(path.name for path in cluster.results.iterdir()) == names
-    header, lines = merge([cluster.results / name for name in names if name.endswith("jsonl")])
+    # The merge is a file of its own, which needs nothing but Python.
+    script = cluster.archive.parent / "memory-eval" / "src" / "memory_eval" / "merge.py"
+    parts = [name for name in names if name.endswith("jsonl")]
+    command = [sys.executable, "-I", "-S", str(shutil.copy(script, cluster.results.parent)), *parts]
+    early = subprocess.run(command[:-1], cwd=cluster.results, capture_output=True, text=True, check=False)
+    assert (early.returncode, early.stderr) == (1, "Not merged: part 2/2 is not there.\n")
+    merged = subprocess.run(command, cwd=cluster.results, capture_output=True, text=True, check=False)
+    assert merged.returncode == 0, merged.stderr
+    assert merged.stdout.startswith("All 28 units are there, once each. Download ")
+    header, lines = merge([cluster.results / "results-small.jsonl"])
     assert len(lines) == len(header["units"]) == 28
     assert header["made_with"]["commit"] == COMMIT
     assert header["made_with"]["models"] == {
@@ -243,7 +253,7 @@ def test_two_jobs_share_the_work_and_their_parts_fit_together(cluster: Cluster) 
     assert asked[0].endswith("--extra mem0 --extra served --no-install-project")
     assert asked[1].endswith("/memory-eval/scripts/cluster/server")
 
-    # The same job again finds everything that it needs in the two files, and has nothing to do.
+    # The same job again finds everything that it needs in its two files, and has nothing to do.
     again = cluster.submit("small", "--part", "1/2", SLURM_JOB_ID="8")
     assert again.returncode == 0, again.stdout + again.stderr
     assert f"0 of {units[0]} units are left" in again.stderr

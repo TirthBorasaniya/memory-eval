@@ -234,11 +234,12 @@ For more than that, two scripts run on a SLURM cluster with one GPU. Each one sa
 `scripts/cluster/check_models.sh` checks whether the larger models run there, and how fast they read. So far, the model
 that answers the questions has passed it, Qwen3.6-35B-A3B-FP8. `scripts/cluster/run_memories.sh` runs every memory on
 made-up users, LongMemEval, and LoCoMo. It downloads what it needs to the node and checks it. Several jobs can share the
-work, and one that was stopped goes on where it was. This puts their outputs together and writes a results file. It
-refuses to do so if something is missing or there twice:
+work, and one that was stopped goes on where it was. [merge.py](src/memory_eval/merge.py) puts their outputs together on
+the cluster, with nothing but Python, and refuses to do so if something is missing or there twice. This turns the whole
+into a results file:
 
 ```bash
-uv run memory-eval collect campaign-full-*.jsonl
+uv run memory-eval collect results-full.jsonl
 ```
 
 ## Limits

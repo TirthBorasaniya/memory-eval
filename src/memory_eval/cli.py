@@ -13,7 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from memory_eval import campaign, gate, growth, mem0_memory, results
+from memory_eval import campaign, gate, growth, mem0_memory, merge, results
 from memory_eval.local import Local, adapter
 from memory_eval.memories import BASELINES, Name
 from memory_eval.model import Prompt, Recorded
@@ -102,7 +102,7 @@ def _campaign(options: argparse.Namespace) -> int:
     server = connect()
     server.generate(Prompt(instructions, "", "Wait."), 1)
     failed = campaign.run(job, options.replies, options.output, connect, options.workers, server.pulse)
-    print(campaign_tables(campaign.collect(*campaign.read(options.output))))
+    print(campaign_tables(campaign.collect(*merge.read(options.output))))
     if failed:
         print(f"{failed} units failed. Start this again to repeat them.", file=sys.stderr)
     return int(failed > 0)
@@ -110,7 +110,7 @@ def _campaign(options: argparse.Namespace) -> int:
 
 def _collect(options: argparse.Namespace) -> int:
     """Turn the outputs of all parts of a campaign into a results file, and print its tables."""
-    content = campaign.collect(*campaign.merge(options.output))
+    content = campaign.collect(*merge.merge(options.output))
     results.verify(Path.cwd(), content["made_with"])
     results.write(options.results, content)
     print(campaign_tables(content))
