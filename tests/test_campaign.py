@@ -3,10 +3,13 @@
 import json
 import os
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from functools import partial
 from importlib.util import find_spec
+from itertools import count
+from multiprocessing import active_children
 from pathlib import Path
+from time import monotonic, sleep
 from typing import Any
 
 import pytest
@@ -133,6 +136,82 @@ def test_goes_on_where_it_was_stopped(
     assert checked == [MADE_WITH["commit"]]
     with pytest.raises(ValueError, match="belongs to another run"):
         campaign.run(PLAN, work, tmp_path, output, Speaks, 1, MADE_WITH | {"commit": "1" * 40})
+
+
+def hangs(seconds: float) -> Speaks:
+    """Connect to a model that takes long to answer."""
+    sleep(seconds)
+    return Talks(Path(os.devnull))
+
+
+def test_waits_for_a_slow_model_and_gives_up_on_one_that_stands_still(
+    data: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level("INFO")
+    monkeypatch.setattr(campaign, "EVERY", 0.1)
+    monkeypatch.setattr(campaign, "PATIENCE", 0.5)
+    work = [entry for entry in units(PLAN, *data) if entry[0].memory is Name.NONE]
+    numbers = count()
+
+    def moves() -> dict[str, int]:
+        number = next(numbers)
+        return {"replies": number, "read": 3000 * number, "reused": 2000 * number, "written": 100 * number}
+
+    def go(name: str, seconds: float, pulse: Callable[[], Mapping[str, int]]) -> int:
+        connect = partial(hangs, seconds)
+        return campaign.run(PLAN, work[:2], tmp_path, tmp_path / name, connect, 1, MADE_WITH, pulse)
+
+    # Longer than the patience, but something moves all the time.
+    assert go("slow", 1.0, moves) == 0
+    assert "0 of 2 done, 1 at work. 1 new replies. Tokens a second: " in caplog.text
+    assert "Nothing has moved" not in caplog.text
+
+    # Without counts, nobody can tell.
+    def fails() -> dict[str, int]:
+        raise ValueError("not a number")
+
+    assert go("silent", 0.7, dict) == go("odd", 0.7, fails) == 0
+    assert "cannot count: not a number" in caplog.text
+    assert "Nothing has moved" not in caplog.text
+
+    def refuses() -> dict[str, int]:
+        raise ConnectionRefusedError
+
+    for name, pulse in {"still": lambda: {"replies": 5}, "gone": refuses}.items():
+        caplog.clear()
+        begun = monotonic()
+        with pytest.raises(TimeoutError, match=f"gave up {work[0][0].name}$"):
+            go(name, 10, pulse)
+        assert monotonic() - begun < 8
+        assert "Nothing has moved for" in caplog.text
+        # The unit is not noted as failed, and the one behind it has not begun.
+        assert (tmp_path / name).read_text().count("\n") == 1
+        assert active_children() == []
+
+
+def test_ends_everything_when_it_cannot_write(
+    data: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    work = [entry for entry in units(PLAN, *data) if entry[0].memory is Name.NONE]
+
+    def full(*_: Any) -> None:
+        raise OSError("no space left")
+
+    monkeypatch.setattr(campaign, "_add", full)
+    begun = monotonic()
+    connect = partial(hangs_after_the_first, tmp_path / "first")
+    with pytest.raises(OSError, match="no space left"):
+        campaign.run(PLAN, work, tmp_path, tmp_path / "output", connect, 2, MADE_WITH)
+    assert monotonic() - begun < 8
+    assert active_children() == []
+
+
+def hangs_after_the_first(note: Path) -> Speaks:
+    try:
+        note.touch(exist_ok=False)
+    except FileExistsError:
+        sleep(10)
+    return Talks(Path(os.devnull))
 
 
 def test_a_process_that_is_killed_costs_only_its_own_unit(data: tuple[Path, Path], tmp_path: Path) -> None:

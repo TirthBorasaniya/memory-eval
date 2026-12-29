@@ -92,8 +92,11 @@ def _campaign(options: argparse.Namespace) -> int:
         return 0
     # vLLM may only continue from where an earlier prompt ended, so one has to end with these instructions,
     # which are longer than what follows them.
-    connect().generate(Prompt(instructions, "", "Wait."), 1)
-    failed = campaign.run(plan, work, options.replies, options.output, connect, options.workers, made_with)
+    server = connect()
+    server.generate(Prompt(instructions, "", "Wait."), 1)
+    failed = campaign.run(
+        plan, work, options.replies, options.output, connect, options.workers, made_with, server.pulse
+    )
     print(campaign_tables(campaign.collect(options.output)))
     if failed:
         print(f"{failed} units failed. Start this again to repeat them.", file=sys.stderr)

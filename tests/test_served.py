@@ -74,6 +74,22 @@ def test_counts_with_the_tokenizer_of_the_reader(model: Served) -> None:
     assert model.count(["one two three", "", "four"]) == [3, 0, 1]
 
 
+def test_counts_what_the_server_has_done_for_everybody(model: Served) -> None:
+    before = model.pulse()
+    model.generate(Prompt(BRIEF, "", "Question: Which color?"), 50)
+    cut_off = model.generate(Prompt(BRIEF, "", "Question: Which color?"), 1)
+    after = model.pulse()
+    assert after["replies"] - before["replies"] == 2
+    assert after["read"] - before["read"] == 2 * cut_off.read
+    assert after["reused"] - before["reused"] == 2 * len(BRIEF.split())
+    assert after["written"] - before["written"] == 3
+
+
+def test_a_server_without_these_counters_says_nothing(model: Served, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(served, "METRICS", "# another server\nother_total 5.0\n")
+    assert model.pulse() == {}
+
+
 def test_says_why_a_request_was_refused(model: Served) -> None:
     with pytest.raises(RuntimeError, match=r"reader replied 400: .*maximum context length"):
         model.generate(Prompt("", "", "This text is too long."), 10)

@@ -8,9 +8,11 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 from http.server import BaseHTTPRequestHandler
 from socketserver import ThreadingUnixStreamServer
-from typing import Any
+from threading import Lock
+from typing import Any, ClassVar
 
 from memory_eval.prompts import BRIEF
 from tests.scripted import Scripted
@@ -36,11 +38,32 @@ class Speaks(Scripted):
         return names[-1] if names else "NOT STATED"
 
 
+# What vLLM says about itself, next to other counters that have similar names.
+METRICS = """\
+# HELP vllm:prompt_tokens_total Number of prefill tokens processed.
+# TYPE vllm:prompt_tokens_total counter
+vllm:prompt_tokens_total{{engine="0",model_name="{model}"}} {read}
+vllm:prompt_tokens_created{{engine="0",model_name="{model}"}} 1.7669e+09
+vllm:prompt_tokens_by_source_total{{engine="0",model_name="{model}",source="local_compute"}} 5.0
+vllm:prompt_tokens_cached_total{{engine="0",model_name="{model}"}} {reused}
+vllm:generation_tokens_total{{engine="0",model_name="{model}"}} {written}
+vllm:request_success_total{{engine="0",finished_reason="stop",model_name="{model}"}} {stop}
+vllm:request_success_total{{engine="0",finished_reason="length",model_name="{model}"}} {length}
+"""
+
+
 class Handler(BaseHTTPRequestHandler):
     model = Speaks()
+    counts: ClassVar[Counter[str]] = Counter()
+    lock = Lock()
 
     def do_GET(self) -> None:
-        self.answer(200, {})
+        if self.path == "/metrics":
+            names = ("read", "reused", "written", "stop", "length")
+            numbers = {name: float(self.counts[name]) for name in names}
+            self.send(200, METRICS.format(model="reader", **numbers).encode())
+        else:
+            self.answer(200, {})
 
     def do_POST(self) -> None:
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -60,15 +83,22 @@ class Handler(BaseHTTPRequestHandler):
             return
         reply = self.model.reply(system, text, "response_format" in request)
         words = " ".join(reply.split(" ")[: request["max_tokens"]])
-        usage = {
+        usage: dict[str, Any] = {
             "prompt_tokens": len(f"{system} {text}".split()),
             "completion_tokens": len(words.split()),
             "prompt_tokens_details": {"cached_tokens": len(system.split())},
         }
+        with self.lock:
+            self.counts["read"] += usage["prompt_tokens"]
+            self.counts["reused"] += len(system.split())
+            self.counts["written"] += usage["completion_tokens"]
+            self.counts["stop" if words == reply else "length"] += 1
         self.answer(200, {"choices": [{"message": {"content": words}}], "usage": usage})
 
     def answer(self, status: int, content: Any) -> None:
-        body = json.dumps(content).encode()
+        self.send(status, json.dumps(content).encode())
+
+    def send(self, status: int, body: bytes) -> None:
         self.send_response(status)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -96,7 +126,7 @@ def main(arguments: list[str]) -> None:
     server = Server(options.uds, Handler)
     if "--mamba-block-size" in others and os.environ.get("REFUSES_BLOCKS"):
         sys.exit("this model has no such blocks")
-    print("serving", options.served_model_name, flush=True)
+    print("serving", options.served_model_name, "from", options.folder, flush=True)
     server.serve_forever()
 
 

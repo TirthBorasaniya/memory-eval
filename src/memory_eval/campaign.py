@@ -6,15 +6,16 @@ the output, and every reply of the model is kept, so a job that was stopped can 
 
 import json
 import logging
+from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import asdict, dataclass, replace
 from itertools import islice
-from multiprocessing import get_context
+from multiprocessing import active_children, get_context
 from multiprocessing.connection import Connection
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import monotonic
+from time import monotonic, sleep
 from typing import Any, Final
 
 from memory_eval.grading import Outcome
@@ -31,6 +32,9 @@ log = logging.getLogger(__name__)
 PLANTED: Final = "planted"
 LONGMEMEVAL: Final = "longmemeval"
 LOCOMO: Final = "locomo"
+# Seconds between two lines about the progress, and until a run in which nothing moves is given up.
+EVERY: Final = 60
+PATIENCE: Final = 900
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,8 +105,12 @@ def run(
     connect: Callable[[], Model],
     workers: int,
     made_with: Mapping[str, Any],
+    pulse: Callable[[], Mapping[str, int]] = dict,
 ) -> int:
-    """Do what is not in the output yet, and return how many units failed. Each one connects to the model."""
+    """Do what is not in the output yet, and return how many units failed. Each one connects to the model.
+
+    ``pulse`` counts what the model has done for all of them. If that stands still, the run gives up.
+    """
     before = finished(plan, work, output, made_with)
     # Leaves out the line that was being written when the last job was stopped. The old file stays until the
     # new one is complete, because the same can happen to this job.
@@ -113,16 +121,91 @@ def run(
     part.replace(output)
     waiting = [(unit, case) for unit, case in work if unit.name not in before]
     log.info("%d of %d units are left", len(waiting), len(work))
-    failed = 0
+    done, failed, begun = 0, 0, set[str]()
+
+    def do(unit: Unit, case: World | History) -> dict[str, Any]:
+        begun.add(unit.name)
+        try:
+            return _apart(unit, case, plan.budgets, replies, connect)
+        finally:
+            begun.remove(unit.name)
+
+    watch = _Watch(pulse)
     with ThreadPoolExecutor(workers) as pool:
-        futures = [pool.submit(_apart, unit, case, plan.budgets, replies, connect) for unit, case in waiting]
-        for number, future in enumerate(as_completed(futures), 1):
-            line = future.result()
-            _add(output, line)
-            failed += "failed" in line
-            state = line.get("failed") or f"{line['seconds']} s"
-            log.info("%d of %d: %s, %s", number, len(waiting), line["unit"], state)
+        left = {pool.submit(do, unit, case) for unit, case in waiting}
+        try:
+            while left:
+                ready, left = wait(left, watch.until_next, FIRST_COMPLETED)
+                for future in ready:
+                    line = future.result()
+                    _add(output, line)
+                    done += 1
+                    failed += "failed" in line
+                    state = line.get("failed") or f"{line['seconds']} s"
+                    log.info("%d of %d: %s, %s", done, len(waiting), line["unit"], state)
+                if watch.until_next:
+                    continue
+                working = begun.copy()
+                log.info("%d of %d done, %d at work. %s", done, len(waiting), len(working), watch.look(done))
+                if watch.still > PATIENCE:
+                    raise TimeoutError(f"gave up {', '.join(sorted(working))}")
+        except BaseException:
+            # Otherwise the pool would finish everything first, and nobody would write down the results.
+            pool.shutdown(wait=False, cancel_futures=True)
+            while not all(future.done() for future in left):
+                # More than once, because one of them can be starting right now.
+                for process in active_children():
+                    process.kill()
+                sleep(0.1)
+            raise
     return failed
+
+
+class _Watch:
+    """Tells a slow run from one that is stuck, by what the model has done since the last look."""
+
+    def __init__(self, pulse: Callable[[], Mapping[str, int]]) -> None:
+        self._pulse, self._done = pulse, 0
+        self._looked = self._moved = monotonic()
+        # Seconds between the last look and the last movement.
+        self.still = 0.0
+        self._before: Mapping[str, int] = self._count() or {}
+
+    @property
+    def until_next(self) -> float:
+        """Seconds until it is time for another look."""
+        return max(0.0, self._looked + EVERY - monotonic())
+
+    def look(self, done: int) -> str:
+        """Say what was done since the last look, or for how long nothing was."""
+        now, counts = monotonic(), self._count()
+        new = Counter(self._before if counts is None else counts)
+        new.subtract(self._before)
+        # A server without counters leaves open whether something moves.
+        if done > self._done or any(new.values()) or counts == {}:
+            self._moved = now
+        seconds, self.still = now - self._looked, now - self._moved
+        self._looked, self._before, self._done = now, counts or self._before, done
+        if self.still:
+            still = f"Nothing has moved for {self.still / 60:.0f} min"
+            return f"{still}. After {PATIENCE // 60}, this counts as stuck and ends."
+        read, reused, written = (
+            f"{count / seconds:,.0f}"
+            for count in (new["read"] - new["reused"], new["reused"], new["written"])
+        )
+        speeds = f"{read} read, {reused} reused, {written} written"
+        return f"{new['replies']:,} new replies. Tokens a second: {speeds}."
+
+    def _count(self) -> Mapping[str, int] | None:
+        """Return nothing if the server does not answer. Then nothing can move."""
+        try:
+            return self._pulse()
+        except OSError:
+            return None
+        except Exception as problem:
+            # An answer that makes no sense says nothing about the run, and must not end it.
+            log.warning("cannot count: %s", problem)
+            return {}
 
 
 def _apart(
