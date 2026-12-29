@@ -20,6 +20,8 @@ class Prompt:
     # Prompts that follow each other often start with the same memory. A model can read this part once.
     shared: str
     rest: str
+    # Whether the reply has to be a JSON object. Only for models that can be held to that.
+    as_json: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,7 +108,8 @@ class Recorded:
         self._counts = _Table(folder / "counts.jsonl")
 
     def generate(self, prompt: Prompt, limit: int) -> Reply:
-        name = _name(prompt.system, prompt.shared, prompt.rest, str(limit))
+        kind = ["json"] if prompt.as_json else []
+        name = _name(prompt.system, prompt.shared, prompt.rest, str(limit), *kind)
 
         def ask(source: Model) -> dict[str, Any]:
             reply = source.generate(prompt, limit)

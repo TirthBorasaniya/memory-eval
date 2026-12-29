@@ -143,3 +143,21 @@
   distance between vectors would favor or punish the search that uses vectors.
 - **Consequences.** A search for shared words has almost no chance here, by design. This level shows what a search by
   meaning adds, not which search is better. The recorded run for CI has only the easy level until it is recorded again.
+
+## 14. Mem0 runs as its makers recommend, with three changes
+
+- **Context.** A result about a product is only fair if it is set up as intended. Mem0 2.2.1 compares nothing but
+  vectors if spaCy or fastembed is missing, and only logs that. It also reports how it is used to PostHog.
+- **Decision.** Version 2.2.1 with spaCy, fastembed, and a local Qdrant, as its documentation recommends. It gets one
+  message with its reply at a time, as in the benchmark of its makers, and the same model, vectors, and budget as every
+  other memory. The adapter refuses to run without the full search. It switches the telemetry off before the import,
+  and a test blocks the network and watches for attempts. Three things differ from the defaults:
+  - The prompt names the day of the conversation. Mem0 always writes today, which is right in an app but not for old
+    conversations, and its open-source version has no parameter for it.
+  - The list of facts may be 8,000 tokens long instead of 2,000, because Mem0 keeps nothing from a list that is cut off.
+  - A search may return as much as fits into the budget, not only 20 memories.
+- **Alternatives.** Whole conversations would need fewer calls, but ask more of a single reply. A Qdrant server is closer
+  to production, but nothing that is measured here depends on it.
+- **Consequences.** The instructions of Mem0 alone have over 8,000 tokens, so it needs a larger model than the recorded
+  run for CI uses. To forget something, the model names the value and Mem0 deletes every memory that contains it, like
+  the other stores. What Mem0 keeps in its history afterwards counts as not forgotten.

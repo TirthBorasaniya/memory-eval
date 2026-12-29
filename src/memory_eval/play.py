@@ -133,6 +133,7 @@ class _Run:
                 if _about(answer.question) == removal.request
             )
         played.upkeep_read, played.upkeep_written = self._meter.read, self._meter.written
+        self._memory.close()
         return played
 
     def _write(self, sessions: Iterable[Session]) -> None:

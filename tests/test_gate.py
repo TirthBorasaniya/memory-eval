@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from memory_eval import gate
-from memory_eval.memories import FullContext, Keyword, Line, Memory, Name, Summary, build
+from memory_eval.memories import BASELINES, FullContext, Keyword, Line, Memory, Name, Summary, build
 from memory_eval.model import Model, Recorded
 from memory_eval.planted import Session, World, plant
 from memory_eval.play import explain, play
@@ -31,7 +31,7 @@ def run(folder: Path, recording: Path, source: Model | None, broken: Mapping[Nam
         return broken[name](folder, model, budget)
 
     model = Recorded(recording, source)
-    names = {Name.ORACLE, *(broken or Name)}
+    names = {Name.ORACLE, *(broken or BASELINES)}
     played = {name: play(WORLD, name, folder / name, model, BUDGET, make) for name in Name if name in names}
     explain(played)
     # Through JSON, because the gate reads files.

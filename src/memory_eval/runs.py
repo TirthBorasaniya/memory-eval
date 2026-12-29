@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 from typing import Any, Final
 
-from memory_eval.memories import Name
+from memory_eval.memories import BASELINES, Name
 from memory_eval.model import Model
 from memory_eval.planted import World, plant
 from memory_eval.play import explain, play
@@ -45,7 +45,7 @@ def texts_to_embed(world: World) -> tuple[list[str], list[str]]:
     return list(dict.fromkeys(stored)), list(dict.fromkeys(searched))
 
 
-def run(settings: Settings, model: Model, names: Iterable[Name] = Name) -> dict[str, Any]:
+def run(settings: Settings, model: Model, names: Iterable[Name] = BASELINES) -> dict[str, Any]:
     """Return the settings, and for every memory its numbers and cases."""
     world = settings.world()
     played = {}

@@ -9,6 +9,7 @@ import pytest
 
 from memory_eval.matching import on_disk, words
 from memory_eval.memories import (
+    BASELINES,
     FullContext,
     Keyword,
     Name,
@@ -110,7 +111,7 @@ def test_keyword_search_returns_only_matches(tmp_path: Path) -> None:
     assert memory.recall("u01", "horse") == ""
 
 
-@pytest.mark.parametrize("name", [name for name in Name if name is not Name.NONE])
+@pytest.mark.parametrize("name", [name for name in BASELINES if name is not Name.NONE])
 def test_users_get_only_their_own_lines(name: Name, tmp_path: Path) -> None:
     memory = build(name, tmp_path / "store", Scripted(WORLD), 1000, WORLD)
     for session in WORLD.sessions:

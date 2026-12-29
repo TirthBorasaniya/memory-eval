@@ -17,6 +17,12 @@ models = [
     "torch>=2.15,<2.16",
     "transformers>=5.16",
 ]
+# Mem0 with what its documentation recommends for Qdrant. Without the other two it compares vectors only.
+mem0 = [
+    "en-core-web-sm>=3.8,<3.9",
+    "fastembed>=0.10",
+    "mem0ai[nlp]==2.2.1",
+]
 
 [project.scripts]
 memory-eval = "memory_eval.cli:main"
@@ -45,6 +51,7 @@ exclude-newer = "2026-12-20T00:00:00Z"
 exclude-newer-package = { llama-cpp-python = false }
 
 [tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
 llama-cpp-python = [{ index = "llama-cpp-metal", marker = "sys_platform == 'darwin'" }]
 torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 
@@ -78,7 +85,16 @@ mypy_path = "src"
 files = ["src", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["huggingface_hub.*", "llama_cpp.*", "torch.*", "transformers.*", "vllm.*"]
+module = [
+    "fastembed.*",
+    "huggingface_hub.*",
+    "llama_cpp.*",
+    "mem0.*",
+    "spacy.*",
+    "torch.*",
+    "transformers.*",
+    "vllm.*",
+]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

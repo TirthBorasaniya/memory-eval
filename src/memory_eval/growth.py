@@ -97,4 +97,5 @@ def _returned(world: World, name: Name, model: Model, budget: int) -> dict[str, 
                 text = memory.recall(question.user, question.text)
                 count[0] += set(find(text, keys(question.expected))) == set(question.expected)
                 count[1] += 1
+        memory.close()
         return counts

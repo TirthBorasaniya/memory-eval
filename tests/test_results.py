@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from memory_eval import results
-from memory_eval.memories import FullContext, Name
+from memory_eval.memories import BASELINES, FullContext, Name
 from memory_eval.planted import World, plant
 from memory_eval.play import Played, Removal, play
 from memory_eval.report import TABLES, tables
@@ -57,7 +57,8 @@ def test_every_table_has_a_row_for_every_memory(content: dict[str, Any]) -> None
     blocks = tables(content).split("\n\n")
     assert blocks[::2] == [f"**{title}**" for title in TABLES]
     for table in blocks[1::2]:
-        assert [line.split(" | ")[0] for line in table.splitlines()[2:]] == [f"| {name}" for name in Name]
+        names = [line.split(" | ")[0].removeprefix("| ") for line in table.splitlines()[2:]]
+        assert names == list(BASELINES)
     # All 32 questions that have an answer are in one of the columns.
     assert "| oracle | 16 of 16 | 4 of 4 | 6 of 6 | 6 of 6 | 32 of 32 |" in blocks[3]
 
@@ -69,7 +70,7 @@ def test_questions_in_other_words_are_counted_on_their_own(content: dict[str, An
 
     settings = Harder(**content["settings"])
     harder = run(settings, Scripted(settings.world()))
-    for name in Name:
+    for name in BASELINES:
         # The old questions are not affected by the new ones.
         assert harder["memories"][name]["numbers"]["right"] == content["memories"][name]["numbers"]["right"]
     for name in (Name.ORACLE, Name.FULL):

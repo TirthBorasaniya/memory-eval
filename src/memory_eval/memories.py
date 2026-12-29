@@ -3,7 +3,7 @@
 import math
 import sqlite3
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from contextlib import closing
 from dataclasses import dataclass
 from enum import StrEnum
@@ -38,6 +38,10 @@ class Memory(Protocol):
         """Return everything that is kept about a user."""
         ...
 
+    def close(self) -> None:
+        """Let go of open files."""
+        ...
+
 
 @dataclass(frozen=True, slots=True)
 class Line:
@@ -67,6 +71,9 @@ class Nothing:
 
     def stored(self, user: str) -> str:
         return ""
+
+    def close(self) -> None:
+        pass
 
 
 class FullContext:
@@ -104,6 +111,9 @@ class FullContext:
     def stored(self, user: str) -> str:
         return "\n".join(line.text for line in self._lines(user))
 
+    def close(self) -> None:
+        pass
+
     def _remove(self, user: str, value: str) -> None:
         wanted = keys([value])
         doomed = [(line.id,) for line in self._lines(user) if find(line.text, wanted)]
@@ -130,14 +140,8 @@ class _Search(FullContext):
 
     def recall(self, user: str, text: str) -> str:
         lines = self._lines(user)
-        chosen, left = [], self._budget
-        for index in self._rank(lines, text):
-            # One more for the end of the line.
-            if lines[index].tokens < left:
-                chosen.append(index)
-                left -= lines[index].tokens + 1
-        # In the order of time, so that the model can tell which value is the newest.
-        return "\n".join(lines[index].text for index in sorted(chosen))
+        chosen = fit(self._rank(lines, text), [line.tokens for line in lines], self._budget)
+        return "\n".join(lines[index].text for index in chosen)
 
     def _rank(self, lines: Sequence[Line], text: str) -> list[int]:
         """Return the positions of the matches, the best one first."""
@@ -192,6 +196,9 @@ class Summary:
             row = database.execute("SELECT text FROM summaries WHERE user = ?", (user,)).fetchone()
         return str(row[0]) if row else ""
 
+    def close(self) -> None:
+        pass
+
     def _save(self, user: str, text: str) -> None:
         with closing(self._open()) as database, database:
             database.execute("INSERT OR REPLACE INTO summaries VALUES (?, ?)", (user, text))
@@ -223,6 +230,20 @@ class Oracle(FullContext):
 
     def forget(self, user: str, request: str) -> None:
         self._remove(user, self._values[user, request])
+
+
+def fit(order: Iterable[int], tokens: Sequence[int], budget: int) -> list[int]:
+    """Take lines from the best one on, as long as they fit into the budget.
+
+    Returns their positions in the order of time, so that the model can tell which value is the newest.
+    """
+    chosen, left = [], budget
+    for index in order:
+        # One more for the end of the line.
+        if tokens[index] < left:
+            chosen.append(index)
+            left -= tokens[index] + 1
+    return sorted(chosen)
 
 
 def best_first(scores: Sequence[float]) -> list[int]:
@@ -264,8 +285,11 @@ class Name(StrEnum):
     VECTOR = "vector"
     SUMMARY = "summary"
     ORACLE = "oracle"
+    MEM0 = "mem0"
 
 
+# What the small run records. A product needs a larger model than a laptop can run.
+BASELINES: Final = tuple(name for name in Name if name is not Name.MEM0)
 # These may return more than the budget allows.
 WITHOUT_BUDGET: Final = frozenset({Name.FULL, Name.ORACLE})
 _KINDS: Final[Mapping[Name, Callable[[Path, Model, int], Memory]]] = {
@@ -281,4 +305,9 @@ def build(name: Name, folder: Path, model: Model, budget: int, world: World) -> 
     folder.mkdir(parents=True)
     if name is Name.ORACLE:
         return Oracle(folder, model, budget, world)
+    if name is Name.MEM0:
+        # Its packages are only there with the extra of the same name.
+        from memory_eval.mem0_memory import Mem0
+
+        return Mem0(folder, model, budget)
     return _KINDS[name](folder, model, budget)
