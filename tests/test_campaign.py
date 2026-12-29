@@ -5,6 +5,7 @@ import os
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from functools import partial
+from hashlib import sha256
 from importlib.util import find_spec
 from itertools import count
 from multiprocessing import active_children
@@ -77,7 +78,10 @@ def test_lists_every_memory_with_every_history_and_the_slowest_first(data: tuple
     work = units(Plan(2, 2, 5, (3_000, 9_000), (200,), 2, 1, 2), *data)
     names = [unit.name for unit, _ in work]
     assert len(set(names)) == len(names) == (2 * 2 + 2 + 1) * len(Name)
-    assert names[:2] == ["planted/9000/0/mem0", "planted/9000/1/mem0"]
+    assert {name.rpartition("/")[0] for name in names[:2]} == {"planted/9000/0", "planted/9000/1"}
+    memories = [unit.memory for unit, _ in work]
+    assert memories[:7] == [Name.SUMMARY] * 7
+    assert memories[7:14] == [Name.MEM0] * 7
     assert Counter(unit.data for unit, _ in work) == {"planted": 28, "longmemeval": 14, "locomo": 7}
     # Two of ten questions are for development. The others stay sealed.
     develop = {history.user for history in longmemeval(data[0])}
@@ -136,6 +140,46 @@ def test_goes_on_where_it_was_stopped(
     assert checked == [MADE_WITH["commit"]]
     with pytest.raises(ValueError, match="belongs to another run"):
         campaign.run(PLAN, work, tmp_path, output, Speaks, 1, MADE_WITH | {"commit": "1" * 40})
+
+
+class Counts(Talks):
+    """Notes how many summaries it writes at the same time."""
+
+    def __init__(self, notes: Path) -> None:
+        super().__init__(notes)
+        self.now = self.most = 0
+
+    def generate(self, prompt: Prompt, limit: int) -> Reply:
+        with self.notes.open("a") as file:
+            file.write(f"{sha256(f'{prompt}{limit}'.encode()).hexdigest()}\n")
+        self.now += 1
+        self.most = max(self.most, self.now)
+        sleep(0.01)
+        self.now -= 1
+        return Reply(self.reply(prompt.system, prompt.shared + prompt.rest, prompt.as_json), 10, 1)
+
+
+@pytest.mark.parametrize("data_set", ["planted", "longmemeval"])
+def test_summaries_that_do_not_depend_on_each_other_are_written_at_the_same_time(
+    data: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, data_set: str
+) -> None:
+    unit, case = next(
+        (unit, case)
+        for unit, case in units(PLAN, *data)
+        if unit.memory is Name.SUMMARY and unit.data == data_set
+    )
+    ahead = Counts(tmp_path / "ahead")
+    line = campaign._work(unit, case, PLAN.budgets, tmp_path / "one", lambda: ahead)
+    chains = len(PLAN.budgets) * (len(case.users) if isinstance(case, World) else 1)
+    assert 1 < ahead.most <= chains
+    # Nothing is asked twice, and the result is that of a run without this.
+    asked = ahead.notes.read_text().split()
+    assert len(asked) == len(set(asked))
+    monkeypatch.setattr(campaign, "_summarize_ahead", lambda *_: None)
+    alone = Counts(tmp_path / "alone")
+    assert campaign._work(unit, case, PLAN.budgets, tmp_path / "two", lambda: alone)["runs"] == line["runs"]
+    assert alone.most == 1
+    assert sorted(alone.notes.read_text().split()) == sorted(asked)
 
 
 def hangs(seconds: float) -> Speaks:

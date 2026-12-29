@@ -9,6 +9,7 @@ from collections.abc import Mapping, Sequence
 from functools import cached_property
 from http.client import HTTPConnection
 from pathlib import Path
+from threading import Lock
 from typing import Any, Final
 
 import numpy as np
@@ -42,6 +43,7 @@ class Served:
         self.identity: Mapping[str, Any] = {**(identity or {}), "task": TASK, "dimensions": dimensions}
         # Tokens of all prompts, and how many of them the server knew from earlier prompts.
         self.read = self.reused = 0
+        self._lock = Lock()
 
     def generate(self, prompt: Prompt, limit: int) -> Reply:
         request = {
@@ -58,8 +60,9 @@ class Served:
             request["response_format"] = {"type": "json_object"}
         answer = self._post(READER, "/v1/chat/completions", request)
         text, usage = answer["choices"][0]["message"]["content"] or "", answer["usage"]
-        self.read += usage["prompt_tokens"]
-        self.reused += (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
+        with self._lock:
+            self.read += usage["prompt_tokens"]
+            self.reused += (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
         return Reply(text, usage["prompt_tokens"], usage["completion_tokens"])
 
     def embed(self, texts: Sequence[str], query: bool) -> Vectors:

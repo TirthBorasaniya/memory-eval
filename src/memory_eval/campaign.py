@@ -20,7 +20,7 @@ from typing import Any, Final
 
 from memory_eval.grading import Outcome
 from memory_eval.growth import CHARACTERS, filler
-from memory_eval.memories import WITHOUT_BUDGET, Name
+from memory_eval.memories import WITHOUT_BUDGET, Name, Summary
 from memory_eval.model import Model, Recorded, Vectors
 from memory_eval.planted import Measure, World, plant
 from memory_eval.play import Answer, Played, Removal, explain, play
@@ -78,7 +78,11 @@ type Work = tuple[Unit, World | History]
 
 
 def units(plan: Plan, longmemeval_file: Path, locomo_file: Path) -> list[Work]:
-    """List all work. What takes longest comes first, so that nothing is left waiting for it at the end."""
+    """List all work. What takes longest comes first, so that nothing is left waiting for it at the end.
+
+    That is a summary, which is written again after every conversation, and Mem0, which asks after every
+    exchange. The others only ask when there is a question.
+    """
     cases: list[tuple[str, str, World | History]] = []
     talk = filler(longmemeval_file, plan.seed, 1.5 * max(plan.lengths) * CHARACTERS)
     for length in sorted(plan.lengths, reverse=True):
@@ -92,7 +96,8 @@ def units(plan: Plan, longmemeval_file: Path, locomo_file: Path) -> list[Work]:
     for history in islice(locomo(locomo_file), plan.locomo):
         some = replace(history, questions=history.questions[: plan.locomo_questions])
         cases.append((LOCOMO, history.user, some))
-    slow = (Name.MEM0, Name.SUMMARY)
+    cases.sort(key=lambda case: -sum(len(line) for session in case[2].sessions for line in session.lines))
+    slow = (Name.SUMMARY, Name.MEM0)
     names = [*slow, *(name for name in Name if name not in slow)]
     return [(Unit(data, case, name), content) for name in names for data, case, content in cases]
 
@@ -292,6 +297,8 @@ def _work(
     started = monotonic()
     source = connect()
     model = _Replies(replies / unit.name, source)
+    if unit.memory is Name.SUMMARY:
+        _summarize_ahead(case, budgets, model)
     # The others return the same at every budget.
     limited = unit.memory not in WITHOUT_BUDGET | {Name.NONE}
     runs = {}
@@ -320,6 +327,27 @@ def _work(
             for question in case.questions
         }
     return line
+
+
+def _summarize_ahead(case: World | History, budgets: Sequence[int], model: Model) -> None:
+    """Let the model write the summaries of all users at all budgets at the same time.
+
+    None of them depends on another one, but the run asks for them one by one. It finds these replies then,
+    and asks again for anything that turns out to be different.
+    """
+
+    def write(user: str, budget: int) -> None:
+        with TemporaryDirectory(prefix="memory-eval-") as folder:
+            memory = Summary(Path(folder), model, budget)
+            for session in case.sessions:
+                if session.user == user:
+                    memory.write(session)
+
+    users = case.users if isinstance(case, World) else (case.user,)
+    chains = [(user, budget) for user in users for budget in budgets]
+    with ThreadPoolExecutor(len(chains)) as pool:
+        for chain in [pool.submit(write, *chain) for chain in chains]:
+            chain.result()
 
 
 def collect(output: Path) -> dict[str, Any]:

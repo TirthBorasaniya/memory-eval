@@ -6,6 +6,7 @@ import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from threading import Lock
 from typing import Any, Protocol
 
 import numpy as np
@@ -172,7 +173,7 @@ class Recorded:
 
 class _Table:
     def __init__(self, path: Path) -> None:
-        self._path = path
+        self._path, self._lock = path, Lock()
         self.used: set[str] = set()
         self.entries: dict[str, Mapping[str, Any]] = {}
         if path.exists():
@@ -183,7 +184,8 @@ class _Table:
 
     def add(self, name: str, entry: Mapping[str, Any]) -> None:
         self.entries[name] = entry
-        with self._path.open("a", encoding="utf-8") as file:
+        # A long line is written in pieces, and another thread could get in between.
+        with self._lock, self._path.open("a", encoding="utf-8") as file:
             file.write(self._line(name))
 
     def tidy(self) -> None:
