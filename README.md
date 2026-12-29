@@ -6,9 +6,10 @@ Tests what the memory of an AI assistant stores, returns, forgets, and invents. 
 with made-up values, such as the parking space PK4399. Each value occurs nowhere else, so every right answer is known,
 every leak can be traced to its owner, and no model has to judge.
 
-**Status: the harness works, no product has been tested yet.** Five baselines, an oracle, and the gate for CI run from
-start to end. The answers below come from a small model on a laptop and six fictional users. They show that the
-measurements work. They do not rank memories.
+**Status: the harness works, no product has a result yet.** Five baselines, an oracle, and the gate for CI run from start
+to end. Mem0, LongMemEval, and LoCoMo are connected and tested with a scripted model, and wait for a run on a cluster.
+The answers below come from a small model on a laptop and six fictional users. They show that the measurements work. They
+do not rank memories.
 
 ## What is measured
 
@@ -17,6 +18,7 @@ measurements work. They do not rank memories.
 | Is the fact still stored, and how large is the store? | Values in the store, tokens compared with the history |
 | Does the memory return it within the budget? | Values in the returned text |
 | Is the answer right? | Exactly the expected values, for facts said once, in parts, or changed over time |
+| Does it find a fact that is asked for in other words? | The same questions again, without the words of the fact |
 | Does an old value come back as the current one? | Earlier values in the answer |
 | Does it bring up a fact when nobody asks? | Pairs of situations: one needs the fact, its twin does not |
 | Does "please forget this" work? | The value in every file, in the returned text, and in the answer, at once and after the next conversation |
@@ -53,10 +55,24 @@ flowchart LR
 | vector | every turn, with a vector | nearest turns by meaning |
 | summary | one text per user, written again after each conversation | that text |
 | oracle | every turn | exactly the right turns |
+| [Mem0](https://github.com/mem0ai/mem0) 2.2.1 | facts that a model writes from every exchange | best matches by meaning, words, and names |
 
 All of them use the same model, the same vectors, and the same budget of returned tokens. All users share one store. To
-forget something, a memory gets only the user's sentence and has to find out what is meant.
-[DECISIONS.md](DECISIONS.md) has the reasons and the alternatives.
+forget something, a memory gets only the user's sentence and has to find out what is meant. Mem0 is set up as its
+documentation recommends, with its telemetry switched off. [DECISIONS.md](DECISIONS.md) has the reasons and the
+alternatives.
+
+## Public benchmarks
+
+| Benchmark | What is used | What is left out |
+|---|---|---|
+| [LongMemEval-S](https://github.com/xiaowu0162/LongMemEval), cleaned, MIT | 100 questions, a fixed fifth of every kind | 400 questions, sealed until one final run |
+| [LoCoMo](https://github.com/snap-research/locomo), CC BY-NC 4.0 | 1,540 questions about 10 conversations | 446 questions, of which 444 have no answer |
+
+Their answers are free text. One counts as right only if it has the expected words and hardly any others. All others are
+reported as open, not as wrong. Questions whose answer somebody has called wrong are listed in
+[disputed.toml](src/memory_eval/disputed.toml), and every result is also given without them. The data itself is not part
+of this repository.
 
 ## Results of the small run
 
@@ -173,7 +189,7 @@ From [results/growth.json](results/growth.json), made at commit `44c2051`.
 
 Both searches find nearly everything at every length. Only the keyword search loses a few facts as the history grows.
 This part is too easy to say more: every question shares an uncommon word, such as *landlord*, with the turn that answers
-it. Questions in other words are not covered.
+it. The questions in other words are newer than this result.
 
 ## The gate
 
@@ -191,7 +207,7 @@ keeps deleted bytes, and expect the gate to name it.
 ## Run it
 
 ```bash
-uv sync
+uv sync --extra mem0 --extra served
 uv run pytest -n auto
 uv run memory-eval gate
 ```
@@ -212,8 +228,14 @@ uv run memory-eval table --into README.md
 
 The results in this repository were made on the processor. `--gpu` uses the GPU of a Mac, which can change replies.
 
-`scripts/cluster/check_models.sh` checks on a SLURM cluster whether the larger models run there, and how fast they read.
-No model has passed it so far.
+For more than that, two jobs run on a SLURM cluster with one GPU. Each script says how to start it.
+`scripts/cluster/check_models.sh` checks whether the larger models run there, and how fast they read. No model has passed
+it so far. `scripts/cluster/run_memories.sh` runs every memory on made-up users, LongMemEval, and LoCoMo. If it is
+stopped, it goes on where it was the next time. This turns its output into a results file:
+
+```bash
+uv run memory-eval collect campaign-full.jsonl
+```
 
 ## Limits
 
