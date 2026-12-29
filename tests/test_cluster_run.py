@@ -27,16 +27,12 @@ def snapshot_download(repository, revision):
 
 
 @pytest.fixture
-def cluster(tmp_path: Path) -> Iterator[tuple[Path, Path, dict[str, str]]]:
+def cluster(tmp_path: Path, word_lists: Path) -> Iterator[tuple[Path, Path, dict[str, str]]]:
     """Build what the first job leaves. Returns the code, the other folder, and the variables of a job."""
-    from fastembed import SparseTextEmbedding
-    from fastembed.common.utils import define_cache_dir
-
-    SparseTextEmbedding("Qdrant/bm25")  # Downloads the word lists if they are not there yet.
     code, work, packages = tmp_path / "code", tmp_path / "work", tmp_path / "packages"
     for folder in (work / "venv" / "bin", work / "client" / "bin", work / "hf", work / "data", packages):
         folder.mkdir(parents=True)
-    (work / "fastembed").symlink_to(define_cache_dir())
+    (work / "fastembed").symlink_to(word_lists)
     write_tokenizer(work / "hf")
     # The code comes from `git archive`, which writes the commit into it.
     for name in ("src", "scripts"):

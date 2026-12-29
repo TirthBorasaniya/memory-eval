@@ -81,6 +81,7 @@ def test_lists_every_memory_with_every_history_and_the_slowest_first(data: tuple
     assert {unit.case for unit, _ in work if unit.data == "longmemeval"} == develop
 
 
+@pytest.mark.usefixtures("word_lists")
 def test_goes_on_where_it_was_stopped(
     data: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

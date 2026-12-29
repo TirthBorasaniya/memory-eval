@@ -157,10 +157,8 @@ Memory.from_config({"llm": key, "embedder": key, "vector_store": {"provider": "q
 
 
 @pytest.mark.parametrize(("program", "sends"), [(USE, False), (WITH_TELEMETRY, True)])
+@pytest.mark.usefixtures("word_lists")
 def test_contacts_nobody(program: str, sends: bool, tmp_path: Path) -> None:
-    from fastembed import SparseTextEmbedding
-
-    SparseTextEmbedding("Qdrant/bm25")  # The word lists are downloaded once, before the network is off.
     home = tmp_path / "home"
     variables = os.environ | {"HF_HUB_OFFLINE": "1", "HOME": str(home), "PYTHONPATH": str(Path.cwd())}
     variables.pop("MEM0_TELEMETRY", None)
