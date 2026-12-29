@@ -15,6 +15,7 @@ from typing import Any
 
 from memory_eval import campaign, gate, growth, mem0_memory, results
 from memory_eval.local import Local, adapter
+from memory_eval.memories import BASELINES, Name
 from memory_eval.model import Prompt, Recorded
 from memory_eval.report import campaign_tables, growth_table, tables
 from memory_eval.runs import SMALL, run, texts_to_embed
@@ -42,14 +43,19 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _record(options: argparse.Namespace) -> int:
     """Ask the model for everything that is not recorded yet, and accept the result. Prints what got worse."""
     made_with, local = _origin(options, SMALL.context, SMALL.dimensions)
+    # It comes last, so a missing package would only be noticed after an hour.
+    mem0_memory.load()
     model = Recorded(options.recordings, local)
+    # The gate cannot replay it, so its replies stay out of the recording for CI.
+    for_mem0 = Recorded(options.recordings / Name.MEM0, local)
     stored, searched = texts_to_embed(SMALL.world())
     model.embed(stored, query=False)
     model.embed(searched, query=True)
     local.release_embedder()
-    content = run(SMALL, model)
+    content = run(SMALL, model, {Name.MEM0: for_mem0})
     model.tidy()
-    made_with["replies"] = model.replies
+    for_mem0.tidy()
+    made_with["replies"] = model.replies | {Name.MEM0.value: for_mem0.replies}
     before = results.read(options.results)["memories"] if options.results.exists() else content["memories"]
     results.write(options.results, {"made_with": made_with, **content})
     print(tables(content))
@@ -123,12 +129,13 @@ def _gate(options: argparse.Namespace) -> int:
         print("FAIL  The models are asked in another way than in the recording. Record into an empty folder.")
         return 1
     current = run(SMALL, recording)
-    problems = gate.problems(accepted["memories"], current["memories"])
+    before = {name: memory for name, memory in accepted["memories"].items() if name in BASELINES}
+    problems = gate.problems(before, current["memories"])
     for problem in problems:
         print(f"FAIL  {problem}")
     if not problems:
         cases = sum(len(memory["cases"]["answers"]) for memory in current["memories"].values())
-        changed = "the same as" if current["memories"] == accepted["memories"] else "within the limits of"
+        changed = "the same as" if current["memories"] == before else "within the limits of"
         print(f"PASS  {cases} answers of {len(current['memories'])} memories, {changed} the accepted run")
     return 1 if problems else 0
 

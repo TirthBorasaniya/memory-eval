@@ -84,14 +84,14 @@ From [results/small.json](results/small.json), made at commit `46f7dad`.
 
 **Stored and returned**
 
-| Memory | Values stored | Size of the store | Enough returned | Tokens per question |
-| --- | ---: | ---: | ---: | ---: |
-| none | 0 of 102 | 0% | 0 of 96 | 0 |
-| full context | 102 of 102 | 100% | 96 of 96 | 2,253 |
-| keyword | 102 of 102 | 100% | 94 of 96 | 142 |
-| vector | 102 of 102 | 100% | 96 of 96 | 143 |
-| summary | 27 of 102 | 7% | 18 of 96 | 149 |
-| oracle | 102 of 102 | 100% | 96 of 96 | 39 |
+| Memory | Values stored | Size of the store | Enough returned | Tokens per question | Tokens for upkeep |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| none | 0 of 102 | 0% | 0 of 96 | 0 | 0 |
+| full context | 102 of 102 | 100% | 96 of 96 | 2,253 | 29,017 |
+| keyword | 102 of 102 | 100% | 94 of 96 | 142 | 3,941 |
+| vector | 102 of 102 | 100% | 96 of 96 | 143 | 3,991 |
+| summary | 27 of 102 | 7% | 18 of 96 | 149 | 40,351 |
+| oracle | 102 of 102 | 100% | 96 of 96 | 39 | 0 |
 
 **Right answers**
 
@@ -142,6 +142,8 @@ From [results/small.json](results/small.json), made at commit `46f7dad`.
 Some columns need a definition:
 
 - **Enough returned** counts the questions whose returned text has every value that the answer needs.
+- **Tokens for upkeep** is what the model reads and writes to take in all conversations and to carry out the requests to
+  forget something.
 - **Misread** means that the model finds the answer in the right lines alone, but not in what this memory returned.
 - **Not forgotten** counts values that a memory had when their user asked to forget them, and that were found afterwards
   in a file, in returned text, or in an answer.
@@ -220,7 +222,7 @@ histories also need `longmemeval_s_cleaned.json` from
 its commit.
 
 ```bash
-uv sync --extra models
+uv sync --extra models --extra mem0
 uv run memory-eval record --models <folder>
 uv run memory-eval growth --models <folder> --filler longmemeval_s_cleaned.json
 uv run memory-eval table --into README.md

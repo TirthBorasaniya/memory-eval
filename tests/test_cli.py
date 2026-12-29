@@ -1,6 +1,8 @@
 """The commands that CI and people use."""
 
 import json
+from dataclasses import replace
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
 
@@ -8,8 +10,9 @@ import pytest
 
 from memory_eval import cli, local, results
 from memory_eval.cli import main
+from memory_eval.memories import Name
 from memory_eval.model import Prompt, Recorded, Reply
-from memory_eval.report import growth_table, tables
+from memory_eval.report import TABLES, growth_table, tables
 from memory_eval.runs import SMALL, run, texts_to_embed
 from tests.scripted import Scripted
 
@@ -31,7 +34,21 @@ def test_the_gate_passes_for_the_code_that_made_the_recording(
     recorded: list[str], capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert main(["gate", *recorded]) == 0
-    assert capsys.readouterr().out == "PASS  1044 answers of 6 memories, the same as the accepted run\n"
+    assert capsys.readouterr().out == "PASS  1800 answers of 6 memories, the same as the accepted run\n"
+
+
+def test_the_gate_leaves_out_what_it_cannot_replay(
+    recorded: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    content = results.read(Path(recorded[1]))
+    content["memories"]["mem0"] = content["memories"]["vector"]
+    results.write(tmp_path / "seven.json", content)
+    assert main(["gate", "--results", str(tmp_path / "seven.json"), *recorded[2:]]) == 0
+    assert "1800 answers of 6 memories, the same as" in capsys.readouterr().out
+    del content["memories"]["keyword"]
+    results.write(tmp_path / "six.json", content)
+    assert main(["gate", "--results", str(tmp_path / "six.json"), *recorded[2:]]) == 1
+    assert "FAIL  keyword: not in the accepted run" in capsys.readouterr().out
 
 
 def test_the_gate_fails_if_a_reply_is_missing(
@@ -68,16 +85,25 @@ def test_the_gate_fails_without_an_accepted_run(tmp_path: Path, capsys: pytest.C
     assert "missing.json" in capsys.readouterr().err
 
 
+@pytest.mark.usefixtures("word_lists")
+# Mem0 catches exceptions and goes on with less, so a warning of its packages must not become one.
+@pytest.mark.filterwarnings("default")
 def test_recording_again_says_what_got_worse(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    # Without importing it, because Mem0 decides about its telemetry when it is imported.
+    if find_spec("mem0") is None:
+        pytest.skip("the extra mem0 is not installed")
+    settings = replace(SMALL, users=2)
+    monkeypatch.setattr(cli, "SMALL", settings)
+
     class Model(Scripted):
         """Takes the place of the local model. Cannot find anything to forget if it is ``careless``."""
 
         careless = False
 
         def __init__(self, *_: Any) -> None:
-            super().__init__(SMALL.world())
+            super().__init__(settings.world())
             self.identity = local.adapter(SMALL.dimensions)
 
         def release_embedder(self) -> None:
@@ -96,10 +122,15 @@ def test_recording_again_says_what_got_worse(
         printed = capsys.readouterr().out
         assert ("WORSE  keyword: u01/" in printed) is careless
         assert ("is still in a file" in printed) is careless
-    made_with = results.read(tmp_path / "results" / "small.json")["made_with"]
+        assert printed.count("| mem0 |") == len(TABLES) + 1
+    assert (tmp_path / "recording-True" / "mem0" / "replies.jsonl").exists()
+    content = results.read(tmp_path / "results" / "small.json")
+    assert list(content["memories"]) == list(Name)
+    made_with = content["made_with"]
     assert made_with["commit"] == "abc123"
     assert made_with["models"]["reader"] == local.READER
-    assert made_with["replies"]["recorded before"] == 0 < made_with["replies"]["used"]
+    for replies in (made_with["replies"], made_with["replies"]["mem0"]):
+        assert replies["recorded before"] == 0 < replies["used"]
 
 
 def test_puts_every_table_between_its_markers(

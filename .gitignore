@@ -5,6 +5,9 @@
 *.safetensors
 *.db
 
+# What the model replied to Mem0. The gate cannot replay it on another processor.
+/recordings/small/mem0/
+
 # Results of the check on a cluster
 check-models-*.jsonl
 memory-eval-check-*.log

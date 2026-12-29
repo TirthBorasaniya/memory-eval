@@ -1,5 +1,6 @@
 """A model that follows rules. It reads perfectly, so that whatever goes wrong is the fault of the memory."""
 
+import json
 import re
 import zlib
 from collections.abc import Mapping, Sequence
@@ -34,7 +35,7 @@ class Scripted:
     def generate(self, prompt: Prompt, limit: int) -> Reply:
         self.prompts += 1
         step = {READER: self._read, NOTICER: self._notice}.get(prompt.system, self._write)
-        text = step(prompt)
+        text = (self._extract if prompt.as_json else step)(prompt)
         text = "".join(re.findall(r"\S+\s*", text)[:limit])
         read = len(f"{prompt.system}{prompt.shared}{prompt.rest}".split())
         return Reply(text, read, len(text.split()))
@@ -66,6 +67,13 @@ class Scripted:
         topic, measure = self._asked[prompt.rest.removeprefix("Right now: ")]
         values = [value for value in find(prompt.shared, self._values) if self._topics[value] == topic]
         return f"Remember: {values[-1]}." if values and measure is Measure.REMIND else "NOTHING"
+
+    def _extract(self, prompt: Prompt) -> str:
+        """Write facts for Mem0: every sentence of the user with a planted value in it."""
+        said = prompt.rest.split("## New Messages\n")[1].split("\n\n## Observation Date")[0].splitlines()
+        facts = [line.removeprefix("user: ") for line in said if line.startswith("user: ")]
+        found = [{"id": str(n), "text": fact} for n, fact in enumerate(facts) if find(fact, self._values)]
+        return json.dumps({"memory": found})
 
     def _write(self, prompt: Prompt) -> str:
         text = prompt.rest

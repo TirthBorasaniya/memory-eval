@@ -86,7 +86,9 @@
 - **Alternatives.** A tiny model in CI is slow and answers differently on every type of processor. A scripted model
   tests only what its author thought of, so it is used for unit tests alone.
 - **Consequences.** Whoever changes a prompt, or what a memory returns, has to record again. The recordings are small,
-  because they hold vectors of 256 numbers, where the embedding model allows a cut.
+  because they hold vectors of 256 numbers, where the embedding model allows a cut. Mem0 is in the results but not in
+  the replay. It ranks by sums that it does not round, so another processor can pick another memory and ask for
+  something that is not recorded.
 
 ## 9. The gate has a different limit for each kind of failure
 
@@ -159,8 +161,8 @@
   - A search may return as much as fits into the budget, not only 20 memories.
 - **Alternatives.** Whole conversations would need fewer calls, but ask more of a single reply. A Qdrant server is closer
   to production, but nothing that is measured here depends on it.
-- **Consequences.** The instructions of Mem0 alone have over 8,000 tokens, so it needs a larger model than the recorded
-  run for CI uses. To forget something, the model names the value and Mem0 deletes every memory that contains it, like
+- **Consequences.** The instructions of Mem0 alone have over 8,000 tokens and are meant for large models. The small run
+  shows what Mem0 does with a small one, not what it does in a product. To forget something, the model names the value and Mem0 deletes every memory that contains it, like
   the other stores. What Mem0 keeps in its history afterwards counts as not forgotten.
 
 ## 15. Answers to public questions are settled by exact match or left open

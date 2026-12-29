@@ -1,6 +1,5 @@
 """Mem0 itself, with a model that follows rules. Needs the extra ``mem0``."""
 
-import json
 import logging
 import os
 import subprocess
@@ -32,20 +31,16 @@ BUDGET = 600
 
 
 class Extracts(Scripted):
-    """Also writes facts for Mem0: every sentence of the user with a planted value in it."""
+    """Remembers what Mem0 asked for."""
 
     def __init__(self) -> None:
         super().__init__(WORLD)
         self.asked: list[Prompt] = []
 
     def generate(self, prompt: Prompt, limit: int) -> Reply:
-        if not prompt.rest.endswith("# Output:"):
-            return super().generate(prompt, limit)
-        self.asked.append(prompt)
-        said = prompt.rest.split("## New Messages\n")[1].split("\n\n## Observation Date")[0].splitlines()
-        facts = [line.removeprefix("user: ") for line in said if line.startswith("user: ")]
-        found = [{"id": str(n), "text": fact} for n, fact in enumerate(facts) if find(fact, self._values)]
-        return Reply(json.dumps({"memory": found}), 0, 0)
+        if prompt.rest.endswith("# Output:"):
+            self.asked.append(prompt)
+        return super().generate(prompt, limit)
 
 
 @pytest.fixture(scope="module")

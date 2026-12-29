@@ -31,6 +31,7 @@ TABLES: Final[Mapping[str, Mapping[str, Callable[[Numbers], str]]]] = {
         "Size of the store": lambda numbers: _percent(numbers["stored tokens"]),
         "Enough returned": lambda numbers: _count(numbers["returned"]),
         "Tokens per question": lambda numbers: f"{numbers['tokens per question']:,.0f}",
+        "Tokens for upkeep": lambda numbers: f"{sum(numbers['upkeep tokens'].values()):,}",
     },
     "Right answers": {
         "Unchanged fact": _right(*UNCHANGED),

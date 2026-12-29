@@ -2,7 +2,7 @@
 
 import json
 import logging
-from collections.abc import Iterable
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -28,14 +28,17 @@ class Settings:
     dimensions: int
     # Tokens that the model can read and write at once.
     context: int
+    # Whether to ask every question in other words as well.
+    hard: bool = False
 
     def world(self) -> World:
-        return plant(self.users, self.seed)
+        return plant(self.users, self.seed, hard=self.hard)
 
 
 # Small enough for a laptop to record and for CI to replay. The budget is so tight that both searches only
-# just return what they should, so any change for the worse shows.
-SMALL: Final = Settings(users=6, seed=1, budget=150, dimensions=256, context=4096)
+# just return what they should, so any change for the worse shows. Mem0 needs the large context: it has
+# instructions of 8,000 tokens and room for a reply of the same length.
+SMALL: Final = Settings(users=6, seed=1, budget=150, dimensions=256, context=20_480, hard=True)
 
 
 def texts_to_embed(world: World) -> tuple[list[str], list[str]]:
@@ -45,14 +48,17 @@ def texts_to_embed(world: World) -> tuple[list[str], list[str]]:
     return list(dict.fromkeys(stored)), list(dict.fromkeys(searched))
 
 
-def run(settings: Settings, model: Model, names: Iterable[Name] = BASELINES) -> dict[str, Any]:
-    """Return the settings, and for every memory its numbers and cases."""
-    world = settings.world()
-    played = {}
+def run(settings: Settings, model: Model, others: Mapping[Name, Model] | None = None) -> dict[str, Any]:
+    """Return the settings, and for every memory its numbers and cases.
+
+    The baselines share one model. Each of the ``others`` comes with a model of its own.
+    """
+    world, played = settings.world(), {}
+    models: dict[Name, Model] = dict.fromkeys(BASELINES, model) | dict(others or {})
     with TemporaryDirectory(prefix="memory-eval-") as folder:
-        for name in names:
+        for name, asked in models.items():
             started = monotonic()
-            played[name] = play(world, name, Path(folder) / name.value, model, settings.budget)
+            played[name] = play(world, name, Path(folder) / name.value, asked, settings.budget)
             log.info("%s: %d questions in %.0f s", name, len(played[name].answers), monotonic() - started)
     explain(played)
     # Exactly what a results file gives back, so that the two can be compared.

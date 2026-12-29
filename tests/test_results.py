@@ -1,6 +1,7 @@
 """The numbers in a results file and the tables made from them."""
 
 from collections import defaultdict
+from dataclasses import replace
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
@@ -65,11 +66,7 @@ def test_every_table_has_a_row_for_every_memory(content: dict[str, Any]) -> None
 
 
 def test_questions_in_other_words_are_counted_on_their_own(content: dict[str, Any]) -> None:
-    class Harder(Settings):
-        def world(self) -> World:
-            return plant(self.users, self.seed, hard=True)
-
-    settings = Harder(**content["settings"])
+    settings = replace(SETTINGS, hard=True)
     harder = run(settings, Scripted(settings.world()))
     for name in BASELINES:
         # The old questions are not affected by the new ones.
@@ -116,6 +113,7 @@ def test_every_number_is_in_its_own_column() -> None:
         "stored tokens": [1, 4],
         "returned": [2, 10],
         "tokens per question": 1234.4,
+        "upkeep tokens": {"read": 30_000, "written": 500},
         "right": {"unknown": [9, 9], "forgotten": [9, 9]} | {name: [n, 10] for name, n in right.items()},
         "causes": {"not returned": 12, "misread": 13, "model": 14},
         "leaked": [1, 99],
@@ -130,7 +128,7 @@ def test_every_number_is_in_its_own_column() -> None:
     }
     rows = tables({"memories": {"any": {"numbers": numbers}}}).split("\n\n")[1::2]
     assert [row.splitlines()[2] for row in rows] == [
-        "| any | 1 of 10 | 25% | 2 of 10 | 1,234 |",
+        "| any | 1 of 10 | 25% | 2 of 10 | 1,234 | 30,500 |",
         "| any | 6 of 30 | 4 of 10 | 7 of 10 | 8 of 10 | 25 of 60 |",
         "| any | 0 | 12 | 13 | 14 |",
         "| any | 1 of 99 | 2 of 98 | - | 4 of 97 |",
