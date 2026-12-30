@@ -18,7 +18,15 @@ from memory_eval.local import Local, adapter
 from memory_eval.memories import BASELINES, Name
 from memory_eval.model import Prompt, Recorded
 from memory_eval.public import Open, questions
-from memory_eval.report import campaign_tables, comparison, growth_table, headline, overview, tables
+from memory_eval.report import (
+    campaign_tables,
+    comparison,
+    growth_table,
+    headline,
+    judged,
+    overview,
+    tables,
+)
 from memory_eval.runs import SMALL, run, texts_to_embed
 from memory_eval.served import Served
 
@@ -28,6 +36,7 @@ RECORDINGS = Path("recordings/small")
 MODELS_VARIABLE = "MEMORY_EVAL_MODELS"
 CAMPAIGN = Path("results/campaign.json")
 LABELS = Path("results/labels.jsonl")
+JUDGED = Path("results/judge.json")
 # What `table` puts into a file: a name for the markers around it, the results, and what makes text of them.
 BLOCKS: dict[str, tuple[tuple[Path, ...], Callable[..., str]]] = {
     "main table": ((RESULTS, CAMPAIGN), headline),
@@ -142,6 +151,30 @@ def _label(options: argparse.Namespace) -> int:
             webbrowser.open(address)
 
     label.serve(drawn, options.labels, options.port, ready)
+    return 0
+
+
+def _judge(options: argparse.Namespace) -> int:
+    """Choose a judge with the first labels of a person, and test it with the others."""
+    counted_with = results.origin(Path.cwd())["commit"]
+    header, lines = merge.read(options.output)
+    drawn = judge.draw(judge.cases(lines, _questions(options, header)))
+    made_with, verdicts = {}, {}
+    for file in options.verdicts:
+        described, written = merge.read(file)
+        if described["run"] != results.checksum(options.output):
+            raise ValueError(f"{file} is about another run")
+        if len(written) != described["cases"]:
+            raise ValueError(f"{file} has only {len(written)} of {described['cases']} verdicts")
+        results.verify(Path.cwd(), described["made_with"])
+        made_with[described["judge"]] = described["made_with"]
+        verdicts[described["judge"]] = {
+            entry["key"]: judge.Label(entry["verdict"]) for entry in map(json.loads, written)
+        }
+    content = judge.assess(drawn, label.read_labels(options.labels), verdicts)
+    of_run = {"run": header["made_with"]["commit"], "judges": made_with, "counted at": counted_with}
+    results.write(options.results, {"made_with": of_run, **content})
+    print(judged(content))
     return 0
 
 
@@ -263,6 +296,13 @@ def _add_campaign(commands: Any) -> None:
     sub.add_argument("--labels", type=Path, default=LABELS, help="where the labels are and go")
     sub.add_argument("--port", type=int, default=8765)
     sub.add_argument("--quiet", action="store_true", help="do not open a browser")
+    sub = commands.add_parser("judge", help=_judge.__doc__)
+    sub.set_defaults(command=_judge)
+    sub.add_argument("output", type=Path, help="the file with all parts of a campaign")
+    sub.add_argument("verdicts", type=Path, nargs="+", help="the file of every judge")
+    _add_benchmarks(sub)
+    sub.add_argument("--labels", type=Path, default=LABELS)
+    sub.add_argument("--results", type=Path, default=JUDGED)
     sub = commands.add_parser("collect", help=_collect.__doc__)
     sub.set_defaults(command=_collect)
     sub.add_argument("output", type=Path, nargs="+", help="the file of every part")

@@ -145,21 +145,20 @@ def test_the_first_part_chooses_the_judge_and_the_second_tests_it() -> None:
         """Return verdicts like the labels, but for the cases at some places."""
         other = {RIGHT: WRONG, WRONG: RIGHT}
         verdicts = {key: other[labels[key]] if n in mistakes else labels[key] for n, key in enumerate(keys)}
-        # One of them has no verdict at all, as after a job that was stopped.
-        return {key: UNCLEAR if n in unread else v for n, (key, v) in enumerate(verdicts.items())}
+        return verdicts | {keys[n]: UNCLEAR for n in unread}
 
     # The first is perfect in the second part, which must not play a role.
     judges = {"a": judge(2, 3, 4), "b": judge(5, 62, 63, 65, unread=[70, 71, 72])}
     found = assess(drawn, labels, judges)
     assert found["chosen"] == "b"
-    assert {name: (each.same, each.total) for name, each in found["choice"].items()} == {
+    assert {name: (each["same"], each["total"]) for name, each in found["choice"].items()} == {
         "a": (55, 58),
         "b": (57, 58),
     }
-    test = found["test"]
-    assert (test.same, test.total, test.lenient, test.strict, test.unread) == (132, 138, 1, 2, 3)
+    assert found["test"] == {"same": 132, "total": 138, "lenient": 1, "strict": 2, "no verdict": 3}
     assert found["passed"]
-    assert {data: each.total for data, each in found["by data"].items()} == {
+    assert found["labels"] == {"right": 98, "wrong": 98, "unclear": 4}
+    assert {data: each["total"] for data, each in found["by data"].items()} == {
         data: sum(1 for key in keys[62:] if key.startswith(data)) for data in (LONGMEMEVAL, LOCOMO)
     }
     # One more mistake, and it is not good enough.

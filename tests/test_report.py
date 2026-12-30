@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from memory_eval.report import campaign_tables, comparison, growth_table, headline, overview
+from memory_eval.report import campaign_tables, comparison, growth_table, headline, judged, overview
 
 NAMES = ("vector", "summary", "mem0")
 
@@ -155,3 +155,28 @@ def test_growing_histories_have_a_line_for_each_search_length_and_budget() -> No
         "| Memory | Tokens of history | Budget | Enough for a question | Enough in a situation |",
         "| keyword | 8,123 | 2,000 | 3 of 4 | 1 of 2 |",
     ]
+
+
+def test_says_how_well_the_judges_agree() -> None:
+    def counted(same: int, total: int) -> dict[str, int]:
+        return {"same": same, "total": total, "lenient": 1, "strict": 2, "no verdict": 3}
+
+    content = {
+        "labels": {"right": 90, "wrong": 108, "unclear": 2},
+        "choice": {"a": counted(54, 59), "b": counted(50, 59)},
+        "chosen": "a",
+        "test": counted(133, 139),
+        "by data": {"longmemeval": counted(40, 42), "locomo": counted(93, 97)},
+        "passed": True,
+    }
+    assert judged(content).splitlines() == [
+        "Labels: 90 right, 108 wrong, 2 unclear",
+        "Choice, a: the same in 54 of 59, 91.5% (82% to 96%). 1 lenient, 2 strict, 3 no verdict.",
+        "Choice, b: the same in 50 of 59, 84.7% (73% to 92%). 1 lenient, 2 strict, 3 no verdict.",
+        "Test, a: the same in 133 of 139, 95.7% (91% to 98%). 1 lenient, 2 strict, 3 no verdict.",
+        "  LongMemEval: the same in 40 of 42, 95.2% (84% to 99%). 1 lenient, 2 strict, 3 no verdict.",
+        "  LoCoMo: the same in 93 of 97, 95.9% (90% to 98%). 1 lenient, 2 strict, 3 no verdict.",
+        "a can judge the other answers.",
+    ]
+    content |= {"passed": False, "by data": {"longmemeval": counted(0, 0)}}
+    assert judged(content).endswith("  LongMemEval: no labels\na cannot judge the other answers.")

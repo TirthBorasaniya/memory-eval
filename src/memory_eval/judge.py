@@ -18,7 +18,7 @@ from typing import Any, Final
 
 from memory_eval.public import Open, Settled, settle, split
 
-LONGMEMEVAL, LOCOMO = "longmemeval", "locomo"
+PUBLIC = LONGMEMEVAL, LOCOMO = "longmemeval", "locomo"
 CHOOSE, TEST = "choose", "test"
 # Labels of each part. LongMemEval has few questions with an open answer, and every question comes only once.
 LABELS: Final[Mapping[str, Mapping[str, int]]] = {
@@ -72,7 +72,7 @@ def cases(lines: Iterable[str], questions: Mapping[str, Open]) -> dict[str, Case
     found: dict[str, tuple[str, Open]] = {}
     for unit in map(json.loads, lines):
         data = unit["unit"].split("/")[0]
-        if data not in (LONGMEMEVAL, LOCOMO):
+        if data not in PUBLIC:
             continue
         # A unit that failed has none.
         for run in unit.get("runs", {}).values():
@@ -100,7 +100,7 @@ def draw(everything: Mapping[str, Case]) -> list[tuple[str, Case]]:
     """
     random = Random(SEED)
     parts: dict[str, list[Case]] = {CHOOSE: [], TEST: []}
-    for data in (LONGMEMEVAL, LOCOMO):
+    for data in PUBLIC:
         pool = [case for case in everything.values() if case.data == data for _ in range(case.uses)]
         random.shuffle(pool)
         first: dict[str, Case] = {}
@@ -151,31 +151,26 @@ def interval(hits: int, total: int) -> tuple[float, float]:
     return middle - half, middle + half
 
 
-@dataclass(frozen=True, slots=True)
-class Agreement:
-    """How often a judge and a person say the same. Cases in which the person cannot tell are left out."""
+def agreement(
+    labels: Mapping[str, Label], verdicts: Mapping[str, Label], keys: Iterable[str]
+) -> dict[str, int]:
+    """Count how often a judge and a person say the same. Cases in which the person cannot tell are left out.
 
-    same: int
-    total: int
-    # The judge says right and the person wrong, and the other way round.
-    lenient: int
-    strict: int
-    # Cases without a verdict. They count as a disagreement.
-    unread: int
+    A judge is lenient if it says right and the person wrong, and strict if it is the other way round. A case
+    without a verdict counts as a disagreement.
+    """
+    pairs = Counter((labels[key], verdicts[key]) for key in keys if labels[key] is not Label.UNCLEAR)
+    return {
+        "same": pairs[Label.RIGHT, Label.RIGHT] + pairs[Label.WRONG, Label.WRONG],
+        "total": pairs.total(),
+        "lenient": pairs[Label.WRONG, Label.RIGHT],
+        "strict": pairs[Label.RIGHT, Label.WRONG],
+        "no verdict": pairs[Label.RIGHT, Label.UNCLEAR] + pairs[Label.WRONG, Label.UNCLEAR],
+    }
 
-    @property
-    def share(self) -> float:
-        return self.same / self.total if self.total else 0.0
 
-
-def agreement(labels: Mapping[str, Label], verdicts: Mapping[str, Label], keys: Iterable[str]) -> Agreement:
-    pairs = Counter(
-        (labels[key], verdicts.get(key, Label.UNCLEAR)) for key in keys if labels[key] is not Label.UNCLEAR
-    )
-    same = pairs[Label.RIGHT, Label.RIGHT] + pairs[Label.WRONG, Label.WRONG]
-    unread = pairs[Label.RIGHT, Label.UNCLEAR] + pairs[Label.WRONG, Label.UNCLEAR]
-    lenient, strict = pairs[Label.WRONG, Label.RIGHT], pairs[Label.RIGHT, Label.WRONG]
-    return Agreement(same, pairs.total(), lenient, strict, unread)
+def _share(counted: Mapping[str, int]) -> float:
+    return counted["same"] / max(counted["total"], 1)
 
 
 def assess(
@@ -191,18 +186,14 @@ def assess(
     if missing := [case.key for _, case in drawn if case.key not in labels]:
         raise ValueError(f"{len(missing)} of {len(drawn)} answers have no label yet")
     choice = {name: agreement(labels, verdicts, keys[CHOOSE]) for name, verdicts in judges.items()}
-    chosen = max(choice, key=lambda name: choice[name].share)
+    chosen = max(choice, key=lambda name: _share(choice[name]))
     test = agreement(labels, judges[chosen], keys[TEST])
-    by_data = {
-        data: agreement(
-            labels, judges[chosen], [c.key for part, c in drawn if part == TEST and c.data == data]
-        )
-        for data in (LONGMEMEVAL, LOCOMO)
-    }
+    of = {data: [c.key for part, c in drawn if part == TEST and c.data == data] for data in PUBLIC}
     return {
+        "labels": {label.value: sum(labels[c.key] is label for _, c in drawn) for label in Label},
         "choice": choice,
         "chosen": chosen,
         "test": test,
-        "by data": by_data,
-        "passed": test.share >= ENOUGH,
+        "by data": {data: agreement(labels, judges[chosen], some) for data, some in of.items()},
+        "passed": _share(test) >= ENOUGH,
     }

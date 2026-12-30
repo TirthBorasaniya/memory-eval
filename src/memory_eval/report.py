@@ -6,6 +6,7 @@ from typing import Any, Final
 
 from memory_eval.compare import BACK, OTHER, SAME, by_user
 from memory_eval.grading import Cause
+from memory_eval.judge import interval
 from memory_eval.planted import Measure
 
 type Numbers = Mapping[str, Any]
@@ -278,6 +279,29 @@ def campaign_tables(content: Mapping[str, Any]) -> str:
         for group in content[name]:
             parts.append(_titled(f"{title}, {group['budget']:,} tokens returned", PUBLIC, group["memories"]))
     return "\n\n".join(parts)
+
+
+def judged(content: Mapping[str, Any]) -> str:
+    """Say how well the judges agree with the labels of a person."""
+
+    def line(title: str, counted: Mapping[str, int]) -> str:
+        same, total = counted["same"], counted["total"]
+        if not total:
+            return f"{title}: no labels"
+        low, high = (f"{100 * end:.0f}%" for end in interval(same, total))
+        kinds = ", ".join(f"{counted[kind]} {kind}" for kind in ("lenient", "strict", "no verdict"))
+        return f"{title}: the same in {_count([same, total])}, {same / total:.1%} ({low} to {high}). {kinds}."
+
+    chosen = content["chosen"]
+    return "\n".join(
+        [
+            "Labels: " + ", ".join(f"{count} {label}" for label, count in content["labels"].items()),
+            *(line(f"Choice, {name}", counted) for name, counted in content["choice"].items()),
+            line(f"Test, {chosen}", content["test"]),
+            *(line(f"  {BENCHMARKS[data]}", counted) for data, counted in content["by data"].items()),
+            f"{chosen} {'can' if content['passed'] else 'cannot'} judge the other answers.",
+        ]
+    )
 
 
 def growth_table(content: Mapping[str, Any]) -> str:
