@@ -1,5 +1,7 @@
 {
  "made_with": {
+  "commit": "f6f48b8fc1df301281dec40e72a23872de2fa365",
+  "counted at": "1201a462e1b08bedf18be38b4b649b8636ba5432",
   "run": "526a44f6110c8fec8306412902e19b21966964b3",
   "judges": {
    "gpt-oss-120b": {
@@ -30,8 +32,7 @@
      "driver": "570.86.15"
     }
    }
-  },
-  "counted at": "f261afd024ca1662b1510c10d8a761e17c7968e2"
+  }
  },
  "labels": {
   "right": 80,
@@ -78,5 +79,95 @@
    "no verdict": 0
   }
  },
- "passed": false
+ "passed": false,
+ "differences": {
+  "open answers": {
+   "longmemeval": {
+    "knowledge-update": {
+     "both": 10,
+     "neither": 9,
+     "only gpt-oss-120b": 0,
+     "only gemma-4-31b": 1,
+     "no verdict": 0
+    },
+    "multi-session": {
+     "both": 8,
+     "neither": 26,
+     "only gpt-oss-120b": 0,
+     "only gemma-4-31b": 0,
+     "no verdict": 0
+    },
+    "single-session-assistant": {
+     "both": 9,
+     "neither": 1,
+     "only gpt-oss-120b": 0,
+     "only gemma-4-31b": 1,
+     "no verdict": 0
+    },
+    "single-session-preference": {
+     "both": 1,
+     "neither": 13,
+     "only gpt-oss-120b": 0,
+     "only gemma-4-31b": 2,
+     "no verdict": 0
+    },
+    "single-session-user": {
+     "both": 3,
+     "neither": 0,
+     "only gpt-oss-120b": 0,
+     "only gemma-4-31b": 2,
+     "no verdict": 0
+    },
+    "temporal-reasoning": {
+     "both": 23,
+     "neither": 32,
+     "only gpt-oss-120b": 0,
+     "only gemma-4-31b": 4,
+     "no verdict": 0
+    }
+   },
+   "locomo": {
+    "multi-hop": {
+     "both": 333,
+     "neither": 852,
+     "only gpt-oss-120b": 21,
+     "only gemma-4-31b": 77,
+     "no verdict": 1
+    },
+    "open-domain": {
+     "both": 31,
+     "neither": 106,
+     "only gpt-oss-120b": 1,
+     "only gemma-4-31b": 17,
+     "no verdict": 0
+    },
+    "single-hop": {
+     "both": 968,
+     "neither": 738,
+     "only gpt-oss-120b": 24,
+     "only gemma-4-31b": 254,
+     "no verdict": 0
+    },
+    "temporal": {
+     "both": 260,
+     "neither": 504,
+     "only gpt-oss-120b": 65,
+     "only gemma-4-31b": 29,
+     "no verdict": 0
+    }
+   }
+  },
+  "labels": {
+   "only gpt-oss-120b": {
+    "right": 0,
+    "wrong": 3,
+    "unclear": 0
+   },
+   "only gemma-4-31b": {
+    "right": 11,
+    "wrong": 5,
+    "unclear": 0
+   }
+  }
+ }
 }

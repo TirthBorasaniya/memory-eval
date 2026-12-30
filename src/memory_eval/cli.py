@@ -43,6 +43,7 @@ BLOCKS: dict[str, tuple[tuple[Path, ...], Callable[..., str]]] = {
     "both runs": ((RESULTS, CAMPAIGN), comparison),
     "large run": ((CAMPAIGN,), overview),
     "large run in full": ((CAMPAIGN,), campaign_tables),
+    "judges": ((JUDGED,), judge_tables),
     "small run": ((RESULTS,), tables),
     "growing history": ((GROWTH,), growth_table),
 }

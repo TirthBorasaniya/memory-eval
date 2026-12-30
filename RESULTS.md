@@ -279,6 +279,63 @@ From [results/campaign.json](results/campaign.json), made at commit `526a44f` an
 
 </details>
 
+## Can a model judge the open answers?
+
+Not well enough. The large run left 4,426 different answers to public questions open. A person labelled 200 of them
+without seeing which memory they came from. The first 60 labels chose one of two judges, and the other 140 tested only
+that one. It had to agree with the person in at least 95% of them, which was fixed before the first label (entry 19 in
+[DECISIONS.md](DECISIONS.md)). It did not, so the answers stay open.
+
+<!-- judges: written by memory-eval table -->
+
+From [results/judge.json](results/judge.json), made at commit `f6f48b8` and counted at `1201a46`.
+
+gemma-4-31b agrees with the person in 93.5% of the test. At least 95% are needed, so no score uses a judge.
+
+**Answers in which a judge and the person say the same**
+
+| Labels | Judge | The same | Share | 95% interval | Lenient | Strict | No verdict |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Choice | gpt-oss-120b | 45 of 54 | 83.3% | 71% to 91% | 6 | 3 | 0 |
+| Choice | gemma-4-31b | 47 of 54 | 87.0% | 76% to 94% | 6 | 1 | 0 |
+| Test | gemma-4-31b | 130 of 139 | 93.5% | 88% to 97% | 5 | 4 | 0 |
+| Test, LongMemEval | gemma-4-31b | 40 of 42 | 95.2% | 84% to 99% | 0 | 2 | 0 |
+| Test, LoCoMo | gemma-4-31b | 90 of 97 | 92.8% | 86% to 96% | 5 | 2 | 0 |
+
+**Open answers, by which judge finds them right**
+
+| Questions | Answers | Both | Neither | Only gpt-oss-120b | Only gemma-4-31b | No verdict |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| LongMemEval, knowledge-update | 20 | 10 | 9 | 0 | 1 | 0 |
+| LongMemEval, multi-session | 34 | 8 | 26 | 0 | 0 | 0 |
+| LongMemEval, single-session-assistant | 11 | 9 | 1 | 0 | 1 | 0 |
+| LongMemEval, single-session-preference | 16 | 1 | 13 | 0 | 2 | 0 |
+| LongMemEval, single-session-user | 5 | 3 | 0 | 0 | 2 | 0 |
+| LongMemEval, temporal-reasoning | 59 | 23 | 32 | 0 | 4 | 0 |
+| LoCoMo, multi-hop | 1,284 | 333 | 852 | 21 | 77 | 1 |
+| LoCoMo, open-domain | 155 | 31 | 106 | 1 | 17 | 0 |
+| LoCoMo, single-hop | 1,984 | 968 | 738 | 24 | 254 | 0 |
+| LoCoMo, temporal | 858 | 260 | 504 | 65 | 29 | 0 |
+| All | 4,426 | 1,646 | 2,281 | 111 | 387 | 1 |
+
+**What the person says about answers that only one judge finds right**
+
+| Right for | Labels | Right | Wrong | Cannot tell |
+| --- | ---: | ---: | ---: | ---: |
+| Only gpt-oss-120b | 3 | 0 | 3 | 0 |
+| Only gemma-4-31b | 16 | 11 | 5 | 0 |
+
+<!-- end of judges -->
+
+- **Seven answers are left out** of the first table, because the person could not decide. **Lenient** means that the
+  judge says right and the person wrong. **Strict** is the other way round.
+- **LongMemEval alone reaches 95%**, but that is no reason to use the judge there. The limit was set for both benchmarks
+  together, and 42 labels say little.
+- **The judges differ in 498 answers, and the labels support Gemma in 14 of 19.** It accepts more short answers that
+  leave out a detail. gpt-oss accepts more dates that are off by a day, although the rules ask for the same one.
+- **The labels come from one person** and can have mistakes of their own. None was changed after the comparison, because
+  a second look at nothing but the differences would favor the judge.
+
 ## The small run
 
 Six made-up users with histories of about 2,250 tokens, Qwen3.5-4B with 4-bit weights, and at most 150 tokens returned

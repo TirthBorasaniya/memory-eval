@@ -50,8 +50,9 @@ From [results/small.json](results/small.json), made at commit `b0340b0`, and [re
 - **The made-up conversations are simpler than real ones.** They compare memories. They do not predict how well one
   works for real people.
 - **Many answers to the public benchmarks are still open**, 39% to 56% for these two memories, because they may be right
-  in other words. A difference among them would not show. A person will label 200 of them, which decides whether a model
-  may judge the rest.
+  in other words. A difference among them would not show. Two models were tested as judges for them. The better one
+  agreed with a person in 130 of 139 answers, which is 93.5%, and at least 95% had been required. So [no score uses a
+  judge](RESULTS.md#can-a-model-judge-the-open-answers).
 - **The settings are not independent.** All six with made-up facts and the large model have the same users, facts, and
   questions.
 - **Small differences go unnoticed.** With the large model, one has to be about 2 to 7 points to stand out from chance.
@@ -185,9 +186,9 @@ into a results file. It needs both benchmarks, because it compares their answers
 uv run memory-eval collect results-full.jsonl --longmemeval longmemeval_s_cleaned.json --locomo locomo10.json
 ```
 
-To settle the public answers that are still open, a person labels 200 of them on a local page, which the first command
-opens. `scripts/cluster/run_judge.sh` lets two models judge all of them. The second command chooses one of the two with
-the first 60 labels, and tests it with the other 140:
+A judge for the open public answers is tested in three steps. The first command opens a local page, on which a person
+labels 200 of them. `scripts/cluster/run_judge.sh` lets two models judge all of them. The second command chooses one of
+the two with the first 60 labels, and tests it with the other 140:
 
 ```bash
 uv run memory-eval label results-full.jsonl --longmemeval longmemeval_s_cleaned.json --locomo locomo10.json

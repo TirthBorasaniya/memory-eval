@@ -261,4 +261,5 @@
   test would make a judge look better than it is.
 - **Consequences.** 133 of 140 are 95%, with an interval from 90% to 98%. A judge that passes can still be wrong once in
   ten answers, so differences of a few points between memories stay uncertain. All labels come from one person, whose
-  mistakes count against the judge.
+  mistakes count against the judge. In the test, Gemma 4 31B was chosen and agreed in 130 of 139 answers, so the open
+  answers stay open. These 140 answers cannot test another judge, because it is known now what went wrong in them.
