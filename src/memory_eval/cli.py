@@ -1,12 +1,11 @@
 """Command line. ``gate`` needs no model, ``record`` does."""
 
 import argparse
-import hashlib
 import json
 import logging
 import os
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
@@ -17,6 +16,7 @@ from memory_eval import campaign, gate, growth, mem0_memory, merge, results
 from memory_eval.local import Local, adapter
 from memory_eval.memories import BASELINES, Name
 from memory_eval.model import Prompt, Recorded
+from memory_eval.public import Open, questions
 from memory_eval.report import campaign_tables, comparison, growth_table, overview, tables
 from memory_eval.runs import SMALL, run, texts_to_embed
 from memory_eval.served import Served
@@ -76,7 +76,7 @@ def _growth(options: argparse.Namespace) -> int:
     """Measure what the searches return from longer histories. Uses the models to count and to embed only."""
     settings = growth.Settings()
     made_with, local = _origin(options, 512, settings.dimensions)
-    made_with["filler"] = {"file": options.filler.name, "sha256": _checksum(options.filler)}
+    made_with["filler"] = {"file": options.filler.name, "sha256": results.checksum(options.filler)}
     # Half more than the longest history, so that no two users have the same one.
     talk = growth.filler(options.filler, settings.seed, 1.5 * max(settings.lengths) * growth.CHARACTERS)
     with TemporaryDirectory(prefix="memory-eval-") as folder:
@@ -93,7 +93,7 @@ def _campaign(options: argparse.Namespace) -> int:
     about = json.loads(options.about.read_text(encoding="utf-8"))
     made_with = results.origin(Path.cwd()) | {
         "models": about,
-        "data": {file.name: _checksum(file) for file in (options.longmemeval, options.locomo)},
+        "data": {file.name: results.checksum(file) for file in (options.longmemeval, options.locomo)},
     }
     dimensions = growth.Settings().dimensions
     connect = partial(Served, options.sockets, options.tokenizer, dimensions, about)
@@ -119,12 +119,17 @@ def _collect(options: argparse.Namespace) -> int:
     """Turn the outputs of all parts of a campaign into a results file, and print its tables."""
     # The run has its own commit. This one is that of the code which counts.
     counted_with = results.origin(Path.cwd())["commit"]
-    content = campaign.collect(*merge.merge(options.output))
+    header, lines = merge.merge(options.output)
+    content = campaign.collect(header, lines, _questions(options, header))
     results.verify(Path.cwd(), content["made_with"])
     content = {"made_with": {**content.pop("made_with"), "counted at": counted_with}, **content}
     results.write(options.results, content)
     print(campaign_tables(content))
     return 0
+
+
+def _questions(options: argparse.Namespace, header: Mapping[str, Any]) -> dict[str, Open]:
+    return questions(options.longmemeval, options.locomo, header["made_with"]["data"])
 
 
 def _gate(options: argparse.Namespace) -> int:
@@ -188,11 +193,6 @@ def _origin(options: argparse.Namespace, context: int, dimensions: int) -> tuple
     return made_with | {"gpu": options.gpu, "models": local.identity}, local
 
 
-def _checksum(path: Path) -> str:
-    with path.open("rb") as file:
-        return hashlib.file_digest(file, "sha256").hexdigest()
-
-
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="memory-eval", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -223,19 +223,24 @@ def _add_campaign(commands: Any) -> None:
         "sockets": "folder with the sockets of the two models",
         "tokenizer": "tokenizer.json of the model that reads",
         "about": "JSON file that says which models are served, and by what",
-        "longmemeval": "longmemeval_s_cleaned.json",
-        "locomo": "locomo10.json",
         "replies": "folder to keep every reply in",
         "output": "file that gets a line for every finished unit",
     }.items():
         sub.add_argument(f"--{name}", type=Path, required=True, help=help_text)
+    _add_benchmarks(sub)
     sub.add_argument("--workers", type=int, default=48, help="units at the same time")
     sub.add_argument("--part", type=_part, default=campaign.WHOLE, metavar="I/N", help="do one of N parts")
     sub.add_argument("--dry-run", action="store_true", help="check all that needs no model, and stop")
     sub = commands.add_parser("collect", help=_collect.__doc__)
     sub.set_defaults(command=_collect)
     sub.add_argument("output", type=Path, nargs="+", help="the file of every part")
+    _add_benchmarks(sub)
     sub.add_argument("--results", type=Path, default=CAMPAIGN)
+
+
+def _add_benchmarks(sub: argparse.ArgumentParser) -> None:
+    sub.add_argument("--longmemeval", type=Path, required=True, help="longmemeval_s_cleaned.json")
+    sub.add_argument("--locomo", type=Path, required=True, help="locomo10.json")
 
 
 def _part(text: str) -> campaign.Part:

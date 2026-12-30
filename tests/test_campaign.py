@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from memory_eval import campaign, results
+from memory_eval import campaign, public, results
 from memory_eval.campaign import Job, Plan, collect, share, units
 from memory_eval.cli import main
 from memory_eval.memories import Name
@@ -25,7 +25,7 @@ from memory_eval.planted import World
 from memory_eval.public import longmemeval
 from memory_eval.report import campaign_tables
 from tests.served import Speaks
-from tests.test_public import entry, sample
+from tests.test_public import write_data
 
 # Every memory has to finish a history before it counts, and Mem0 is one of them.
 if find_spec("mem0") is None:
@@ -57,22 +57,6 @@ class Talks(Speaks):
 
     def embed(self, texts: Sequence[str], query: bool) -> Vectors:
         return super().embed(texts, query)
-
-
-def write_data(folder: Path) -> tuple[Path, Path]:
-    """Write files in the formats of both benchmarks. The first one also has the general conversations."""
-    entries = [entry(f"q{number}") for number in range(10)]
-    talk = [
-        {"role": role, "content": f"Water is wet, said a {role}. " * 20} for role in ("user", "assistant")
-    ]
-    for number in range(80):
-        entries[0]["haystack_session_ids"].append(f"ultrachat_{number}")
-        entries[0]["haystack_dates"].append("2023/05/22 (Mon) 10:00")
-        entries[0]["haystack_sessions"].append(talk)
-    longmemeval, locomo = folder / "longmemeval_s_cleaned.json", folder / "locomo10.json"
-    longmemeval.write_text(json.dumps(entries))
-    locomo.write_text(json.dumps([sample()]))
-    return longmemeval, locomo
 
 
 @pytest.fixture(scope="module")
@@ -117,16 +101,17 @@ def test_goes_on_where_it_was_stopped(
 ) -> None:
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
     work, output, notes = units(PLAN, *data), tmp_path / "output.jsonl", tmp_path / "notes"
+    made_with = MADE_WITH | {"data": {file.name: results.checksum(file) for file in data}}
     # The first time, the model fails whenever Mem0 wants something from it.
     (tmp_path / "broken").touch()
 
     def go(machine: str = "one") -> int:
-        job = Job(PLAN, work, MADE_WITH | {"machine": machine})
+        job = Job(PLAN, work, made_with | {"machine": machine})
         return campaign.run(job, tmp_path / "replies", output, partial(Talks, notes), 3)
 
     assert go() == 3
     lines = [json.loads(line) for line in output.read_text().splitlines()]
-    assert lines[0]["made_with"] == MADE_WITH
+    assert lines[0]["made_with"] == made_with
     assert lines[0]["units"] == [unit.name for unit, _ in work]
     failed = {line["unit"] for line in lines[1:] if "failed" in line}
     assert failed == {unit.name for unit, _ in work if unit.memory is Name.MEM0}
@@ -158,17 +143,28 @@ def test_goes_on_where_it_was_stopped(
             later = case.later if isinstance(case, World) else ()
             exchanges += sum((len(session.turns) + 1) // 2 for session in (*case.sessions, *later))
     assert asked["json"] == exchanges
-    check(collect(*merge([output])))
+    header, lines = merge([output])
+    content = collect(header, lines)
+    check(content)
+    # Older code may have settled the public answers in another way. The code that counts settles them again.
+    older = [json.loads(line) for line in lines]
+    for answer in campaign._public_answers(older):
+        answer["outcome"] = "open"
+    lines = [json.dumps(line) for line in older]
+    known = public.questions(*data, made_with["data"])
+    assert collect(header, lines) != content == collect(header, lines, known)
     checked: list[Any] = []
     monkeypatch.setattr(results, "verify", lambda _, made_with: checked.append(made_with["commit"]))
     monkeypatch.setattr(results, "origin", lambda _: {"commit": "f" * 40})
-    assert main(["collect", str(output), "--results", str(tmp_path / "results" / "campaign.json")]) == 0
-    collected = results.read(tmp_path / "results" / "campaign.json")
+    file = tmp_path / "results" / "campaign.json"
+    options = ["--longmemeval", str(data[0]), "--locomo", str(data[1]), "--results", str(file)]
+    assert main(["collect", str(output), *options]) == 0
+    collected = results.read(file)
     check(collected)
     assert (collected["made_with"]["commit"], collected["made_with"]["counted at"]) == ("0" * 40, "f" * 40)
     assert checked == [MADE_WITH["commit"]]
     with pytest.raises(ValueError, match="belongs to another run"):
-        campaign.run(Job(PLAN, work, MADE_WITH | {"commit": "1" * 40}), tmp_path, output, Speaks, 1)
+        campaign.run(Job(PLAN, work, made_with | {"commit": "1" * 40}), tmp_path, output, Speaks, 1)
 
 
 class Counts(Talks):

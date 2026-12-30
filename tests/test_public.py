@@ -13,7 +13,8 @@ from memory_eval import public
 from memory_eval.memories import Name
 from memory_eval.model import Prompt, Reply
 from memory_eval.planted import plant
-from memory_eval.public import Settled, locomo, longmemeval, quiz, settle
+from memory_eval.public import Settled, locomo, longmemeval, questions, quiz, settle
+from memory_eval.results import checksum
 from tests.scripted import Scripted
 
 
@@ -113,6 +114,22 @@ def sample() -> dict[str, Any]:
     }
 
 
+def write_data(folder: Path) -> tuple[Path, Path]:
+    """Write files in the formats of both benchmarks. The first one also has the general conversations."""
+    entries = [entry(f"q{number}") for number in range(10)]
+    talk = [
+        {"role": role, "content": f"Water is wet, said a {role}. " * 20} for role in ("user", "assistant")
+    ]
+    for number in range(80):
+        entries[0]["haystack_session_ids"].append(f"ultrachat_{number}")
+        entries[0]["haystack_dates"].append("2023/05/22 (Mon) 10:00")
+        entries[0]["haystack_sessions"].append(talk)
+    longmemeval, locomo = folder / "longmemeval_s_cleaned.json", folder / "locomo10.json"
+    longmemeval.write_text(json.dumps(entries))
+    locomo.write_text(json.dumps([sample()]))
+    return longmemeval, locomo
+
+
 def test_loads_a_conversation_of_locomo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     listed = {"locomo": {"answer": {"locomo-0": [3]}, "evidence": {"locomo-1": [0]}}}
     monkeypatch.setattr(public, "disputed", lambda: listed)
@@ -162,6 +179,48 @@ def test_the_lists_of_disputed_questions_have_the_size_that_their_sources_give()
 )
 def test_settles_only_what_is_certain(expected: str, reply: str, settled: Settled) -> None:
     assert settle(expected, reply) is settled
+
+
+@pytest.mark.parametrize(
+    ("question", "expected", "reply", "settled"),
+    [
+        ("Where did I live?", "with my two aunts", "With my 2 aunts.", Settled.RIGHT),
+        ("How many kites do I have?", "three", "3", Settled.RIGHT),
+        ("How many times did we meet?", "We've met up twice.", "2", Settled.RIGHT),
+        ("How many kites do I have?", "3 kites", "Seven kites", Settled.WRONG),
+        ("How many people came?", "1,200", "1200", Settled.RIGHT),
+        # LongMemEval lets a number of days pass that is off by one.
+        ("How many days did it take?", "18", "19", Settled.OPEN),
+        ("How many days did it take?", "7 days. 8 days is also acceptable.", "9", Settled.OPEN),
+        # Perhaps the same in another unit.
+        ("How many weeks did it take?", "1 week", "7 days", Settled.OPEN),
+        ("How many hours did it take?", "0.5 hours", "30", Settled.OPEN),
+        # Only a part of what was asked.
+        (
+            "In which cities did I live, and how many years?",
+            "Bergen and Porto, 4 years",
+            "Porto, 4",
+            Settled.OPEN,
+        ),
+        ("How many kites do I have?", "", "3", Settled.OPEN),
+        ("How many kites do I have?", "three", "NOT STATED", Settled.DECLINED),
+    ],
+)
+def test_a_number_decides_how_many(question: str, expected: str, reply: str, settled: Settled) -> None:
+    assert settle(expected, reply, question) is settled
+
+
+def test_the_questions_of_a_run_come_from_the_files_that_it_has_used(tmp_path: Path) -> None:
+    files = write_data(tmp_path)
+    checksums = {file.name: checksum(file) for file in files}
+    found = questions(*files, checksums)
+    # Two of ten questions are for development. Nobody gets to see the others here.
+    develop = {history.user for history in longmemeval(files[0])}
+    assert found.keys() == develop | {"locomo-0/0", "locomo-0/1", "locomo-0/3"}
+    assert all(question.id == name for name, question in found.items())
+    write(files[1], [sample(), sample()])
+    with pytest.raises(ValueError, match=r"locomo10\.json is not the file that the run has used"):
+        questions(*files, checksums)
 
 
 class Reads(Scripted):

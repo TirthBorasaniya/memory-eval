@@ -27,7 +27,7 @@ from memory_eval.merge import OWN, lasting, read
 from memory_eval.model import Model, Recorded, Vectors
 from memory_eval.planted import Measure, World, plant
 from memory_eval.play import Answer, Played, Removal, explain, play
-from memory_eval.public import History, Settled, count, locomo, longmemeval, quiz
+from memory_eval.public import History, Open, Settled, count, locomo, longmemeval, quiz, settle
 from memory_eval.results import describe
 
 log = logging.getLogger(__name__)
@@ -373,9 +373,18 @@ def _summarize_ahead(case: World | History, budgets: Sequence[int], model: Model
             chain.result()
 
 
-def collect(header: Mapping[str, Any], written: Sequence[str]) -> dict[str, Any]:
-    """Turn the lines of an output into numbers. Only histories that every memory has finished count."""
+def collect(
+    header: Mapping[str, Any], written: Sequence[str], questions: Mapping[str, Open] | None = None
+) -> dict[str, Any]:
+    """Turn the lines of an output into numbers. Only histories that every memory has finished count.
+
+    With the public questions, their answers are settled again, because the rules can be newer than the run.
+    """
     lines = [json.loads(line) for line in written]
+    if questions:
+        for answer in _public_answers(lines):
+            question = questions[answer["question"]]
+            answer["outcome"] = settle(question.answer, answer["text"], question.text)
     finished: dict[tuple[str, str], dict[Name, Any]] = {}
     for line in lines:
         if "runs" in line:
@@ -402,6 +411,13 @@ def collect(header: Mapping[str, Any], written: Sequence[str]) -> dict[str, Any]
     known = {name: value for name, value in header.items() if name not in OWN}
     counts = {"units": len(header["units"]), "finished": len(done), "prompt tokens": tokens}
     return {**known, **counts, PLANTED: planted, **public}
+
+
+def _public_answers(lines: Iterable[Mapping[str, Any]]) -> Iterator[dict[str, Any]]:
+    for line in lines:
+        if "questions" in line:
+            for run in line["runs"].values():
+                yield from run["answers"]
 
 
 def _at(line: Mapping[str, Any], budget: int) -> dict[str, Any]:

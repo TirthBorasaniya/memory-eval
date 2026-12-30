@@ -174,7 +174,9 @@
   them. An [audit of LoCoMo](https://github.com/dial481/locomo-audit) found that such a judge accepted 63% of answers
   that were vague and wrong on purpose, and that 99 of 1,540 expected answers are wrong themselves.
 - **Decision.** The model is asked for the shortest answer. It counts as right only if it has the expected words in
-  their order and at most three others. Everything else is reported as open, except for NOT STATED.
+  their order and at most three others. If the question starts with "how many", a whole number decides: the same one is
+  right, and one that is off by more than one is wrong. LongMemEval accepts a number of days that is off by one, so that
+  stays open. Everything else is reported as open as well, except for NOT STATED.
   - Of LongMemEval, 100 questions are for development, a fixed fifth of every kind. The other 400 stay sealed until one
     final run.
   - Category 5 of LoCoMo is left out, because 444 of its 446 questions come without an answer.
@@ -182,8 +184,9 @@
     them.
 - **Alternatives.** A judge settles every answer, but its error has to be measured against human labels first. The share
   of common words gives every answer a number, but nobody can say how many of them are right.
-- **Consequences.** The share of right answers is a lower bound until a judge has looked at the open ones. Whether the
-  evidence was returned is only known for memories that return turns as they were said.
+- **Consequences.** The share of right answers is a lower bound until a judge has looked at the open ones. `collect`
+  settles the answers of a finished run again, so new rules do not need a new run. Whether the evidence was returned is
+  only known for memories that return turns as they were said.
 
 ## 16. The large run consists of independent units
 

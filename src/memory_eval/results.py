@@ -59,6 +59,11 @@ def verify(root: Path, made_with: Mapping[str, Any]) -> None:
         raise NotReproducible(f"this result was made with other code than that of commit {commit}")
 
 
+def checksum(path: Path) -> str:
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
 def _exported() -> str:
     """Return the commit that ``git archive`` wrote into this copy, or nothing in the repository itself."""
     text = files("memory_eval").joinpath(COMMIT).read_text(encoding="utf-8").strip()

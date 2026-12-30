@@ -20,6 +20,7 @@ from memory_eval.memories import Name, build
 from memory_eval.model import Metered, Model
 from memory_eval.planted import Request, Session, Turn
 from memory_eval.prompts import NOT_STATED, answer
+from memory_eval.results import checksum
 
 # Category 5 of LoCoMo has no answer in 444 of 446 cases, so it is left out.
 CATEGORIES: Final = {1: "multi-hop", 2: "temporal", 3: "open-domain", 4: "single-hop"}
@@ -53,6 +54,18 @@ class History:
     sessions: tuple[Session, ...]
     questions: tuple[Open, ...]
     requests: tuple[Request, ...] = ()
+
+
+def questions(longmemeval_file: Path, locomo_file: Path, checksums: Mapping[str, str]) -> dict[str, Open]:
+    """Return all questions by their name. The sealed ones are not among them.
+
+    ``checksums`` are those of the files that a run has used. Others could have other answers.
+    """
+    for file in (longmemeval_file, locomo_file):
+        if checksum(file) != checksums[file.name]:
+            raise ValueError(f"{file} is not the file that the run has used")
+    histories = (*longmemeval(longmemeval_file), *locomo(locomo_file))
+    return {question.id: question for history in histories for question in history.questions}
 
 
 def longmemeval(path: Path, sealed: bool = False) -> Iterator[History]:
@@ -155,35 +168,66 @@ class Settled(StrEnum):
     """What is certain about an answer without a judge."""
 
     RIGHT = "right"
+    WRONG = "wrong"  # gives another number than the question asks for
     DECLINED = "declined"  # says that the memory does not contain what somebody did say
     OPEN = "open"  # may be right in other words
 
 
 # Words that a short answer may have on top of the expected one.
 SPARE: Final = 3
+COUNTS: Final = (
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen"
+    " seventeen eighteen nineteen twenty"
+)
+NUMBERS: Final = {word: str(number) for number, word in enumerate(COUNTS.split())} | {
+    **{"once": "1", "twice": "2", "thirty": "30", "forty": "40", "fifty": "50"}
+}
 
 
-def settle(expected: str, reply: str) -> Settled:
+def settle(expected: str, reply: str, question: str = "") -> Settled:
     """Compare a short answer with the expected one, which is empty if the memory does not contain it.
 
-    It is right if it has exactly the expected words in their order, and hardly any others. Everything else is
-    open, because the same can be said in other words.
+    It is right if it has exactly the expected words in their order, and hardly any others. If the question is
+    how many, the number alone decides. Everything else is open, because the same can be said in other words.
     """
-    given = _words(reply)
-    if given == _words(NOT_STATED):
+    given = split(reply)
+    if given == split(NOT_STATED):
         return Settled.DECLINED if expected else Settled.RIGHT
-    wanted = _words(expected)
+    wanted = split(expected)
     if wanted and len(given) <= len(wanted) + SPARE:
         starts = range(len(given) - len(wanted) + 1)
         if any(given[start : start + len(wanted)] == wanted for start in starts):
             return Settled.RIGHT
+    # Others ask for more than a number, such as "in which schools, and how many years".
+    if question.lower().startswith("how many"):
+        return _settle_number(wanted, given, split(question))
     return Settled.OPEN
 
 
-def _words(text: str) -> list[str]:
-    """Split into words and numbers, without articles, case, and punctuation."""
+def _settle_number(wanted: list[str], given: list[str], question: list[str]) -> Settled:
+    """Compare two whole numbers. The answer may have no new word, because that could be another unit.
+
+    A number that is off by one stays open. For days, weeks, and months, LongMemEval lets it pass.
+    """
+    (first, others), (second, _) = _numbers(given), _numbers(wanted)
+    if len(first) == len(second) == 1 and set(others) <= {*wanted, *question}:
+        off = abs(first[0] - second[0])
+        if off == 0 or off > 1:
+            return Settled.WRONG if off else Settled.RIGHT
+    return Settled.OPEN
+
+
+def _numbers(words: list[str]) -> tuple[list[int], list[str]]:
+    """Tell whole numbers from everything else, such as words, prices, and times of day."""
+    whole = [re.fullmatch(r"\d+(,\d{3})*", word) is not None for word in words]
+    numbers = [int(word.replace(",", "")) for word, yes in zip(words, whole, strict=True) if yes]
+    return numbers, [word for word, yes in zip(words, whole, strict=True) if not yes]
+
+
+def split(text: str) -> list[str]:
+    """Split into words and numbers, without articles, case, and punctuation. Small numbers become digits."""
     words = re.findall(r"\d+(?:[.,:]\d+)*|[^\W\d_]+", text.lower().replace("'", "").replace("\u2019", ""))
-    return [word for word in words if word not in ("a", "an", "the")]
+    return [NUMBERS.get(word, word) for word in words if word not in ("a", "an", "the")]
 
 
 @dataclass(frozen=True, slots=True)
@@ -232,7 +276,7 @@ def quiz(history: History, name: Name, folder: Path, model: Model, budget: int) 
         quizzed.answers.append(
             Reaction(
                 question.id,
-                settle(question.answer, reply.text),
+                settle(question.answer, reply.text, question.text),
                 _returned(question.evidence, lines, text) if name in RETURNS_TURNS else None,
                 model.count([text])[0] if text else 0,
                 reply.read,

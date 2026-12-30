@@ -13,6 +13,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler
+from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -21,9 +22,13 @@ import pytest
 
 from memory_eval.campaign import collect
 from memory_eval.merge import merge
-from tests.test_campaign import write_data
 from tests.test_download import Server
+from tests.test_public import write_data
 from tests.test_served import write_tokenizer
+
+# The job runs the memories for real, and Mem0 is one of them.
+if find_spec("mem0") is None:
+    pytest.skip("the extra mem0 is not installed", allow_module_level=True)
 
 ROOT = Path(__file__).parents[1]
 COMMIT = "a" * 40

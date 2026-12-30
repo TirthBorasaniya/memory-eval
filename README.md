@@ -533,10 +533,10 @@ that answers the questions has passed it, Qwen3.6-35B-A3B-FP8. `scripts/cluster/
 made-up users, LongMemEval, and LoCoMo. It downloads what it needs to the node and checks it. Several jobs can share the
 work, and one that was stopped goes on where it was. [merge.py](src/memory_eval/merge.py) puts their outputs together on
 the cluster, with nothing but Python, and refuses to do so if something is missing or there twice. This turns the whole
-into a results file:
+into a results file. It needs both benchmarks, because it compares their answers again:
 
 ```bash
-uv run memory-eval collect results-full.jsonl
+uv run memory-eval collect results-full.jsonl --longmemeval longmemeval_s_cleaned.json --locomo locomo10.json
 ```
 
 ## Limits
