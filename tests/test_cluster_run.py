@@ -1,4 +1,4 @@
-"""Runs the job for the cluster from start to end, with stand-ins for the internet, uv, vLLM, and the GPU."""
+"""Runs the jobs for the cluster from start to end, with stand-ins for the internet, uv, vLLM, and the GPU."""
 
 import json
 import os
@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tarfile
 import time
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
 from hashlib import sha256
@@ -17,11 +18,14 @@ from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
+from typing import Any
 
 import pytest
 
+from memory_eval import judge, results
 from memory_eval.campaign import collect
-from memory_eval.merge import merge
+from memory_eval.cli import main
+from memory_eval.merge import merge, read
 from tests.test_download import Server
 from tests.test_public import write_data
 from tests.test_served import write_tokenizer
@@ -32,6 +36,7 @@ if find_spec("mem0") is None:
 
 ROOT = Path(__file__).parents[1]
 COMMIT = "a" * 40
+JUDGES = ("gpt-oss-120b", "gemma-4-31b")
 # Loads the word lists for the search of Mem0 like the real one, but from this computer.
 FASTEMBED = """
 import os, shutil
@@ -58,13 +63,15 @@ class Cluster:
     standins: Path
     variables: dict[str, str]
 
-    def command(self, *arguments: str) -> list[str]:
-        script = self.archive.parent / "memory-eval" / "scripts" / "cluster" / "run_memories.sh"
-        return ["bash", str(script), str(self.archive), *arguments]
+    def command(self, *arguments: str, script: str = "run_memories.sh") -> list[str]:
+        path = self.archive.parent / "memory-eval" / "scripts" / "cluster" / script
+        return ["bash", str(path), str(self.archive), *arguments]
 
-    def submit(self, *arguments: str, **more: str) -> subprocess.CompletedProcess[str]:
+    def submit(
+        self, *arguments: str, script: str = "run_memories.sh", **more: str
+    ) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            self.command(*arguments),
+            self.command(*arguments, script=script),
             cwd=self.results,
             env=self.variables | more,
             capture_output=True,
@@ -114,6 +121,7 @@ def cluster(tmp_path: Path, word_lists: Path) -> Iterator[Cluster]:
     # What can be downloaded.
     write_tokenizer(web)
     (web / "weights").write_bytes(b"many numbers")
+    (web / "chat_template.jinja").write_text('Today is {{ strftime_now("%Y-%m-%d") }}.')
     longmemeval, locomo = write_data(web)
     program(tmp_path / "uv" / "uv", *UV.splitlines()[1:])
     with tarfile.open(web / "uv.tar.gz", "w:gz") as packed:
@@ -126,10 +134,11 @@ def cluster(tmp_path: Path, word_lists: Path) -> Iterator[Cluster]:
         f'case "$1" in *fetch.py) export PYTHONPATH={packages} ;; esac',
         f'{python} "$@"',
     )
-    program(standins / "server" / "python", f'PYTHONPATH={packages} {python} "$@"')
+    program(standins / "server" / "python", f'PYTHONPATH={packages}:$PYTHONPATH {python} "$@"')
     program(standins / "server" / "vllm", f'PYTHONPATH={ROOT} {python} {ROOT}/tests/served.py "$@"')
     program(standins / "path" / "nvidia-smi", 'echo "a GPU, 570"')
     (packages / "fastembed.py").write_text(FASTEMBED.format(lists=str(word_lists)))
+    shutil.copy(ROOT / "tests" / "judges.py", packages / "vllm.py")
     for name in ("vllm", "torch"):
         (packages / f"{name}-1.dist-info").mkdir()
         (packages / f"{name}-1.dist-info" / "METADATA").write_text(f"Name: {name}\nVersion: 1\n")
@@ -153,12 +162,13 @@ def cluster(tmp_path: Path, word_lists: Path) -> Iterator[Cluster]:
                 for group, files in {
                     "reader": [entry(web / "tokenizer.json"), entry(web / "weights")],
                     "embedder": [entry(web / "weights")],
+                    **{name: [entry(web / "chat_template.jinja"), entry(web / "weights")] for name in JUDGES},
                     "longmemeval": [entry(longmemeval)],
                     "locomo": [entry(locomo)],
                 }.items()
             )
         )
-        script = code / "scripts" / "cluster" / "run_memories.sh"
+        script = code / "scripts" / "cluster" / "node.sh"
         lines = script.read_text().splitlines()
         for number, line in enumerate(lines):
             if line.startswith("UV="):
@@ -388,3 +398,199 @@ def test_a_job_that_fails_early_keeps_what_was_saved_before(cluster: Cluster) ->
     (cluster.web / "uv.tar.gz").write_bytes(b"something else")
     assert cluster.submit("small").returncode == 1
     assert cluster.packed(saved.name)["replies/old"] == "many numbers"
+
+
+@pytest.fixture
+def finished(cluster: Cluster) -> list[str]:
+    """Write a finished run with three open answers, and return the arguments of the job that judges them."""
+    names = ("longmemeval_s_cleaned.json", "locomo10.json")
+    data = {name: digest(cluster.web / name) for name in names}
+    header = {"made_with": {"commit": "c" * 40, "data": data}}
+    lines: list[dict[str, Any]] = [header]
+    for memory, texts in {"vector": ("in May", "kites"), "mem0": ("In May.", "the sea")}.items():
+        answers = [{"question": f"locomo-0/{place}", "text": text} for place, text in enumerate(texts)]
+        answers.append({"question": "locomo-0/3", "text": "Rome"})
+        lines.append({"unit": f"locomo/locomo-0/{memory}", "runs": {"2000": {"answers": answers}}})
+    (cluster.results / "results-full.jsonl").write_text("".join(f"{json.dumps(line)}\n" for line in lines))
+    return ["results-full.jsonl"]
+
+
+def run_judges(cluster: Cluster, arguments: list[str], **more: str) -> subprocess.CompletedProcess[str]:
+    return cluster.submit(*arguments, script="run_judge.sh", **more)
+
+
+def notes(cluster: Cluster) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in (cluster.standins / "judged").read_text().splitlines()]
+
+
+def test_two_models_judge_every_open_answer(cluster: Cluster, finished: list[str]) -> None:
+    job = run_judges(cluster, finished)
+    assert job.returncode == 0, job.stdout + job.stderr
+    outputs = [f"judged-{name}.jsonl" for name in JUDGES]
+    assert sorted(path.name for path in cluster.results.iterdir()) == sorted(
+        [*outputs, *finished, "judged.tar.gz"]
+    )
+    for name, output, note in zip(JUDGES, outputs, notes(cluster), strict=True):
+        assert f" {name} has judged all 3 answers: 1 right, 1 wrong, 1 unclear\n" in job.stdout
+        header, lines = read(cluster.results / output)
+        assert (header["judge"], header["cases"]) == (name, 3)
+        assert header["run"] == digest(cluster.results / finished[0])
+        assert header["made_with"]["commit"] == COMMIT
+        assert header["made_with"]["models"] == {
+            name: f"{name}@1",
+            "vllm": "1",
+            "torch": "1",
+            "gpu": "a GPU",
+            "driver": "570",
+        }
+        entries = [json.loads(line) for line in lines]
+        assert Counter(entry["verdict"] for entry in entries) == {"right": 1, "wrong": 1, "unclear": 1}
+        assert len({entry["key"] for entry in entries}) == 3
+        assert all(entry["tokens"] == 3 and "Is it RIGHT?" in entry["text"] for entry in entries)
+
+        assert (note["model"], note["weights"]) == (name, "many numbers")
+        assert note["template"] == 'Today is {{ "2026-12-29" }}.'
+        assert note["switches"] == {"reasoning_effort": "medium", "enable_thinking": True}
+        assert note["options"]["temperature"] == 0
+        assert not note["options"]["skip_special_tokens"]
+        assert sorted(text.partition("Reply: ")[2] for text in note["asked"]) == [
+            "In May.",
+            "kites",
+            "the sea",
+        ]
+    packed = cluster.packed("judged.tar.gz")
+    assert packed.keys() == {
+        *outputs,
+        *(f"logs/7/{name}.log" for name in (*JUDGES, "client-packages", "server-packages")),
+    }
+    assert packed[outputs[0]] == (cluster.results / outputs[0]).read_text()
+    # Nothing that only the memories need.
+    assert "word" not in job.stderr
+    assert job.stdout.endswith(f" download {cluster.results}/judged.tar.gz\n")
+
+
+def test_labels_decide_which_judge_counts(
+    cluster: Cluster, finished: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert run_judges(cluster, finished).returncode == 0
+    outputs = [cluster.results / f"judged-{name}.jsonl" for name in JUDGES]
+    # The labels of a person who agrees with the first judge. The second one gets another verdict everywhere.
+    header, lines = read(outputs[0])
+    entries = [json.loads(line) for line in lines]
+    labels = [{"key": entry["key"], "label": entry["verdict"]} for entry in entries]
+    (cluster.results / "labels.jsonl").write_text("".join(f"{json.dumps(label)}\n" for label in labels))
+    other = [entry | {"verdict": "unclear"} for entry in entries]
+    header = {**header, "judge": JUDGES[1]}
+    outputs[1].write_text("".join(f"{json.dumps(line)}\n" for line in (header, *other)))
+
+    # The answers are about two questions of LoCoMo, so one of them is for the choice and one for the test.
+    monkeypatch.setattr(
+        judge, "LABELS", {part: {"longmemeval": 0, "locomo": 1} for part in ("choose", "test")}
+    )
+    verified: list[str] = []
+    monkeypatch.setattr(results, "verify", lambda _, made_with: verified.append(made_with["commit"]))
+    monkeypatch.setattr(results, "origin", lambda _: {"commit": "f" * 40})
+    benchmarks = [
+        f"--{name}={cluster.web / file}"
+        for name, file in (("longmemeval", "longmemeval_s_cleaned.json"), ("locomo", "locomo10.json"))
+    ]
+    command = ["judge", str(cluster.results / finished[0]), *map(str, outputs), *benchmarks]
+    command += ["--labels", str(cluster.results / "labels.jsonl")]
+    command += ["--results", str(cluster.results / "results" / "judge.json")]
+    assert main(command) == 0
+    assert "gpt-oss-120b can judge the other answers." in capsys.readouterr().out
+    content = results.read(cluster.results / "results" / "judge.json")
+    assert (content["chosen"], content["passed"]) == (JUDGES[0], True)
+    assert sum(content["labels"].values()) == 2
+    assert (content["made_with"]["run"], content["made_with"]["counted at"]) == ("c" * 40, "f" * 40)
+    assert list(content["made_with"]["judges"]) == list(JUDGES)
+    assert verified == [COMMIT, COMMIT]
+
+    # A judge that has not finished would look worse than it is.
+    outputs[1].write_text("".join(f"{json.dumps(line)}\n" for line in (header, *other[1:])))
+    assert main(command) == 1
+    assert "judged-gemma-4-31b.jsonl has only 2 of 3 verdicts" in capsys.readouterr().err
+    outputs[1].write_text(f"{json.dumps(header | {'run': 'another'})}\n")
+    assert main(command) == 1
+    assert "judged-gemma-4-31b.jsonl is about another run" in capsys.readouterr().err
+
+
+def test_judges_only_what_is_missing(cluster: Cluster, finished: list[str]) -> None:
+    (cluster.standins / "gemma-4-31b-fails").touch()
+    job = run_judges(cluster, finished)
+    assert job.returncode == 1
+    assert " gemma-4-31b has failed:\n" in job.stderr
+    assert "CUDA out of memory" in job.stderr
+    assert "not everything is judged. Submit the same command again" in job.stderr
+    assert "gpt-oss-120b has judged all 3 answers" in job.stdout
+    assert "CUDA out of memory" in cluster.packed("judged.tar.gz")["logs/7/gemma-4-31b.log"]
+
+    # The first model was stopped while it wrote the last line.
+    output = cluster.results / "judged-gpt-oss-120b.jsonl"
+    whole = output.read_text()
+    output.write_text(whole[:-20])
+    (cluster.standins / "gemma-4-31b-fails").rename(cluster.standins / "repaired")
+    job = run_judges(cluster, finished, SLURM_JOB_ID="8")
+    assert job.returncode == 0, job.stdout + job.stderr
+    assert [(note["model"], len(note["asked"])) for note in notes(cluster)] == [
+        ("gpt-oss-120b", 3),
+        ("gpt-oss-120b", 1),
+        ("gemma-4-31b", 3),
+    ]
+    assert output.read_text() == whole
+    assert {"logs/7/gemma-4-31b.log", "logs/8/gemma-4-31b.log"} < cluster.packed("judged.tar.gz").keys()
+
+    # Now there is nothing to do, so no model is loaded. Another run needs other files.
+    assert run_judges(cluster, finished, SLURM_JOB_ID="9").returncode == 0
+    assert len(notes(cluster)) == 3
+    with (cluster.results / finished[0]).open("a") as run:
+        run.write('{"unit": "locomo/locomo-0/keyword", "runs": {}}\n')
+    job = run_judges(cluster, finished)
+    assert job.returncode == 1
+    assert "judged-gpt-oss-120b.jsonl belongs to another run" in job.stderr
+    assert output.read_text() == whole
+
+
+def test_goes_on_without_a_judge_that_is_stuck(cluster: Cluster, finished: list[str]) -> None:
+    (cluster.standins / "gpt-oss-120b-hangs").touch()
+    begun = time.monotonic()
+    job = run_judges(cluster, finished, EVERY="1", PATIENCE="4")
+    assert time.monotonic() - begun < 40
+    assert job.returncode == 1
+    assert " gpt-oss-120b: loading gpt-oss-120b\n" in job.stdout
+    assert " gpt-oss-120b is stuck: its log has stopped growing\n" in job.stderr
+    assert "gemma-4-31b has judged all 3 answers" in job.stdout
+
+
+def test_packs_the_verdicts_when_the_time_is_up(cluster: Cluster, finished: list[str]) -> None:
+    (cluster.standins / "gemma-4-31b-hangs").touch()
+    with subprocess.Popen(
+        cluster.command(*finished, script="run_judge.sh"),
+        cwd=cluster.results,
+        env=cluster.variables,
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as job:
+        assert job.stdout
+        assert any(line.endswith(" gemma-4-31b is starting\n") for line in iter(job.stdout.readline, ""))
+        begun = time.monotonic()
+        job.send_signal(signal.SIGTERM)
+        last = job.stdout.readlines()
+    assert job.returncode == 143
+    assert time.monotonic() - begun < 20
+    assert "the time is up, submit the same command again to go on" in last[0]
+    assert "judged-gpt-oss-120b.jsonl" in cluster.packed("judged.tar.gz")
+
+
+def test_says_what_the_judges_need_before_it_downloads_anything(
+    cluster: Cluster, finished: list[str]
+) -> None:
+    job = run_judges(cluster, ["results-small.jsonl"])
+    assert (job.returncode, job.stdout) == (1, "")
+    assert f"there is no results-small.jsonl in {cluster.results}" in job.stderr
+    assert "name the file with the whole run" in run_judges(cluster, []).stderr
+    job = run_judges(cluster, finished, SPACE="999999999")
+    assert job.returncode == 1
+    assert "this needs 155 GB on a disk of the node" in job.stderr
+    assert not (cluster.standins / "asked").exists()
+    assert [path.name for path in cluster.results.iterdir()] == finished

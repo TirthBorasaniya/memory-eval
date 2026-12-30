@@ -255,7 +255,8 @@
     words is right, a part of the answer is wrong, and a number of days may be off by one.
   - An answer that the person cannot decide is left out. One without a verdict counts against the judge.
   - The candidates are gpt-oss-120b and Gemma 4 31B. Both have open weights, fit on one GPU, and come from other makers
-    than the model that gave the answers.
+    than the model that gave the answers. They judge all open answers in one job, because loading them takes longer than
+    that. How the other one does in the test is not counted.
 - **Alternatives.** The judge of LongMemEval is GPT-4o, which costs money. Using the same labels for the choice and the
   test would make a judge look better than it is.
 - **Consequences.** 133 of 140 are 95%, with an interval from 90% to 98%. A judge that passes can still be wrong once in

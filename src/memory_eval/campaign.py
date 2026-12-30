@@ -23,7 +23,7 @@ from memory_eval.compare import Hits, compare, made_up
 from memory_eval.grading import Outcome
 from memory_eval.growth import CHARACTERS, filler
 from memory_eval.memories import WITHOUT_BUDGET, Name, Summary
-from memory_eval.merge import OWN, lasting, read
+from memory_eval.merge import OWN, begin, earlier
 from memory_eval.model import Model, Recorded, Vectors
 from memory_eval.planted import Measure, World, plant
 from memory_eval.play import Answer, Played, Removal, explain, play
@@ -148,12 +148,8 @@ def run(
     ``pulse`` counts what the model has done for all of them. If that stands still, the run gives up.
     """
     before = finished(job, output)
-    # Leaves out the line that was being written when the last job was stopped. The old file stays until the
-    # new one is complete, because the same can happen to this job.
-    header, lines = read(output) if output.exists() else (_header(job), [])
-    new = output.with_name(f"{output.name}.new")
-    new.write_text("\n".join([json.dumps(header, ensure_ascii=False), *lines, ""]), encoding="utf-8")
-    new.replace(output)
+    # Leaves out the line that was being written when the last job was stopped.
+    begin(output, *earlier(output, _header(job)))
     mine = share(job.work, job.part)
     waiting = [(unit, case) for unit, case in mine if unit.name not in before]
     log.info("%d of %d units are left", len(waiting), len(mine))
@@ -274,11 +270,7 @@ def _report(sender: Connection, unit: Unit, *rest: Any) -> None:
 
 def finished(job: Job, output: Path) -> set[str]:
     """Return the names of the units that are in the output. Refuses to mix two runs in one file."""
-    if not output.exists():
-        return set()
-    header, lines = read(output)
-    if lasting(header) != lasting(_header(job)):
-        raise ValueError(f"{output} belongs to another run, so move it away or choose another file")
+    _, lines = earlier(output, _header(job))
     return {entry["unit"] for entry in map(json.loads, lines) if "runs" in entry}
 
 

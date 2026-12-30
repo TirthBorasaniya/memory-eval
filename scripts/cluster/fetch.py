@@ -1,9 +1,10 @@
 """Downloads what a job on the cluster needs besides packages, and checks it against files.toml.
 
-    python scripts/cluster/fetch.py FOLDER
-    python scripts/cluster/fetch.py --about
+    python scripts/cluster/fetch.py FOLDER GROUP ...
+    python scripts/cluster/fetch.py --about MODEL ...
 
-The second command describes the models and the computer. It has to run in the environment of vLLM.
+A group is a table in files.toml, or "words" for what the search of Mem0 needs. The second command describes
+models and the computer. It has to run in the environment of vLLM.
 """
 
 import hashlib
@@ -21,13 +22,14 @@ STOP_WORDS = "019f104ba2ed07436d05f9cdd3383034ad66014edc27fc651f837e1a038b6451"
 
 
 def main(arguments: list[str]) -> int:
-    groups = tomllib.loads(Path(__file__).with_name("files.toml").read_text(encoding="utf-8"))
-    if arguments == ["--about"]:
-        print(json.dumps(about(groups)))
+    first, *names = arguments
+    if first == "--about":
+        print(json.dumps(about(names)))
         return 0
     try:
-        fetch(groups, Path(arguments[0]))
-        words()
+        fetch([name for name in names if name != "words"], Path(first))
+        if "words" in names:
+            words()
     except (OSError, ValueError) as problem:
         print(f"cannot download: {problem}", file=sys.stderr)
         sys.stderr.flush()
@@ -36,14 +38,19 @@ def main(arguments: list[str]) -> int:
     return 0
 
 
-def fetch(groups: dict[str, Any], folder: Path) -> None:
+def groups() -> dict[str, Any]:
+    return tomllib.loads(Path(__file__).with_name("files.toml").read_text(encoding="utf-8"))
+
+
+def fetch(names: list[str], folder: Path) -> None:
     from download import File, download
 
+    known = groups()
     download(
         [
-            File(f"{group['address']}{name}", folder / key / name, size, sha256)
-            for key, group in groups.items()
-            for name, size, sha256 in group["files"]
+            File(f"{known[group]['address']}{name}", folder / group / name, size, sha256)
+            for group in names
+            for name, size, sha256 in known[group]["files"]
         ]
     )
 
@@ -58,12 +65,13 @@ def words() -> None:
     raise ValueError("the word list for the search of Mem0 is not the expected one")
 
 
-def about(groups: dict[str, Any]) -> dict[str, str]:
+def about(models: list[str]) -> dict[str, str]:
+    known = groups()
     command = ["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"]
     found = subprocess.run(command, capture_output=True, text=True, check=True).stdout  # noqa: S603
     gpu, driver = found.strip().split(", ")
     return {
-        **{model: groups[model]["name"] for model in ("reader", "embedder")},
+        **{model: known[model]["name"] for model in models},
         "vllm": version("vllm"),
         "torch": version("torch"),
         "gpu": gpu,

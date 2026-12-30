@@ -1,7 +1,6 @@
 """The download of large files, from a server on this computer that has all the bad habits of real ones."""
 
 import importlib.util
-import json
 import sys
 from collections import Counter
 from collections.abc import Iterator
@@ -135,25 +134,39 @@ def test_notices_that_nothing_arrives(
         script.download([script.File(f"{server}/silent", tmp_path / "a", 5, "")])
 
 
-def test_the_list_has_all_that_a_job_needs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("job", "models", "files", "weights"),
+    # The number of files, and how many parts the weights have with how many times 100 MB.
+    [
+        ("run_memories.sh", ("reader", "embedder"), 64, (43, 386)),
+        ("run_judge.sh", ("gpt-oss-120b", "gemma-4-31b"), 33, (17, 1277)),
+    ],
+)
+def test_the_list_has_all_that_a_job_needs(
+    job: str,
+    models: tuple[str, str],
+    files: int,
+    weights: tuple[int, int],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
     fetch = load("fetch")
-    groups = fetch.tomllib.loads((SCRIPTS / "files.toml").read_text())
+    groups = fetch.groups()
+    assert all(model in (SCRIPTS / job).read_text() for model in models)
     wanted: list[tuple[str, Path, int, str]] = []
     asked = ModuleType("download")
     asked.File = lambda *parts: parts  # type: ignore[attr-defined]
     asked.download = wanted.extend  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "download", asked)
-    fetch.fetch(groups, tmp_path)
+    fetch.fetch([*models, "longmemeval", "locomo"], tmp_path)
     places = {str(place.relative_to(tmp_path)): address for address, place, *_ in wanted}
-    assert len(places) == len(wanted) == 64
+    assert len(places) == len(wanted) == files
     assert {"longmemeval/longmemeval_s_cleaned.json", "locomo/locomo10.json"} < places.keys()
-    for model in ("reader", "embedder"):
+    for model in models:
         name, revision = groups[model]["name"].split("@")
-        assert places[f"{model}/tokenizer.json"] == (
-            f"https://huggingface.co/{name}/resolve/{revision}/tokenizer.json"
-        )
-    # All parts of the large model, as its index names them, would be too long to repeat here.
-    weights = [size for _, place, size, _ in wanted if place.suffix == ".safetensors"]
-    assert (len(weights), sum(weights) // 10**8) == (43, 386)
+        for file in ("tokenizer.json", "chat_template.jinja") if model != "embedder" else ("tokenizer.json",):
+            assert places[f"{model}/{file}"] == f"https://huggingface.co/{name}/resolve/{revision}/{file}"
+    # All parts of the large models, as their indexes name them, would be too long to repeat here.
+    sizes = [size for _, place, size, _ in wanted if place.suffix == ".safetensors"]
+    assert (len(sizes), sum(sizes) // 10**8) == weights
     assert all(len(checksum) == 64 for *_, checksum in wanted)
-    assert json.dumps(sorted(places))

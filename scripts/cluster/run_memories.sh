@@ -35,9 +35,6 @@
 #SBATCH --output=memory-eval-%j.log
 set -euo pipefail
 
-UV=https://github.com/astral-sh/uv/releases/download/0.13.0/uv-x86_64-unknown-linux-gnu.tar.gz
-UV_SHA256=1468ebd5a5541121837c5a2817b9972ba6090fa6caa3d142620850a47fb75154
-
 say() { echo "$(date +%T) $1"; }
 fail() {
     say "$1" >&2
@@ -84,76 +81,36 @@ free=$(df -Pk "$here" | awk 'NR == 2 { print int($4 / 1000000) }')
 ((free >= ${SPACE:-65})) || fail "this needs 65 GB on a disk of the node, and $here has $free GB"
 tar xzf "$archive" -C "$here"
 code=$here/memory-eval
-cluster=$code/scripts/cluster
 [ ! -e "$results/$name.tar.gz" ] || tar xzf "$results/$name.tar.gz" -C "$here"
 mkdir -p "$logs"
-
-say "downloading everything to $here, which has $free GB"
-curl --silent --show-error --fail --location --retry 5 --max-time 600 --output "$here/uv.tar.gz" "$UV" ||
-    fail "this node cannot download uv from github.com"
-[ "$(sha256sum "$here/uv.tar.gz" | cut -d ' ' -f 1)" = "$UV_SHA256" ] || fail "uv is not the expected file"
-tar xzf "$here/uv.tar.gz" -C "$here/bin" --strip-components=1
-"$here/bin/uv" --version || fail "programs cannot run from $here. Name another disk of the node with SLURM_TMPDIR"
-# The home folder is on the shared disk, and libraries keep things there.
-export HOME=$here/home PATH=$here/bin:$PATH TMPDIR=$here/tmp
-export XDG_CACHE_HOME=$here/cache HF_HOME=$here/hf FASTEMBED_CACHE_PATH=$here/words
-export UV_CACHE_DIR=$here/uv UV_PYTHON_INSTALL_DIR=$here/python UV_PYTHON=3.13.16 UV_PYTHON_PREFERENCE=only-managed
-
-packages() { # name, folder of the project, options
-    UV_PROJECT_ENVIRONMENT=$here/$1 uv sync --frozen --no-dev --project "$2" "${@:3}" > "$logs/$1-packages.log" 2>&1 || {
-        tail -n 20 "$logs/$1-packages.log" >&2
-        fail "cannot install the packages of the $1"
-    }
-    say "the packages of the $1 are here"
-}
-# The memories do not share an environment with vLLM, whose packages they could replace. The code itself is not
-# installed, because that would download tools to build it, and nothing would check those.
-packages client "$code" --extra mem0 --extra served --no-install-project
-export PYTHONPATH=$code/src
-"$here/client/bin/python" "$cluster/fetch.py" "$here" &
-fetching=$!
-packages server "$cluster/server"
-wait $fetching || fail "cannot download the models and the data"
-export HF_HUB_OFFLINE=1
+# shellcheck source=scripts/cluster/node.sh
+. "$code/scripts/cluster/node.sh"
+bring reader embedder longmemeval locomo words
 
 campaign=("$here/client/bin/python" -m memory_eval.cli campaign --plan "$plan" --part "$part"
     --about "$here/about.json" --sockets "$here/sockets" --tokenizer "$here/reader/tokenizer.json"
     --longmemeval "$here/longmemeval/longmemeval_s_cleaned.json" --locomo "$here/locomo/locomo10.json"
     --replies "$here/replies" --output "$results/$name.jsonl" --workers "${WORKERS:-48}")
-"$here/server/bin/python" "$cluster/fetch.py" --about > "$here/about.json"
+"$here/server/bin/python" "$code/scripts/cluster/fetch.py" --about reader embedder > "$here/about.json"
 # What is wrong with the results of an earlier job should come up before the models are loaded.
 "${campaign[@]}" --dry-run
 
-# See check_models.sh for these two.
-export VLLM_USE_FLASHINFER_SAMPLER=0
-if ! command -v nvcc > /dev/null; then
-    export VLLM_USE_DEEP_GEMM=0
-fi
-
+healthy() { # name
+    curl --silent --fail --max-time 10 --unix-socket "$here/sockets/$1" http://localhost/health > /dev/null
+}
 serve() { # name, options
-    local log=$logs/$1.log size=0 grown=$SECONDS told=$SECONDS
+    local log=$logs/$1.log code=0
     # A server that failed before leaves its socket behind, which would stop the next one.
     rm -f "${here:?}/sockets/${1:?}"
     "$here/server/bin/vllm" serve "$here/$1" --served-model-name "$1" --uds "$here/sockets/$1" \
         --disable-uvicorn-access-log "${@:2}" > "$log" 2>&1 &
-    local process=$!
-    until curl --silent --fail --max-time 10 --unix-socket "$here/sockets/$1" http://localhost/health > /dev/null; do
-        if ! kill -0 "$process" 2> /dev/null; then
-            echo "the $1 did not start:" >&2
-            tail -n 50 "$log" >&2
-            return 1
-        fi
-        if [ "$(wc -c < "$log")" -ne "$size" ]; then
-            size=$(wc -c < "$log")
-            grown=$SECONDS
-        fi
-        ((SECONDS - grown < ${PATIENCE:-1800})) || fail "the $1 is stuck: its log has stopped growing"
-        if ((SECONDS - told >= ${EVERY:-60})); then
-            told=$SECONDS
-            say "starting the $1: $(tr '\r' '\n' < "$log" | tail -n 1 | cut -c 1-150)"
-        fi
-        sleep 2
-    done
+    follow $! "$log" "starting the $1" healthy "$1" || code=$?
+    if ((code == 1)); then
+        echo "the $1 did not start:" >&2
+        tail -n 50 "$log" >&2
+        return 1
+    fi
+    ((code == 0)) || fail "the $1 is stuck: its log has stopped growing"
     say "the $1 is ready"
 }
 

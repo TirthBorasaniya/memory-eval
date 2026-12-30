@@ -75,6 +75,51 @@ files = [
     ["vocab.json", 2776833, "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"],
 ]
 
+# A judge, for run_judge.sh. Apache 2.0 license.
+[gpt-oss-120b]
+name = "openai/gpt-oss-120b@b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+address = "https://huggingface.co/openai/gpt-oss-120b/resolve/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/"
+files = [
+    ["chat_template.jinja", 16738, "a4c9919cbbd4acdd51ccffe22da049264b1b73e59055fa58811a99efbd7c8146"],
+    ["config.json", 2089, "933aeb666a3fd851133ddd7686414f369bc564c4185fb5704416550879f10566"],
+    ["generation_config.json", 177, "f9970ada892d2d1f72e3ed0a6535ccebadd11897318794ca671d8c7014c957da"],
+    ["model-00000-of-00014.safetensors", 4625017896, "695218884684c611fe08a74751ee443f971e9bd9bc062edba822da3fe45969b7"],
+    ["model-00001-of-00014.safetensors", 4115586736, "a881aa5f561b26a22b14a8262aa61849ace349ffd73d74769e030ac90a1fcf8a"],
+    ["model-00002-of-00014.safetensors", 4625017888, "022478dd04398c5bdb545a5be0a6437ecc2eb53d1dbd29edafcfff4b3ddf0a41"],
+    ["model-00003-of-00014.safetensors", 4115586752, "47aee9e7b9d5bedb215042c01ccededd9bd9c30b0dddea862dc2506b9d6c74de"],
+    ["model-00004-of-00014.safetensors", 4625017896, "f6c2752acda607b1d5ca52df9e75c1b9b2761e6875ff10c9bd6ddac473c0262e"],
+    ["model-00005-of-00014.safetensors", 4115586696, "0c8dd401544c31cb93b8459eee7da20ea2a07626a59455d7d92b85257df9b46c"],
+    ["model-00006-of-00014.safetensors", 4625017856, "28d839f2e027985a8b14e45f2323798862eddb7770ee9800ea6b7c803abee489"],
+    ["model-00007-of-00014.safetensors", 4060267176, "c8958c5f183c04f6ea959cfd90562b5128124154b2bbf979b8a22b9405b30ed8"],
+    ["model-00008-of-00014.safetensors", 4625017896, "bf1f2a88868ffc37d520dcf77d26f0e823710b5e682d473ff10f6974fa3b7517"],
+    ["model-00009-of-00014.safetensors", 4170906304, "f72d34a4004241b45c332b61f8ffa124e9a913bc1ab442b66e717d3e94e741ce"],
+    ["model-00010-of-00014.safetensors", 4625017896, "f48c867c2cb0a44bfc2f8768cb98e4aec9a350946fceacfebdcad5d32ad4a471"],
+    ["model-00011-of-00014.safetensors", 4115586752, "a06851b2cfd35f48722f823bc1ab8f7bcb4a878a5b8e975f4d3544f230454eeb"],
+    ["model-00012-of-00014.safetensors", 4064660808, "3af33667c307e20ae2a7648ea52653de46dd0171601ec5c696e47a2f5d5bf1e4"],
+    ["model-00013-of-00014.safetensors", 4625017896, "bcbcb74b043e071d1e05471d500d74dcf661175e00878ed302ccdf1801a75aef"],
+    ["model-00014-of-00014.safetensors", 4115586736, "54b1be1609696c307cc5ca117b1fa54feaddebffa04e9c2db117652a01964230"],
+    ["model.safetensors.index.json", 54511, "ede2655fdc05008561983b6e0829c600727c28d591e071077377059f03a6c00e"],
+    ["special_tokens_map.json", 98, "dd5e191d20c12d2fee1da5bae14ca1db0f5f4215300af691f23cdee97120a293"],
+    ["tokenizer.json", 27868174, "0614fe83cadab421296e664e1f48f4261fa8fef6e03e63bb75c20f38e37d07d3"],
+    ["tokenizer_config.json", 4200, "9279e942392b742d633c7adbb89ebe002c98399db8926a7af5125c726f404070"],
+]
+
+# A judge, for run_judge.sh. Apache 2.0 license.
+[gemma-4-31b]
+name = "google/gemma-4-31B-it@842da3794eaa0b77d5f08bae87a17459d91ff475"
+address = "https://huggingface.co/google/gemma-4-31B-it/resolve/842da3794eaa0b77d5f08bae87a17459d91ff475/"
+files = [
+    ["chat_template.jinja", 18683, "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"],
+    ["config.json", 4621, "e967dd38bc5cfd38bd09a995a7bf4a754075df2b46aba68f7fbb5a791e6d8dd1"],
+    ["generation_config.json", 208, "d4226bbe3117d2d253ba4609720ba82c6c4ce4627a9a6ae05387c78983ac03de"],
+    ["model-00001-of-00002.safetensors", 49784788364, "eeef8791537bc04f110967c513149e037d2a9ae97d49add7291ebfa62806bbfa"],
+    ["model-00002-of-00002.safetensors", 12761549884, "018912220f559f7025d60333e0996183cd538aa77ad6f4988a89ce47be681f10"],
+    ["model.safetensors.index.json", 120246, "d4aff3b976d69c123a29d1c085d7ba4de1ac3f4ca1726a7f81e1b11462a64ea2"],
+    ["processor_config.json", 1689, "32bdf45d2ad4cc29a0822ddd157a182de76644f0419a6228d151495256e9813c"],
+    ["tokenizer.json", 32169626, "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"],
+    ["tokenizer_config.json", 3082, "9f4fec4b1dc6ecddf8f4a92e9caea5971c0e67d81309f3f9066a2bee8c362633"],
+]
+
 # MIT license.
 [longmemeval]
 address = "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/98d7416c24c778c2fee6e6f3006e7a073259d48f/"

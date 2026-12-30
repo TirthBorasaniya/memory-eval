@@ -173,7 +173,7 @@ uv run memory-eval table --into README.md RESULTS.md
 
 The results in this repository were made on the processor. `--gpu` uses the GPU of a Mac, which can change replies.
 
-For more than that, two scripts run on a SLURM cluster with one GPU. Each one says how to start it.
+For more than that, three scripts run on a SLURM cluster with one GPU. Each one says how to start it.
 `scripts/cluster/check_models.sh` checks whether the larger models run there, and how fast they read. So far, the model
 that answers the questions has passed it, Qwen3.6-35B-A3B-FP8. `scripts/cluster/run_memories.sh` runs every memory on
 made-up users, LongMemEval, and LoCoMo. It downloads what it needs to the node and checks it. Several jobs can share the
@@ -183,6 +183,15 @@ into a results file. It needs both benchmarks, because it compares their answers
 
 ```bash
 uv run memory-eval collect results-full.jsonl --longmemeval longmemeval_s_cleaned.json --locomo locomo10.json
+```
+
+To settle the public answers that are still open, a person labels 200 of them on a local page, which the first command
+opens. `scripts/cluster/run_judge.sh` lets two models judge all of them. The second command chooses one of the two with
+the first 60 labels, and tests it with the other 140:
+
+```bash
+uv run memory-eval label results-full.jsonl --longmemeval longmemeval_s_cleaned.json --locomo locomo10.json
+uv run memory-eval judge results-full.jsonl judged-*.jsonl --longmemeval longmemeval_s_cleaned.json --locomo locomo10.json
 ```
 
 ## License

@@ -26,6 +26,29 @@ def read(output: Path) -> tuple[dict[str, Any], list[str]]:
     return json.loads(first), lines
 
 
+def earlier(output: Path, header: Mapping[str, Any]) -> tuple[Mapping[str, Any], list[str]]:
+    """Return the header and the lines of an earlier job, or this header if there was none.
+
+    Refuses to mix two runs in one file.
+    """
+    if not output.exists():
+        return header, []
+    before, lines = read(output)
+    if lasting(before) != lasting(header):
+        raise ValueError(f"{output} belongs to another run, so move it away or choose another file")
+    return before, lines
+
+
+def begin(output: Path, header: Mapping[str, Any], lines: Sequence[str]) -> None:
+    """Write a header, and the lines that are known already.
+
+    An old file stays until the new one is complete, because a job can be stopped at any moment.
+    """
+    new = output.with_name(f"{output.name}.new")
+    new.write_text("\n".join([json.dumps(header, ensure_ascii=False), *lines, ""]), encoding="utf-8")
+    new.replace(output)
+
+
 def lasting(header: Mapping[str, Any]) -> dict[str, Any]:
     """Leave out what may be different on another computer. The type of the GPU has to be the same."""
     made_with = {name: value for name, value in header["made_with"].items() if name not in CHANGING}
@@ -98,7 +121,7 @@ def main(arguments: Sequence[str]) -> int:
         return 1
     folder, plan = outputs[0].parent, re.sub(r"^campaign-|-\d+of\d+$", "", outputs[0].stem)
     whole, packed = folder / f"results-{plan}.jsonl", folder / f"results-{plan}.tar.gz"
-    whole.write_text("\n".join([json.dumps(header, ensure_ascii=False), *lines, ""]), encoding="utf-8")
+    begin(whole, header, lines)
     with tarfile.open(packed, "w:gz") as archive:
         for file in (whole, *sorted(folder.glob("memory-eval-*.log"))):
             archive.add(file, file.name)
