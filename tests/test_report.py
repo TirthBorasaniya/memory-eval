@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from memory_eval.report import campaign_tables, comparison, growth_table, overview
+from memory_eval.report import campaign_tables, comparison, growth_table, headline, overview
 
 NAMES = ("vector", "summary", "mem0")
 
@@ -58,8 +58,9 @@ def large() -> dict[str, Any]:
             for number, name in zip((30, 40, 50), NAMES, strict=True)
         },
     }
+    kinds = ("right", "open", "declined", "nothing to know", "wrong")
     memory = {
-        **{name: [n, 1540] for n, name in enumerate(("right", "open", "declined", "nothing to know"), 60)},
+        **{name: [n, 1540] for n, name in enumerate(kinds, 60)},
         "without disputed": {"right": [70, 1441]},
         "evidence returned": [71, 1478],
         "tokens per question": 1234.4,
@@ -88,6 +89,21 @@ def large() -> dict[str, Any]:
 def rows(text: str) -> list[list[str]]:
     """Return the lines of all tables without their heads."""
     return [block.splitlines()[2:] for block in text.split("\n\n") if block.startswith("| ")]
+
+
+def test_the_main_table_marks_differences_that_are_not_chance() -> None:
+    content = large()
+    assert headline(small(), content).splitlines()[2:] == [
+        "| Made-up facts, small model | 200 | 150 | 100% | 50% | -50.0 (-107.5 to +7.5) |",
+        "| Made-up facts, large model | 400 | 2,000 | 2% | 3% | -12.3 (-20.0 to 0.0) |",
+        "| LongMemEval | 100 | 2,000 | 5% | 5% | +3.0 |",
+        "| LoCoMo | 100 | 2,000 | 5% | 5% | +3.0 |",
+    ]
+    content["planted"][0]["compared with vector"]["mem0"]["in other words"]["ahead"] = [-12.34, -20, -0.1]
+    content["locomo"][0]["compared with vector"]["mem0"]["right"]["ahead"] = [3, 1, 5]
+    _, large_model, _, locomo = headline(small(), content).splitlines()[2:]
+    assert large_model.endswith("| **-12.3 (-20.0 to -0.1)** |")
+    assert locomo.endswith("| **+3.0 (+1.0 to +5.0)** |")
 
 
 def test_compares_both_runs() -> None:
@@ -122,8 +138,8 @@ def test_shows_all_memories_of_the_large_run() -> None:
         " 16 of 99 | 50% | 119,600 |"
     )
     assert benchmarks[0][0] == (
-        "| vector | 60 of 1,540 | 70 of 1,441 | 61 of 1,540 | 62 of 1,540 | 63 of 1,540 | 71 of 1,478"
-        " | 1,234 | 50% | 20,500 |"
+        "| vector | 60 of 1,540 | 70 of 1,441 | 64 of 1,540 | 61 of 1,540 | 62 of 1,540 | 63 of 1,540"
+        " | 71 of 1,478 | 1,234 | 50% | 20,500 |"
     )
 
 

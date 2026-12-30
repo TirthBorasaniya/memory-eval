@@ -86,6 +86,7 @@ MADE_UP: Final[Mapping[str, Callable[[Numbers], str]]] = {
 PUBLIC: Final[Mapping[str, Callable[[Numbers], str]]] = {
     "Right for certain": lambda memory: _count(memory["right"]),
     "Without disputed": lambda memory: _count(memory["without disputed"]["right"]),
+    "Wrong for certain": lambda memory: _count(memory["wrong"]),
     "Open": lambda memory: _count(memory["open"]),
     "Says not stated": lambda memory: _count(memory["declined"]),
     "Nothing to know": lambda memory: _count(memory["nothing to know"]),
@@ -138,6 +139,11 @@ class _Setting:
         share, *ends = ("0.0" if points in ("+0.0", "-0.0") else points for points in ahead)
         return f"{share} ({' to '.join(ends)})" if ends and {share, *ends} != {"0.0"} else share
 
+    def is_clear(self, kind: str) -> bool:
+        """Say whether zero is outside of the interval."""
+        _, *ends = self.compared[PRODUCT][kind]["ahead"]
+        return bool(ends) and not ends[0] <= 0 <= ends[1]
+
     def upkeep(self, memory: str) -> str:
         counted = self.memories[memory]
         return f"{sum(counted['upkeep tokens'].values()) / counted['stored tokens'][1]:,.1f}"
@@ -163,6 +169,20 @@ def _settings(small: Mapping[str, Any], large: Mapping[str, Any]) -> tuple[list[
         for group in large[name]
     ]
     return made_up, public
+
+
+def headline(small: Mapping[str, Any], large: Mapping[str, Any]) -> str:
+    """Compare the right answers with Mem0 and with vector search in one table for readers in a hurry."""
+    made_up, public = _settings(small, large)
+    rows = []
+    for setting, kind in (*((setting, OTHER) for setting in made_up), *((s, "right") for s in public)):
+        _, *numbers = setting.row()
+        shares = (_percent(setting.compared[name][kind]["count"]) for name in (SIMPLE, PRODUCT))
+        ahead = setting.ahead(kind)
+        title = setting.data if kind == "right" else f"Made-up facts, {setting.data} model"
+        rows.append((title, *numbers, *shares, f"**{ahead}**" if setting.is_clear(kind) else ahead))
+    head = ("Questions", "Tokens of history", "Tokens returned", "Vector search", "Mem0")
+    return _table((*head, "Difference in points"), rows)
 
 
 def comparison(small: Mapping[str, Any], large: Mapping[str, Any]) -> str:

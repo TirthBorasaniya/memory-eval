@@ -18,7 +18,7 @@ from memory_eval.local import Local, adapter
 from memory_eval.memories import BASELINES, Name
 from memory_eval.model import Prompt, Recorded
 from memory_eval.public import Open, questions
-from memory_eval.report import campaign_tables, comparison, growth_table, overview, tables
+from memory_eval.report import campaign_tables, comparison, growth_table, headline, overview, tables
 from memory_eval.runs import SMALL, run, texts_to_embed
 from memory_eval.served import Served
 
@@ -30,6 +30,7 @@ CAMPAIGN = Path("results/campaign.json")
 LABELS = Path("results/labels.jsonl")
 # What `table` puts into a file: a name for the markers around it, the results, and what makes text of them.
 BLOCKS: dict[str, tuple[tuple[Path, ...], Callable[..., str]]] = {
+    "main table": ((RESULTS, CAMPAIGN), headline),
     "both runs": ((RESULTS, CAMPAIGN), comparison),
     "large run": ((CAMPAIGN,), overview),
     "large run in full": ((CAMPAIGN,), campaign_tables),
@@ -171,20 +172,26 @@ def _gate(options: argparse.Namespace) -> int:
 
 
 def _table(options: argparse.Namespace) -> int:
-    """Print the tables of all results, or put them into a file between their markers."""
-    if options.into is None:
+    """Print the tables of all results, or put them into files that have markers for them."""
+    if not options.into:
         print("\n\n".join(_blocks().values()))
-    else:
-        options.into.write_text(fill(options.into.read_text(encoding="utf-8")), encoding="utf-8")
+    for file in options.into:
+        file.write_text(fill(file.read_text(encoding="utf-8")), encoding="utf-8")
     return 0
 
 
+def markers(title: str) -> tuple[str, str]:
+    """Return what is above and below a table in a file."""
+    return f"<!-- {title}: written by memory-eval table -->", f"<!-- end of {title} -->"
+
+
 def fill(page: str) -> str:
-    """Return the page with the current tables between their markers."""
+    """Return the page with the current tables between the markers that it has."""
     for title, text in _blocks().items():
-        start, end = f"<!-- {title}: written by memory-eval table -->", f"<!-- end of {title} -->"
-        before, rest = page.split(start)
-        page = f"{before}{start}\n\n{text}\n\n{end}{rest.split(end)[1]}"
+        start, end = markers(title)
+        if start in page:
+            before, rest = page.split(start)
+            page = f"{before}{start}\n\n{text}\n\n{end}{rest.split(end)[1]}"
     return page
 
 
@@ -192,12 +199,14 @@ def _blocks() -> dict[str, str]:
     blocks = {}
     for title, (paths, table) in BLOCKS.items():
         contents = [results.read(path) for path in paths]
-        sources = [
-            f"[{path}]({path}), made at commit `{content['made_with']['commit'][:7]}`"
-            for path, content in zip(paths, contents, strict=True)
-        ]
+        sources = [_source(path, content["made_with"]) for path, content in zip(paths, contents, strict=True)]
         blocks[title] = f"From {', and '.join(sources)}.\n\n{table(*contents)}"
     return blocks
+
+
+def _source(path: Path, made_with: Mapping[str, Any]) -> str:
+    counted = f" and counted at `{made_with['counted at'][:7]}`" if "counted at" in made_with else ""
+    return f"[{path}]({path}), made at commit `{made_with['commit'][:7]}`{counted}"
 
 
 def _origin(options: argparse.Namespace, context: int, dimensions: int) -> tuple[dict[str, Any], Local]:
@@ -217,7 +226,7 @@ def _parser() -> argparse.ArgumentParser:
         sub = commands.add_parser(name, help=command.__doc__)
         sub.set_defaults(command=command)
         if name == "table":
-            sub.add_argument("--into", type=Path, metavar="FILE")
+            sub.add_argument("--into", type=Path, nargs="+", default=[], metavar="FILE")
             continue
         sub.add_argument("--results", type=Path, default=GROWTH if name == "growth" else RESULTS)
         if name == "growth":

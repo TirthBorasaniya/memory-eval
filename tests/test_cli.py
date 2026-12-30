@@ -171,8 +171,11 @@ def test_puts_every_table_between_its_markers(
 ) -> None:
     first, second = Path("results/a.json"), Path("results/b.json")
     monkeypatch.chdir(tmp_path)
-    for path, commit in ((first, "a" * 40), (second, "b" * 40)):
-        results.write(path, {"made_with": {"commit": commit}, "name": path.stem})
+    for path, made_with in (
+        (first, {"commit": "a" * 40}),
+        (second, {"commit": "b" * 40, "counted at": "c" * 40}),
+    ):
+        results.write(path, {"made_with": made_with, "name": path.stem})
     blocks = {
         "one": ((first,), lambda content: f"table of {content['name']}"),
         "both": ((first, second), lambda one, two: f"table of {one['name']} and {two['name']}"),
@@ -181,7 +184,8 @@ def test_puts_every_table_between_its_markers(
     texts = {
         "one": "From [results/a.json](results/a.json), made at commit `aaaaaaa`.\n\ntable of a",
         "both": "From [results/a.json](results/a.json), made at commit `aaaaaaa`, and"
-        " [results/b.json](results/b.json), made at commit `bbbbbbb`.\n\ntable of a and b",
+        " [results/b.json](results/b.json), made at commit `bbbbbbb` and counted at `ccccccc`.\n\n"
+        "table of a and b",
     }
 
     def page(content: dict[str, str]) -> str:
@@ -191,11 +195,14 @@ def test_puts_every_table_between_its_markers(
         )
         return "before\n" + "between\n".join(marked) + "after\n"
 
-    readme = tmp_path / "README.md"
-    readme.write_text(page(dict.fromkeys(texts, "old")))
+    # The second file has only one of the tables.
+    whole, part = tmp_path / "RESULTS.md", tmp_path / "README.md"
+    whole.write_text(page(dict.fromkeys(texts, "old")))
+    part.write_text(page({"both": "old"}))
     for _ in range(2):
-        assert main(["table", "--into", str(readme)]) == 0
-        assert readme.read_text() == page(texts)
+        assert main(["table", "--into", str(whole), str(part)]) == 0
+        assert whole.read_text() == page(texts)
+        assert part.read_text() == page({"both": texts["both"]})
     assert main(["table"]) == 0
     assert texts["both"] in capsys.readouterr().out
 

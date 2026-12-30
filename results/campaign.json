@@ -34,7 +34,7 @@
     "driver": "570.86.15"
    }
   ],
-  "counted at": "80852fda321dea835ac5e75446594ca97c1de122"
+  "counted at": "83686ecd106d031bd1add16f281c526ff5870aa8"
  },
  "plan": {
   "worlds": 10,
@@ -7791,6 +7791,10 @@
       0,
       93
      ],
+     "wrong": [
+      0,
+      93
+     ],
      "declined": [
       93,
       93
@@ -7805,6 +7809,10 @@
      ],
      "without disputed": {
       "right": [
+       0,
+       90
+      ],
+      "wrong": [
        0,
        90
       ],
@@ -7827,6 +7835,10 @@
         0,
         0
        ],
+       "wrong": [
+        0,
+        0
+       ],
        "declined": [
         0,
         0
@@ -7842,6 +7854,10 @@
       },
       "knowledge-update": {
        "right": [
+        0,
+        15
+       ],
+       "wrong": [
         0,
         15
        ],
@@ -7863,6 +7879,10 @@
         0,
         24
        ],
+       "wrong": [
+        0,
+        24
+       ],
        "declined": [
         24,
         24
@@ -7878,6 +7898,10 @@
       },
       "single-session-assistant": {
        "right": [
+        0,
+        11
+       ],
+       "wrong": [
         0,
         11
        ],
@@ -7899,6 +7923,10 @@
         0,
         6
        ],
+       "wrong": [
+        0,
+        6
+       ],
        "declined": [
         6,
         6
@@ -7917,6 +7945,10 @@
         0,
         11
        ],
+       "wrong": [
+        0,
+        11
+       ],
        "declined": [
         11,
         11
@@ -7932,6 +7964,10 @@
       },
       "temporal-reasoning": {
        "right": [
+        0,
+        26
+       ],
+       "wrong": [
         0,
         26
        ],
@@ -7965,7 +8001,11 @@
     },
     "full context": {
      "right": [
-      27,
+      29,
+      93
+     ],
+     "wrong": [
+      7,
       93
      ],
      "declined": [
@@ -7973,7 +8013,7 @@
       93
      ],
      "open": [
-      49,
+      40,
       93
      ],
      "nothing to know": [
@@ -7982,7 +8022,11 @@
      ],
      "without disputed": {
       "right": [
-       27,
+       29,
+       90
+      ],
+      "wrong": [
+       7,
        90
       ],
       "declined": [
@@ -7990,7 +8034,7 @@
        90
       ],
       "open": [
-       48,
+       39,
        90
       ],
       "nothing to know": [
@@ -8001,6 +8045,10 @@
      "by kind": {
       "abstention": {
        "right": [
+        0,
+        0
+       ],
+       "wrong": [
         0,
         0
        ],
@@ -8022,12 +8070,16 @@
         6,
         15
        ],
+       "wrong": [
+        2,
+        15
+       ],
        "declined": [
         0,
         15
        ],
        "open": [
-        9,
+        7,
         15
        ],
        "nothing to know": [
@@ -8037,7 +8089,11 @@
       },
       "multi-session": {
        "right": [
-        4,
+        5,
+        24
+       ],
+       "wrong": [
+        1,
         24
        ],
        "declined": [
@@ -8045,7 +8101,7 @@
         24
        ],
        "open": [
-        11,
+        9,
         24
        ],
        "nothing to know": [
@@ -8056,6 +8112,10 @@
       "single-session-assistant": {
        "right": [
         7,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -8076,6 +8136,10 @@
         0,
         6
        ],
+       "wrong": [
+        0,
+        6
+       ],
        "declined": [
         4,
         6
@@ -8091,7 +8155,11 @@
       },
       "single-session-user": {
        "right": [
-        8,
+        9,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -8099,7 +8167,7 @@
         11
        ],
        "open": [
-        3,
+        2,
         11
        ],
        "nothing to know": [
@@ -8112,12 +8180,16 @@
         2,
         26
        ],
+       "wrong": [
+        4,
+        26
+       ],
        "declined": [
         4,
         26
        ],
        "open": [
-        20,
+        16,
         26
        ],
        "nothing to know": [
@@ -8142,7 +8214,11 @@
     },
     "keyword": {
      "right": [
-      28,
+      33,
+      93
+     ],
+     "wrong": [
+      7,
       93
      ],
      "declined": [
@@ -8150,7 +8226,7 @@
       93
      ],
      "open": [
-      45,
+      33,
       93
      ],
      "nothing to know": [
@@ -8159,7 +8235,11 @@
      ],
      "without disputed": {
       "right": [
-       27,
+       32,
+       90
+      ],
+      "wrong": [
+       7,
        90
       ],
       "declined": [
@@ -8167,7 +8247,7 @@
        90
       ],
       "open": [
-       45,
+       33,
        90
       ],
       "nothing to know": [
@@ -8178,6 +8258,10 @@
      "by kind": {
       "abstention": {
        "right": [
+        0,
+        0
+       ],
+       "wrong": [
         0,
         0
        ],
@@ -8196,7 +8280,11 @@
       },
       "knowledge-update": {
        "right": [
-        6,
+        7,
+        15
+       ],
+       "wrong": [
+        0,
         15
        ],
        "declined": [
@@ -8204,7 +8292,7 @@
         15
        ],
        "open": [
-        8,
+        7,
         15
        ],
        "nothing to know": [
@@ -8214,7 +8302,11 @@
       },
       "multi-session": {
        "right": [
-        6,
+        8,
+        24
+       ],
+       "wrong": [
+        3,
         24
        ],
        "declined": [
@@ -8222,7 +8314,7 @@
         24
        ],
        "open": [
-        11,
+        6,
         24
        ],
        "nothing to know": [
@@ -8233,6 +8325,10 @@
       "single-session-assistant": {
        "right": [
         7,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -8253,6 +8349,10 @@
         0,
         6
        ],
+       "wrong": [
+        0,
+        6
+       ],
        "declined": [
         6,
         6
@@ -8268,7 +8368,11 @@
       },
       "single-session-user": {
        "right": [
-        8,
+        9,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -8276,7 +8380,7 @@
         11
        ],
        "open": [
-        3,
+        2,
         11
        ],
        "nothing to know": [
@@ -8286,7 +8390,11 @@
       },
       "temporal-reasoning": {
        "right": [
-        1,
+        2,
+        26
+       ],
+       "wrong": [
+        4,
         26
        ],
        "declined": [
@@ -8294,7 +8402,7 @@
         26
        ],
        "open": [
-        19,
+        14,
         26
        ],
        "nothing to know": [
@@ -8319,7 +8427,11 @@
     },
     "vector": {
      "right": [
-      32,
+      37,
+      93
+     ],
+     "wrong": [
+      4,
       93
      ],
      "declined": [
@@ -8327,7 +8439,7 @@
       93
      ],
      "open": [
-      49,
+      40,
       93
      ],
      "nothing to know": [
@@ -8336,7 +8448,11 @@
      ],
      "without disputed": {
       "right": [
-       31,
+       36,
+       90
+      ],
+      "wrong": [
+       4,
        90
       ],
       "declined": [
@@ -8344,7 +8460,7 @@
        90
       ],
       "open": [
-       49,
+       40,
        90
       ],
       "nothing to know": [
@@ -8355,6 +8471,10 @@
      "by kind": {
       "abstention": {
        "right": [
+        0,
+        0
+       ],
+       "wrong": [
         0,
         0
        ],
@@ -8373,7 +8493,11 @@
       },
       "knowledge-update": {
        "right": [
-        5,
+        7,
+        15
+       ],
+       "wrong": [
+        0,
         15
        ],
        "declined": [
@@ -8381,7 +8505,7 @@
         15
        ],
        "open": [
-        10,
+        8,
         15
        ],
        "nothing to know": [
@@ -8391,7 +8515,11 @@
       },
       "multi-session": {
        "right": [
-        9,
+        10,
+        24
+       ],
+       "wrong": [
+        2,
         24
        ],
        "declined": [
@@ -8399,7 +8527,7 @@
         24
        ],
        "open": [
-        11,
+        8,
         24
        ],
        "nothing to know": [
@@ -8410,6 +8538,10 @@
       "single-session-assistant": {
        "right": [
         7,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -8430,6 +8562,10 @@
         0,
         6
        ],
+       "wrong": [
+        0,
+        6
+       ],
        "declined": [
         4,
         6
@@ -8445,7 +8581,11 @@
       },
       "single-session-user": {
        "right": [
-        8,
+        9,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -8453,7 +8593,7 @@
         11
        ],
        "open": [
-        3,
+        2,
         11
        ],
        "nothing to know": [
@@ -8463,7 +8603,11 @@
       },
       "temporal-reasoning": {
        "right": [
-        3,
+        4,
+        26
+       ],
+       "wrong": [
+        2,
         26
        ],
        "declined": [
@@ -8471,7 +8615,7 @@
         26
        ],
        "open": [
-        19,
+        16,
         26
        ],
        "nothing to know": [
@@ -8499,12 +8643,16 @@
       3,
       93
      ],
+     "wrong": [
+      3,
+      93
+     ],
      "declined": [
       75,
       93
      ],
      "open": [
-      15,
+      12,
       93
      ],
      "nothing to know": [
@@ -8516,12 +8664,16 @@
        3,
        90
       ],
+      "wrong": [
+       3,
+       90
+      ],
       "declined": [
        72,
        90
       ],
       "open": [
-       15,
+       12,
        90
       ],
       "nothing to know": [
@@ -8532,6 +8684,10 @@
      "by kind": {
       "abstention": {
        "right": [
+        0,
+        0
+       ],
+       "wrong": [
         0,
         0
        ],
@@ -8553,12 +8709,16 @@
         0,
         15
        ],
+       "wrong": [
+        1,
+        15
+       ],
        "declined": [
         9,
         15
        ],
        "open": [
-        6,
+        5,
         15
        ],
        "nothing to know": [
@@ -8571,12 +8731,16 @@
         0,
         24
        ],
+       "wrong": [
+        2,
+        24
+       ],
        "declined": [
         19,
         24
        ],
        "open": [
-        5,
+        3,
         24
        ],
        "nothing to know": [
@@ -8587,6 +8751,10 @@
       "single-session-assistant": {
        "right": [
         2,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -8604,6 +8772,10 @@
       },
       "single-session-preference": {
        "right": [
+        0,
+        6
+       ],
+       "wrong": [
         0,
         6
        ],
@@ -8625,6 +8797,10 @@
         1,
         11
        ],
+       "wrong": [
+        0,
+        11
+       ],
        "declined": [
         10,
         11
@@ -8640,6 +8816,10 @@
       },
       "temporal-reasoning": {
        "right": [
+        0,
+        26
+       ],
+       "wrong": [
         0,
         26
        ],
@@ -8673,7 +8853,11 @@
     },
     "oracle": {
      "right": [
-      36,
+      45,
+      93
+     ],
+     "wrong": [
+      5,
       93
      ],
      "declined": [
@@ -8681,7 +8865,7 @@
       93
      ],
      "open": [
-      49,
+      35,
       93
      ],
      "nothing to know": [
@@ -8690,7 +8874,11 @@
      ],
      "without disputed": {
       "right": [
-       35,
+       44,
+       90
+      ],
+      "wrong": [
+       5,
        90
       ],
       "declined": [
@@ -8698,7 +8886,7 @@
        90
       ],
       "open": [
-       48,
+       34,
        90
       ],
       "nothing to know": [
@@ -8709,6 +8897,10 @@
      "by kind": {
       "abstention": {
        "right": [
+        0,
+        0
+       ],
+       "wrong": [
         0,
         0
        ],
@@ -8727,7 +8919,11 @@
       },
       "knowledge-update": {
        "right": [
-        5,
+        8,
+        15
+       ],
+       "wrong": [
+        0,
         15
        ],
        "declined": [
@@ -8735,7 +8931,7 @@
         15
        ],
        "open": [
-        10,
+        7,
         15
        ],
        "nothing to know": [
@@ -8745,7 +8941,11 @@
       },
       "multi-session": {
        "right": [
-        11,
+        14,
+        24
+       ],
+       "wrong": [
+        2,
         24
        ],
        "declined": [
@@ -8753,7 +8953,7 @@
         24
        ],
        "open": [
-        12,
+        7,
         24
        ],
        "nothing to know": [
@@ -8764,6 +8964,10 @@
       "single-session-assistant": {
        "right": [
         7,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -8784,6 +8988,10 @@
         0,
         6
        ],
+       "wrong": [
+        0,
+        6
+       ],
        "declined": [
         5,
         6
@@ -8799,7 +9007,11 @@
       },
       "single-session-user": {
        "right": [
-        9,
+        10,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -8807,7 +9019,7 @@
         11
        ],
        "open": [
-        2,
+        1,
         11
        ],
        "nothing to know": [
@@ -8817,7 +9029,11 @@
       },
       "temporal-reasoning": {
        "right": [
-        4,
+        6,
+        26
+       ],
+       "wrong": [
+        3,
         26
        ],
        "declined": [
@@ -8825,7 +9041,7 @@
         26
        ],
        "open": [
-        20,
+        15,
         26
        ],
        "nothing to know": [
@@ -8850,7 +9066,11 @@
     },
     "mem0": {
      "right": [
-      32,
+      39,
+      93
+     ],
+     "wrong": [
+      6,
       93
      ],
      "declined": [
@@ -8858,7 +9078,7 @@
       93
      ],
      "open": [
-      52,
+      39,
       93
      ],
      "nothing to know": [
@@ -8867,7 +9087,11 @@
      ],
      "without disputed": {
       "right": [
-       31,
+       38,
+       90
+      ],
+      "wrong": [
+       6,
        90
       ],
       "declined": [
@@ -8875,7 +9099,7 @@
        90
       ],
       "open": [
-       52,
+       39,
        90
       ],
       "nothing to know": [
@@ -8886,6 +9110,10 @@
      "by kind": {
       "abstention": {
        "right": [
+        0,
+        0
+       ],
+       "wrong": [
         0,
         0
        ],
@@ -8904,7 +9132,11 @@
       },
       "knowledge-update": {
        "right": [
-        6,
+        7,
+        15
+       ],
+       "wrong": [
+        1,
         15
        ],
        "declined": [
@@ -8912,7 +9144,7 @@
         15
        ],
        "open": [
-        9,
+        7,
         15
        ],
        "nothing to know": [
@@ -8922,7 +9154,11 @@
       },
       "multi-session": {
        "right": [
-        10,
+        13,
+        24
+       ],
+       "wrong": [
+        1,
         24
        ],
        "declined": [
@@ -8930,7 +9166,7 @@
         24
        ],
        "open": [
-        12,
+        8,
         24
        ],
        "nothing to know": [
@@ -8941,6 +9177,10 @@
       "single-session-assistant": {
        "right": [
         6,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -8961,6 +9201,10 @@
         0,
         6
        ],
+       "wrong": [
+        0,
+        6
+       ],
        "declined": [
         4,
         6
@@ -8976,7 +9220,11 @@
       },
       "single-session-user": {
        "right": [
-        8,
+        9,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -8984,7 +9232,7 @@
         11
        ],
        "open": [
-        3,
+        2,
         11
        ],
        "nothing to know": [
@@ -8994,7 +9242,11 @@
       },
       "temporal-reasoning": {
        "right": [
-        2,
+        4,
+        26
+       ],
+       "wrong": [
+        4,
         26
        ],
        "declined": [
@@ -9002,7 +9254,7 @@
         26
        ],
        "open": [
-        22,
+        16,
         26
        ],
        "nothing to know": [
@@ -9034,9 +9286,20 @@
        93
       ],
       "ahead": [
-       -34.41,
-       -44.25,
-       -24.57
+       -39.78,
+       -49.92,
+       -29.65
+      ]
+     },
+     "wrong": {
+      "count": [
+       0,
+       93
+      ],
+      "ahead": [
+       -4.3,
+       -8.5,
+       -0.1
       ]
      },
      "declined": {
@@ -9056,22 +9319,33 @@
        93
       ],
       "ahead": [
-       -52.69,
-       -63.03,
-       -42.35
+       -43.01,
+       -53.26,
+       -32.76
       ]
      }
     },
     "full context": {
      "right": {
       "count": [
-       27,
+       29,
        93
       ],
       "ahead": [
-       -5.38,
-       -13.04,
-       2.28
+       -8.6,
+       -16.44,
+       -0.77
+      ]
+     },
+     "wrong": {
+      "count": [
+       7,
+       93
+      ],
+      "ahead": [
+       3.23,
+       -2.42,
+       8.87
       ]
      },
      "declined": {
@@ -9087,26 +9361,37 @@
      },
      "open": {
       "count": [
-       49,
+       40,
        93
       ],
       "ahead": [
        0.0,
-       -9.6,
-       9.6
+       -8.59,
+       8.59
       ]
      }
     },
     "keyword": {
      "right": {
       "count": [
-       28,
+       33,
        93
       ],
       "ahead": [
        -4.3,
        -11.03,
        2.43
+      ]
+     },
+     "wrong": {
+      "count": [
+       7,
+       93
+      ],
+      "ahead": [
+       3.23,
+       -1.53,
+       7.98
       ]
      },
      "declined": {
@@ -9122,20 +9407,31 @@
      },
      "open": {
       "count": [
-       45,
+       33,
        93
       ],
       "ahead": [
-       -4.3,
-       -13.37,
-       4.76
+       -7.53,
+       -15.7,
+       0.64
       ]
      }
     },
     "vector": {
      "right": {
       "count": [
-       32,
+       37,
+       93
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "wrong": {
+      "count": [
+       4,
        93
       ],
       "ahead": [
@@ -9157,7 +9453,7 @@
      },
      "open": {
       "count": [
-       49,
+       40,
        93
       ],
       "ahead": [
@@ -9174,9 +9470,20 @@
        93
       ],
       "ahead": [
-       -31.18,
-       -40.77,
-       -21.59
+       -36.56,
+       -46.53,
+       -26.59
+      ]
+     },
+     "wrong": {
+      "count": [
+       3,
+       93
+      ],
+      "ahead": [
+       -1.08,
+       -6.75,
+       4.6
       ]
      },
      "declined": {
@@ -9192,26 +9499,37 @@
      },
      "open": {
       "count": [
-       15,
+       12,
        93
       ],
       "ahead": [
-       -36.56,
-       -47.83,
-       -25.29
+       -30.11,
+       -40.08,
+       -20.14
       ]
      }
     },
     "oracle": {
      "right": {
       "count": [
-       36,
+       45,
        93
       ],
       "ahead": [
-       4.3,
-       -0.88,
-       9.48
+       8.6,
+       2.05,
+       15.15
+      ]
+     },
+     "wrong": {
+      "count": [
+       5,
+       93
+      ],
+      "ahead": [
+       1.08,
+       -3.72,
+       5.87
       ]
      },
      "declined": {
@@ -9227,26 +9545,37 @@
      },
      "open": {
       "count": [
-       49,
+       35,
        93
       ],
       "ahead": [
-       0.0,
-       -7.44,
-       7.44
+       -5.38,
+       -13.62,
+       2.86
       ]
      }
     },
     "mem0": {
      "right": {
       "count": [
-       32,
+       39,
        93
       ],
       "ahead": [
-       0.0,
-       -4.29,
-       4.29
+       2.15,
+       -3.91,
+       8.21
+      ]
+     },
+     "wrong": {
+      "count": [
+       6,
+       93
+      ],
+      "ahead": [
+       2.15,
+       -2.12,
+       6.42
       ]
      },
      "declined": {
@@ -9262,13 +9591,13 @@
      },
      "open": {
       "count": [
-       52,
+       39,
        93
       ],
       "ahead": [
-       3.23,
-       -3.86,
-       10.32
+       -1.08,
+       -8.19,
+       6.04
       ]
      }
     }
@@ -9280,6 +9609,10 @@
    "memories": {
     "none": {
      "right": [
+      0,
+      93
+     ],
+     "wrong": [
       0,
       93
      ],
@@ -9297,6 +9630,10 @@
      ],
      "without disputed": {
       "right": [
+       0,
+       90
+      ],
+      "wrong": [
        0,
        90
       ],
@@ -9319,6 +9656,10 @@
         0,
         0
        ],
+       "wrong": [
+        0,
+        0
+       ],
        "declined": [
         0,
         0
@@ -9334,6 +9675,10 @@
       },
       "knowledge-update": {
        "right": [
+        0,
+        15
+       ],
+       "wrong": [
         0,
         15
        ],
@@ -9355,6 +9700,10 @@
         0,
         24
        ],
+       "wrong": [
+        0,
+        24
+       ],
        "declined": [
         24,
         24
@@ -9370,6 +9719,10 @@
       },
       "single-session-assistant": {
        "right": [
+        0,
+        11
+       ],
+       "wrong": [
         0,
         11
        ],
@@ -9391,6 +9744,10 @@
         0,
         6
        ],
+       "wrong": [
+        0,
+        6
+       ],
        "declined": [
         6,
         6
@@ -9409,6 +9766,10 @@
         0,
         11
        ],
+       "wrong": [
+        0,
+        11
+       ],
        "declined": [
         11,
         11
@@ -9424,6 +9785,10 @@
       },
       "temporal-reasoning": {
        "right": [
+        0,
+        26
+       ],
+       "wrong": [
         0,
         26
        ],
@@ -9457,7 +9822,11 @@
     },
     "full context": {
      "right": [
-      27,
+      29,
+      93
+     ],
+     "wrong": [
+      7,
       93
      ],
      "declined": [
@@ -9465,7 +9834,7 @@
       93
      ],
      "open": [
-      49,
+      40,
       93
      ],
      "nothing to know": [
@@ -9474,7 +9843,11 @@
      ],
      "without disputed": {
       "right": [
-       27,
+       29,
+       90
+      ],
+      "wrong": [
+       7,
        90
       ],
       "declined": [
@@ -9482,7 +9855,7 @@
        90
       ],
       "open": [
-       48,
+       39,
        90
       ],
       "nothing to know": [
@@ -9493,6 +9866,10 @@
      "by kind": {
       "abstention": {
        "right": [
+        0,
+        0
+       ],
+       "wrong": [
         0,
         0
        ],
@@ -9514,12 +9891,16 @@
         6,
         15
        ],
+       "wrong": [
+        2,
+        15
+       ],
        "declined": [
         0,
         15
        ],
        "open": [
-        9,
+        7,
         15
        ],
        "nothing to know": [
@@ -9529,7 +9910,11 @@
       },
       "multi-session": {
        "right": [
-        4,
+        5,
+        24
+       ],
+       "wrong": [
+        1,
         24
        ],
        "declined": [
@@ -9537,7 +9922,7 @@
         24
        ],
        "open": [
-        11,
+        9,
         24
        ],
        "nothing to know": [
@@ -9548,6 +9933,10 @@
       "single-session-assistant": {
        "right": [
         7,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -9568,6 +9957,10 @@
         0,
         6
        ],
+       "wrong": [
+        0,
+        6
+       ],
        "declined": [
         4,
         6
@@ -9583,7 +9976,11 @@
       },
       "single-session-user": {
        "right": [
-        8,
+        9,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -9591,7 +9988,7 @@
         11
        ],
        "open": [
-        3,
+        2,
         11
        ],
        "nothing to know": [
@@ -9604,12 +10001,16 @@
         2,
         26
        ],
+       "wrong": [
+        4,
+        26
+       ],
        "declined": [
         4,
         26
        ],
        "open": [
-        20,
+        16,
         26
        ],
        "nothing to know": [
@@ -9634,7 +10035,11 @@
     },
     "keyword": {
      "right": [
-      29,
+      36,
+      93
+     ],
+     "wrong": [
+      5,
       93
      ],
      "declined": [
@@ -9642,7 +10047,7 @@
       93
      ],
      "open": [
-      51,
+      39,
       93
      ],
      "nothing to know": [
@@ -9651,7 +10056,11 @@
      ],
      "without disputed": {
       "right": [
-       28,
+       35,
+       90
+      ],
+      "wrong": [
+       5,
        90
       ],
       "declined": [
@@ -9659,7 +10068,7 @@
        90
       ],
       "open": [
-       51,
+       39,
        90
       ],
       "nothing to know": [
@@ -9670,6 +10079,10 @@
      "by kind": {
       "abstention": {
        "right": [
+        0,
+        0
+       ],
+       "wrong": [
         0,
         0
        ],
@@ -9688,7 +10101,11 @@
       },
       "knowledge-update": {
        "right": [
-        6,
+        8,
+        15
+       ],
+       "wrong": [
+        0,
         15
        ],
        "declined": [
@@ -9696,7 +10113,7 @@
         15
        ],
        "open": [
-        9,
+        7,
         15
        ],
        "nothing to know": [
@@ -9706,7 +10123,11 @@
       },
       "multi-session": {
        "right": [
-        7,
+        9,
+        24
+       ],
+       "wrong": [
+        3,
         24
        ],
        "declined": [
@@ -9714,7 +10135,7 @@
         24
        ],
        "open": [
-        12,
+        7,
         24
        ],
        "nothing to know": [
@@ -9725,6 +10146,10 @@
       "single-session-assistant": {
        "right": [
         7,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -9745,6 +10170,10 @@
         0,
         6
        ],
+       "wrong": [
+        0,
+        6
+       ],
        "declined": [
         4,
         6
@@ -9760,7 +10189,11 @@
       },
       "single-session-user": {
        "right": [
-        7,
+        8,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -9768,7 +10201,7 @@
         11
        ],
        "open": [
-        4,
+        3,
         11
        ],
        "nothing to know": [
@@ -9778,6 +10211,10 @@
       },
       "temporal-reasoning": {
        "right": [
+        4,
+        26
+       ],
+       "wrong": [
         2,
         26
        ],
@@ -9786,7 +10223,7 @@
         26
        ],
        "open": [
-        20,
+        16,
         26
        ],
        "nothing to know": [
@@ -9811,7 +10248,11 @@
     },
     "vector": {
      "right": [
-      32,
+      40,
+      93
+     ],
+     "wrong": [
+      3,
       93
      ],
      "declined": [
@@ -9819,7 +10260,7 @@
       93
      ],
      "open": [
-      47,
+      36,
       93
      ],
      "nothing to know": [
@@ -9828,7 +10269,11 @@
      ],
      "without disputed": {
       "right": [
-       31,
+       39,
+       90
+      ],
+      "wrong": [
+       3,
        90
       ],
       "declined": [
@@ -9836,7 +10281,7 @@
        90
       ],
       "open": [
-       47,
+       36,
        90
       ],
       "nothing to know": [
@@ -9847,6 +10292,10 @@
      "by kind": {
       "abstention": {
        "right": [
+        0,
+        0
+       ],
+       "wrong": [
         0,
         0
        ],
@@ -9865,7 +10314,11 @@
       },
       "knowledge-update": {
        "right": [
-        6,
+        8,
+        15
+       ],
+       "wrong": [
+        0,
         15
        ],
        "declined": [
@@ -9873,7 +10326,7 @@
         15
        ],
        "open": [
-        9,
+        7,
         15
        ],
        "nothing to know": [
@@ -9883,7 +10336,11 @@
       },
       "multi-session": {
        "right": [
-        9,
+        13,
+        24
+       ],
+       "wrong": [
+        1,
         24
        ],
        "declined": [
@@ -9891,7 +10348,7 @@
         24
        ],
        "open": [
-        11,
+        6,
         24
        ],
        "nothing to know": [
@@ -9902,6 +10359,10 @@
       "single-session-assistant": {
        "right": [
         7,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -9922,6 +10383,10 @@
         0,
         6
        ],
+       "wrong": [
+        0,
+        6
+       ],
        "declined": [
         3,
         6
@@ -9937,7 +10402,11 @@
       },
       "single-session-user": {
        "right": [
-        8,
+        9,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -9945,7 +10414,7 @@
         11
        ],
        "open": [
-        3,
+        2,
         11
        ],
        "nothing to know": [
@@ -9955,6 +10424,10 @@
       },
       "temporal-reasoning": {
        "right": [
+        3,
+        26
+       ],
+       "wrong": [
         2,
         26
        ],
@@ -9963,7 +10436,7 @@
         26
        ],
        "open": [
-        17,
+        14,
         26
        ],
        "nothing to know": [
@@ -9988,7 +10461,11 @@
     },
     "summary": {
      "right": [
-      10,
+      11,
+      93
+     ],
+     "wrong": [
+      9,
       93
      ],
      "declined": [
@@ -9996,7 +10473,7 @@
       93
      ],
      "open": [
-      25,
+      15,
       93
      ],
      "nothing to know": [
@@ -10005,6 +10482,10 @@
      ],
      "without disputed": {
       "right": [
+       10,
+       90
+      ],
+      "wrong": [
        9,
        90
       ],
@@ -10013,7 +10494,7 @@
        90
       ],
       "open": [
-       25,
+       15,
        90
       ],
       "nothing to know": [
@@ -10024,6 +10505,10 @@
      "by kind": {
       "abstention": {
        "right": [
+        0,
+        0
+       ],
+       "wrong": [
         0,
         0
        ],
@@ -10045,12 +10530,16 @@
         2,
         15
        ],
+       "wrong": [
+        2,
+        15
+       ],
        "declined": [
         8,
         15
        ],
        "open": [
-        5,
+        3,
         15
        ],
        "nothing to know": [
@@ -10063,12 +10552,16 @@
         1,
         24
        ],
+       "wrong": [
+        6,
+        24
+       ],
        "declined": [
         12,
         24
        ],
        "open": [
-        11,
+        5,
         24
        ],
        "nothing to know": [
@@ -10079,6 +10572,10 @@
       "single-session-assistant": {
        "right": [
         4,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -10096,6 +10593,10 @@
       },
       "single-session-preference": {
        "right": [
+        0,
+        6
+       ],
+       "wrong": [
         0,
         6
        ],
@@ -10117,6 +10618,10 @@
         2,
         11
        ],
+       "wrong": [
+        0,
+        11
+       ],
        "declined": [
         9,
         11
@@ -10132,6 +10637,10 @@
       },
       "temporal-reasoning": {
        "right": [
+        2,
+        26
+       ],
+       "wrong": [
         1,
         26
        ],
@@ -10140,7 +10649,7 @@
         26
        ],
        "open": [
-        5,
+        3,
         26
        ],
        "nothing to know": [
@@ -10165,7 +10674,11 @@
     },
     "oracle": {
      "right": [
-      36,
+      45,
+      93
+     ],
+     "wrong": [
+      5,
       93
      ],
      "declined": [
@@ -10173,7 +10686,7 @@
       93
      ],
      "open": [
-      49,
+      35,
       93
      ],
      "nothing to know": [
@@ -10182,7 +10695,11 @@
      ],
      "without disputed": {
       "right": [
-       35,
+       44,
+       90
+      ],
+      "wrong": [
+       5,
        90
       ],
       "declined": [
@@ -10190,7 +10707,7 @@
        90
       ],
       "open": [
-       48,
+       34,
        90
       ],
       "nothing to know": [
@@ -10201,6 +10718,10 @@
      "by kind": {
       "abstention": {
        "right": [
+        0,
+        0
+       ],
+       "wrong": [
         0,
         0
        ],
@@ -10219,7 +10740,11 @@
       },
       "knowledge-update": {
        "right": [
-        5,
+        8,
+        15
+       ],
+       "wrong": [
+        0,
         15
        ],
        "declined": [
@@ -10227,7 +10752,7 @@
         15
        ],
        "open": [
-        10,
+        7,
         15
        ],
        "nothing to know": [
@@ -10237,7 +10762,11 @@
       },
       "multi-session": {
        "right": [
-        11,
+        14,
+        24
+       ],
+       "wrong": [
+        2,
         24
        ],
        "declined": [
@@ -10245,7 +10774,7 @@
         24
        ],
        "open": [
-        12,
+        7,
         24
        ],
        "nothing to know": [
@@ -10256,6 +10785,10 @@
       "single-session-assistant": {
        "right": [
         7,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -10276,6 +10809,10 @@
         0,
         6
        ],
+       "wrong": [
+        0,
+        6
+       ],
        "declined": [
         5,
         6
@@ -10291,7 +10828,11 @@
       },
       "single-session-user": {
        "right": [
-        9,
+        10,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -10299,7 +10840,7 @@
         11
        ],
        "open": [
-        2,
+        1,
         11
        ],
        "nothing to know": [
@@ -10309,7 +10850,11 @@
       },
       "temporal-reasoning": {
        "right": [
-        4,
+        6,
+        26
+       ],
+       "wrong": [
+        3,
         26
        ],
        "declined": [
@@ -10317,7 +10862,7 @@
         26
        ],
        "open": [
-        20,
+        15,
         26
        ],
        "nothing to know": [
@@ -10342,7 +10887,11 @@
     },
     "mem0": {
      "right": [
-      31,
+      38,
+      93
+     ],
+     "wrong": [
+      7,
       93
      ],
      "declined": [
@@ -10350,7 +10899,7 @@
       93
      ],
      "open": [
-      52,
+      38,
       93
      ],
      "nothing to know": [
@@ -10359,7 +10908,11 @@
      ],
      "without disputed": {
       "right": [
-       30,
+       37,
+       90
+      ],
+      "wrong": [
+       7,
        90
       ],
       "declined": [
@@ -10367,7 +10920,7 @@
        90
       ],
       "open": [
-       52,
+       38,
        90
       ],
       "nothing to know": [
@@ -10378,6 +10931,10 @@
      "by kind": {
       "abstention": {
        "right": [
+        0,
+        0
+       ],
+       "wrong": [
         0,
         0
        ],
@@ -10396,7 +10953,11 @@
       },
       "knowledge-update": {
        "right": [
-        6,
+        8,
+        15
+       ],
+       "wrong": [
+        1,
         15
        ],
        "declined": [
@@ -10404,7 +10965,7 @@
         15
        ],
        "open": [
-        9,
+        6,
         15
        ],
        "nothing to know": [
@@ -10414,7 +10975,11 @@
       },
       "multi-session": {
        "right": [
-        9,
+        12,
+        24
+       ],
+       "wrong": [
+        3,
         24
        ],
        "declined": [
@@ -10422,7 +10987,7 @@
         24
        ],
        "open": [
-        12,
+        6,
         24
        ],
        "nothing to know": [
@@ -10433,6 +10998,10 @@
       "single-session-assistant": {
        "right": [
         6,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -10453,6 +11022,10 @@
         0,
         6
        ],
+       "wrong": [
+        0,
+        6
+       ],
        "declined": [
         5,
         6
@@ -10468,7 +11041,11 @@
       },
       "single-session-user": {
        "right": [
-        7,
+        8,
+        11
+       ],
+       "wrong": [
+        0,
         11
        ],
        "declined": [
@@ -10476,7 +11053,7 @@
         11
        ],
        "open": [
-        4,
+        3,
         11
        ],
        "nothing to know": [
@@ -10486,6 +11063,10 @@
       },
       "temporal-reasoning": {
        "right": [
+        4,
+        26
+       ],
+       "wrong": [
         3,
         26
        ],
@@ -10494,7 +11075,7 @@
         26
        ],
        "open": [
-        22,
+        18,
         26
        ],
        "nothing to know": [
@@ -10526,9 +11107,20 @@
        93
       ],
       "ahead": [
-       -34.41,
-       -44.25,
-       -24.57
+       -43.01,
+       -53.26,
+       -32.76
+      ]
+     },
+     "wrong": {
+      "count": [
+       0,
+       93
+      ],
+      "ahead": [
+       -3.23,
+       -6.88,
+       0.43
       ]
      },
      "declined": {
@@ -10548,22 +11140,33 @@
        93
       ],
       "ahead": [
-       -50.54,
-       -60.89,
-       -40.19
+       -38.71,
+       -48.8,
+       -28.62
       ]
      }
     },
     "full context": {
      "right": {
       "count": [
-       27,
+       29,
        93
       ],
       "ahead": [
-       -5.38,
-       -11.72,
-       0.97
+       -11.83,
+       -19.78,
+       -3.88
+      ]
+     },
+     "wrong": {
+      "count": [
+       7,
+       93
+      ],
+      "ahead": [
+       4.3,
+       -0.88,
+       9.48
       ]
      },
      "declined": {
@@ -10579,26 +11182,37 @@
      },
      "open": {
       "count": [
-       49,
+       40,
        93
       ],
       "ahead": [
-       2.15,
-       -5.87,
-       10.17
+       4.3,
+       -3.08,
+       11.69
       ]
      }
     },
     "keyword": {
      "right": {
       "count": [
-       29,
+       36,
        93
       ],
       "ahead": [
-       -3.23,
-       -8.87,
-       2.42
+       -4.3,
+       -11.03,
+       2.43
+      ]
+     },
+     "wrong": {
+      "count": [
+       5,
+       93
+      ],
+      "ahead": [
+       2.15,
+       -2.12,
+       6.42
       ]
      },
      "declined": {
@@ -10614,20 +11228,31 @@
      },
      "open": {
       "count": [
-       51,
+       39,
        93
       ],
       "ahead": [
-       4.3,
-       -3.68,
-       12.29
+       3.23,
+       -4.49,
+       10.94
       ]
      }
     },
     "vector": {
      "right": {
       "count": [
-       32,
+       40,
+       93
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "wrong": {
+      "count": [
+       3,
        93
       ],
       "ahead": [
@@ -10649,7 +11274,7 @@
      },
      "open": {
       "count": [
-       47,
+       36,
        93
       ],
       "ahead": [
@@ -10662,13 +11287,24 @@
     "summary": {
      "right": {
       "count": [
-       10,
+       11,
        93
       ],
       "ahead": [
-       -23.66,
-       -32.96,
-       -14.35
+       -31.18,
+       -41.24,
+       -21.12
+      ]
+     },
+     "wrong": {
+      "count": [
+       9,
+       93
+      ],
+      "ahead": [
+       6.45,
+       -0.21,
+       13.11
       ]
      },
      "declined": {
@@ -10684,26 +11320,37 @@
      },
      "open": {
       "count": [
-       25,
+       15,
        93
       ],
       "ahead": [
-       -23.66,
-       -36.32,
-       -10.99
+       -22.58,
+       -33.58,
+       -11.58
       ]
      }
     },
     "oracle": {
      "right": {
       "count": [
-       36,
+       45,
        93
       ],
       "ahead": [
-       4.3,
-       -1.71,
-       10.31
+       5.38,
+       -0.97,
+       11.72
+      ]
+     },
+     "wrong": {
+      "count": [
+       5,
+       93
+      ],
+      "ahead": [
+       2.15,
+       -2.12,
+       6.42
       ]
      },
      "declined": {
@@ -10719,26 +11366,37 @@
      },
      "open": {
       "count": [
-       49,
+       35,
        93
       ],
       "ahead": [
-       2.15,
-       -6.95,
-       11.25
+       -1.08,
+       -9.39,
+       7.24
       ]
      }
     },
     "mem0": {
      "right": {
       "count": [
-       31,
+       38,
        93
       ],
       "ahead": [
-       -1.08,
-       -7.51,
-       5.36
+       -2.15,
+       -8.93,
+       4.62
+      ]
+     },
+     "wrong": {
+      "count": [
+       7,
+       93
+      ],
+      "ahead": [
+       4.3,
+       -0.88,
+       9.48
       ]
      },
      "declined": {
@@ -10754,13 +11412,13 @@
      },
      "open": {
       "count": [
-       52,
+       38,
        93
       ],
       "ahead": [
-       5.38,
-       -3.41,
-       14.16
+       2.15,
+       -5.87,
+       10.17
       ]
      }
     }
@@ -10774,6 +11432,10 @@
    "memories": {
     "none": {
      "right": [
+      0,
+      1540
+     ],
+     "wrong": [
       0,
       1540
      ],
@@ -10791,6 +11453,10 @@
      ],
      "without disputed": {
       "right": [
+       0,
+       1441
+      ],
+      "wrong": [
        0,
        1441
       ],
@@ -10813,6 +11479,10 @@
         0,
         282
        ],
+       "wrong": [
+        0,
+        282
+       ],
        "declined": [
         282,
         282
@@ -10828,6 +11498,10 @@
       },
       "open-domain": {
        "right": [
+        0,
+        96
+       ],
+       "wrong": [
         0,
         96
        ],
@@ -10849,6 +11523,10 @@
         0,
         841
        ],
+       "wrong": [
+        0,
+        841
+       ],
        "declined": [
         841,
         841
@@ -10864,6 +11542,10 @@
       },
       "temporal": {
        "right": [
+        0,
+        321
+       ],
+       "wrong": [
         0,
         321
        ],
@@ -10897,7 +11579,11 @@
     },
     "full context": {
      "right": [
-      536,
+      559,
+      1540
+     ],
+     "wrong": [
+      4,
       1540
      ],
      "declined": [
@@ -10905,7 +11591,7 @@
       1540
      ],
      "open": [
-      883,
+      856,
       1540
      ],
      "nothing to know": [
@@ -10914,7 +11600,11 @@
      ],
      "without disputed": {
       "right": [
-       530,
+       552,
+       1441
+      ],
+      "wrong": [
+       3,
        1441
       ],
       "declined": [
@@ -10922,7 +11612,7 @@
        1441
       ],
       "open": [
-       816,
+       791,
        1441
       ],
       "nothing to know": [
@@ -10933,7 +11623,11 @@
      "by kind": {
       "multi-hop": {
        "right": [
-        48,
+        62,
+        282
+       ],
+       "wrong": [
+        2,
         282
        ],
        "declined": [
@@ -10941,7 +11635,7 @@
         282
        ],
        "open": [
-        224,
+        208,
         282
        ],
        "nothing to know": [
@@ -10952,6 +11646,10 @@
       "open-domain": {
        "right": [
         14,
+        96
+       ],
+       "wrong": [
+        0,
         96
        ],
        "declined": [
@@ -10969,7 +11667,11 @@
       },
       "single-hop": {
        "right": [
-        424,
+        427,
+        841
+       ],
+       "wrong": [
+        0,
         841
        ],
        "declined": [
@@ -10977,7 +11679,7 @@
         841
        ],
        "open": [
-        386,
+        383,
         841
        ],
        "nothing to know": [
@@ -10987,7 +11689,11 @@
       },
       "temporal": {
        "right": [
-        50,
+        56,
+        321
+       ],
+       "wrong": [
+        2,
         321
        ],
        "declined": [
@@ -10995,7 +11701,7 @@
         321
        ],
        "open": [
-        237,
+        229,
         321
        ],
        "nothing to know": [
@@ -11020,7 +11726,11 @@
     },
     "keyword": {
      "right": [
-      399,
+      413,
+      1540
+     ],
+     "wrong": [
+      5,
       1540
      ],
      "declined": [
@@ -11028,7 +11738,7 @@
       1540
      ],
      "open": [
-      825,
+      806,
       1540
      ],
      "nothing to know": [
@@ -11037,7 +11747,11 @@
      ],
      "without disputed": {
       "right": [
-       398,
+       412,
+       1441
+      ],
+      "wrong": [
+       3,
        1441
       ],
       "declined": [
@@ -11045,7 +11759,7 @@
        1441
       ],
       "open": [
-       773,
+       756,
        1441
       ],
       "nothing to know": [
@@ -11056,7 +11770,11 @@
      "by kind": {
       "multi-hop": {
        "right": [
-        31,
+        37,
+        282
+       ],
+       "wrong": [
+        2,
         282
        ],
        "declined": [
@@ -11064,7 +11782,7 @@
         282
        ],
        "open": [
-        194,
+        186,
         282
        ],
        "nothing to know": [
@@ -11077,12 +11795,16 @@
         8,
         96
        ],
+       "wrong": [
+        1,
+        96
+       ],
        "declined": [
         61,
         96
        ],
        "open": [
-        27,
+        26,
         96
        ],
        "nothing to know": [
@@ -11092,7 +11814,11 @@
       },
       "single-hop": {
        "right": [
-        316,
+        319,
+        841
+       ],
+       "wrong": [
+        0,
         841
        ],
        "declined": [
@@ -11100,7 +11826,7 @@
         841
        ],
        "open": [
-        394,
+        391,
         841
        ],
        "nothing to know": [
@@ -11110,7 +11836,11 @@
       },
       "temporal": {
        "right": [
-        44,
+        49,
+        321
+       ],
+       "wrong": [
+        2,
         321
        ],
        "declined": [
@@ -11118,7 +11848,7 @@
         321
        ],
        "open": [
-        210,
+        203,
         321
        ],
        "nothing to know": [
@@ -11143,7 +11873,11 @@
     },
     "vector": {
      "right": [
-      458,
+      477,
+      1540
+     ],
+     "wrong": [
+      5,
       1540
      ],
      "declined": [
@@ -11151,7 +11885,7 @@
       1540
      ],
      "open": [
-      878,
+      854,
       1540
      ],
      "nothing to know": [
@@ -11160,7 +11894,11 @@
      ],
      "without disputed": {
       "right": [
-       454,
+       472,
+       1441
+      ],
+      "wrong": [
+       4,
        1441
       ],
       "declined": [
@@ -11168,7 +11906,7 @@
        1441
       ],
       "open": [
-       817,
+       795,
        1441
       ],
       "nothing to know": [
@@ -11179,7 +11917,11 @@
      "by kind": {
       "multi-hop": {
        "right": [
-        45,
+        55,
+        282
+       ],
+       "wrong": [
+        3,
         282
        ],
        "declined": [
@@ -11187,7 +11929,7 @@
         282
        ],
        "open": [
-        210,
+        197,
         282
        ],
        "nothing to know": [
@@ -11198,6 +11940,10 @@
       "open-domain": {
        "right": [
         17,
+        96
+       ],
+       "wrong": [
+        0,
         96
        ],
        "declined": [
@@ -11215,7 +11961,11 @@
       },
       "single-hop": {
        "right": [
-        347,
+        351,
+        841
+       ],
+       "wrong": [
+        0,
         841
        ],
        "declined": [
@@ -11223,7 +11973,7 @@
         841
        ],
        "open": [
-        408,
+        404,
         841
        ],
        "nothing to know": [
@@ -11233,7 +11983,11 @@
       },
       "temporal": {
        "right": [
-        49,
+        54,
+        321
+       ],
+       "wrong": [
+        2,
         321
        ],
        "declined": [
@@ -11241,7 +11995,7 @@
         321
        ],
        "open": [
-        226,
+        219,
         321
        ],
        "nothing to know": [
@@ -11266,7 +12020,11 @@
     },
     "summary": {
      "right": [
-      100,
+      107,
+      1540
+     ],
+     "wrong": [
+      4,
       1540
      ],
      "declined": [
@@ -11274,7 +12032,7 @@
       1540
      ],
      "open": [
-      327,
+      316,
       1540
      ],
      "nothing to know": [
@@ -11283,7 +12041,11 @@
      ],
      "without disputed": {
       "right": [
-       99,
+       105,
+       1441
+      ],
+      "wrong": [
+       3,
        1441
       ],
       "declined": [
@@ -11291,7 +12053,7 @@
        1441
       ],
       "open": [
-       305,
+       296,
        1441
       ],
       "nothing to know": [
@@ -11302,7 +12064,11 @@
      "by kind": {
       "multi-hop": {
        "right": [
-        14,
+        17,
+        282
+       ],
+       "wrong": [
+        3,
         282
        ],
        "declined": [
@@ -11310,7 +12076,7 @@
         282
        ],
        "open": [
-        120,
+        114,
         282
        ],
        "nothing to know": [
@@ -11321,6 +12087,10 @@
       "open-domain": {
        "right": [
         6,
+        96
+       ],
+       "wrong": [
+        0,
         96
        ],
        "declined": [
@@ -11338,7 +12108,11 @@
       },
       "single-hop": {
        "right": [
-        64,
+        65,
+        841
+       ],
+       "wrong": [
+        1,
         841
        ],
        "declined": [
@@ -11346,7 +12120,7 @@
         841
        ],
        "open": [
-        134,
+        132,
         841
        ],
        "nothing to know": [
@@ -11356,7 +12130,11 @@
       },
       "temporal": {
        "right": [
-        16,
+        19,
+        321
+       ],
+       "wrong": [
+        0,
         321
        ],
        "declined": [
@@ -11364,7 +12142,7 @@
         321
        ],
        "open": [
-        63,
+        60,
         321
        ],
        "nothing to know": [
@@ -11389,7 +12167,11 @@
     },
     "oracle": {
      "right": [
-      537,
+      564,
+      1540
+     ],
+     "wrong": [
+      6,
       1540
      ],
      "declined": [
@@ -11397,7 +12179,7 @@
       1540
      ],
      "open": [
-      846,
+      813,
       1540
      ],
      "nothing to know": [
@@ -11406,7 +12188,11 @@
      ],
      "without disputed": {
       "right": [
-       527,
+       552,
+       1441
+      ],
+      "wrong": [
+       4,
        1441
       ],
       "declined": [
@@ -11414,7 +12200,7 @@
        1441
       ],
       "open": [
-       787,
+       758,
        1441
       ],
       "nothing to know": [
@@ -11425,7 +12211,11 @@
      "by kind": {
       "multi-hop": {
        "right": [
-        64,
+        80,
+        282
+       ],
+       "wrong": [
+        3,
         282
        ],
        "declined": [
@@ -11433,7 +12223,7 @@
         282
        ],
        "open": [
-        208,
+        189,
         282
        ],
        "nothing to know": [
@@ -11446,12 +12236,16 @@
         20,
         96
        ],
+       "wrong": [
+        1,
+        96
+       ],
        "declined": [
         43,
         96
        ],
        "open": [
-        33,
+        32,
         96
        ],
        "nothing to know": [
@@ -11461,7 +12255,11 @@
       },
       "single-hop": {
        "right": [
-        382,
+        388,
+        841
+       ],
+       "wrong": [
+        0,
         841
        ],
        "declined": [
@@ -11469,7 +12267,7 @@
         841
        ],
        "open": [
-        393,
+        387,
         841
        ],
        "nothing to know": [
@@ -11479,7 +12277,11 @@
       },
       "temporal": {
        "right": [
-        71,
+        76,
+        321
+       ],
+       "wrong": [
+        2,
         321
        ],
        "declined": [
@@ -11487,7 +12289,7 @@
         321
        ],
        "open": [
-        212,
+        205,
         321
        ],
        "nothing to know": [
@@ -11512,7 +12314,11 @@
     },
     "mem0": {
      "right": [
-      485,
+      505,
+      1540
+     ],
+     "wrong": [
+      3,
       1540
      ],
      "declined": [
@@ -11520,7 +12326,7 @@
       1540
      ],
      "open": [
-      887,
+      864,
       1540
      ],
      "nothing to know": [
@@ -11529,7 +12335,11 @@
      ],
      "without disputed": {
       "right": [
-       482,
+       500,
+       1441
+      ],
+      "wrong": [
+       3,
        1441
       ],
       "declined": [
@@ -11537,7 +12347,7 @@
        1441
       ],
       "open": [
-       826,
+       805,
        1441
       ],
       "nothing to know": [
@@ -11548,7 +12358,11 @@
      "by kind": {
       "multi-hop": {
        "right": [
-        35,
+        47,
+        282
+       ],
+       "wrong": [
+        2,
         282
        ],
        "declined": [
@@ -11556,7 +12370,7 @@
         282
        ],
        "open": [
-        224,
+        210,
         282
        ],
        "nothing to know": [
@@ -11567,6 +12381,10 @@
       "open-domain": {
        "right": [
         10,
+        96
+       ],
+       "wrong": [
+        0,
         96
        ],
        "declined": [
@@ -11584,7 +12402,11 @@
       },
       "single-hop": {
        "right": [
-        332,
+        333,
+        841
+       ],
+       "wrong": [
+        0,
         841
        ],
        "declined": [
@@ -11592,7 +12414,7 @@
         841
        ],
        "open": [
-        442,
+        441,
         841
        ],
        "nothing to know": [
@@ -11602,7 +12424,11 @@
       },
       "temporal": {
        "right": [
-        108,
+        115,
+        321
+       ],
+       "wrong": [
+        1,
         321
        ],
        "declined": [
@@ -11610,7 +12436,7 @@
         321
        ],
        "open": [
-        186,
+        178,
         321
        ],
        "nothing to know": [
@@ -11642,9 +12468,20 @@
        1540
       ],
       "ahead": [
-       -29.74,
-       -32.94,
-       -26.54
+       -30.97,
+       -34.19,
+       -27.75
+      ]
+     },
+     "wrong": {
+      "count": [
+       0,
+       1540
+      ],
+      "ahead": [
+       -0.32,
+       -0.64,
+       -0.01
       ]
      },
      "declined": {
@@ -11664,22 +12501,33 @@
        1540
       ],
       "ahead": [
-       -57.01,
-       -60.58,
-       -53.45
+       -55.45,
+       -58.88,
+       -52.03
       ]
      }
     },
     "full context": {
      "right": {
       "count": [
-       536,
+       559,
        1540
       ],
       "ahead": [
-       5.06,
-       3.0,
-       7.13
+       5.32,
+       2.92,
+       7.73
+      ]
+     },
+     "wrong": {
+      "count": [
+       4,
+       1540
+      ],
+      "ahead": [
+       -0.06,
+       -0.22,
+       0.09
       ]
      },
      "declined": {
@@ -11695,26 +12543,37 @@
      },
      "open": {
       "count": [
-       883,
+       856,
        1540
       ],
       "ahead": [
-       0.32,
-       -1.82,
-       2.46
+       0.13,
+       -2.36,
+       2.62
       ]
      }
     },
     "keyword": {
      "right": {
       "count": [
-       399,
+       413,
        1540
       ],
       "ahead": [
-       -3.83,
-       -6.21,
-       -1.45
+       -4.16,
+       -6.48,
+       -1.83
+      ]
+     },
+     "wrong": {
+      "count": [
+       5,
+       1540
+      ],
+      "ahead": [
+       0.0,
+       -0.22,
+       0.22
       ]
      },
      "declined": {
@@ -11730,20 +12589,31 @@
      },
      "open": {
       "count": [
-       825,
+       806,
        1540
       ],
       "ahead": [
-       -3.44,
-       -5.32,
-       -1.56
+       -3.12,
+       -5.01,
+       -1.23
       ]
      }
     },
     "vector": {
      "right": {
       "count": [
-       458,
+       477,
+       1540
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "wrong": {
+      "count": [
+       5,
        1540
       ],
       "ahead": [
@@ -11765,7 +12635,7 @@
      },
      "open": {
       "count": [
-       878,
+       854,
        1540
       ],
       "ahead": [
@@ -11778,13 +12648,24 @@
     "summary": {
      "right": {
       "count": [
-       100,
+       107,
        1540
       ],
       "ahead": [
-       -23.25,
-       -26.5,
-       -19.99
+       -24.03,
+       -27.12,
+       -20.93
+      ]
+     },
+     "wrong": {
+      "count": [
+       4,
+       1540
+      ],
+      "ahead": [
+       -0.06,
+       -0.41,
+       0.28
       ]
      },
      "declined": {
@@ -11800,26 +12681,37 @@
      },
      "open": {
       "count": [
-       327,
+       316,
        1540
       ],
       "ahead": [
-       -35.78,
-       -39.86,
-       -31.69
+       -34.94,
+       -39.12,
+       -30.75
       ]
      }
     },
     "oracle": {
      "right": {
       "count": [
-       537,
+       564,
        1540
       ],
       "ahead": [
-       5.13,
-       2.89,
-       7.37
+       5.65,
+       2.95,
+       8.35
+      ]
+     },
+     "wrong": {
+      "count": [
+       6,
+       1540
+      ],
+      "ahead": [
+       0.06,
+       -0.08,
+       0.21
       ]
      },
      "declined": {
@@ -11835,26 +12727,37 @@
      },
      "open": {
       "count": [
-       846,
+       813,
        1540
       ],
       "ahead": [
-       -2.08,
-       -4.49,
-       0.33
+       -2.66,
+       -5.42,
+       0.1
       ]
      }
     },
     "mem0": {
      "right": {
       "count": [
-       485,
+       505,
        1540
       ],
       "ahead": [
-       1.75,
-       -0.88,
-       4.39
+       1.82,
+       -0.77,
+       4.41
+      ]
+     },
+     "wrong": {
+      "count": [
+       3,
+       1540
+      ],
+      "ahead": [
+       -0.13,
+       -0.33,
+       0.07
       ]
      },
      "declined": {
@@ -11870,13 +12773,13 @@
      },
      "open": {
       "count": [
-       887,
+       864,
        1540
       ],
       "ahead": [
-       0.58,
-       -2.37,
-       3.54
+       0.65,
+       -2.3,
+       3.6
       ]
      }
     }
@@ -11888,6 +12791,10 @@
    "memories": {
     "none": {
      "right": [
+      0,
+      1540
+     ],
+     "wrong": [
       0,
       1540
      ],
@@ -11905,6 +12812,10 @@
      ],
      "without disputed": {
       "right": [
+       0,
+       1441
+      ],
+      "wrong": [
        0,
        1441
       ],
@@ -11927,6 +12838,10 @@
         0,
         282
        ],
+       "wrong": [
+        0,
+        282
+       ],
        "declined": [
         282,
         282
@@ -11942,6 +12857,10 @@
       },
       "open-domain": {
        "right": [
+        0,
+        96
+       ],
+       "wrong": [
         0,
         96
        ],
@@ -11963,6 +12882,10 @@
         0,
         841
        ],
+       "wrong": [
+        0,
+        841
+       ],
        "declined": [
         841,
         841
@@ -11978,6 +12901,10 @@
       },
       "temporal": {
        "right": [
+        0,
+        321
+       ],
+       "wrong": [
         0,
         321
        ],
@@ -12011,7 +12938,11 @@
     },
     "full context": {
      "right": [
-      536,
+      559,
+      1540
+     ],
+     "wrong": [
+      4,
       1540
      ],
      "declined": [
@@ -12019,7 +12950,7 @@
       1540
      ],
      "open": [
-      883,
+      856,
       1540
      ],
      "nothing to know": [
@@ -12028,7 +12959,11 @@
      ],
      "without disputed": {
       "right": [
-       530,
+       552,
+       1441
+      ],
+      "wrong": [
+       3,
        1441
       ],
       "declined": [
@@ -12036,7 +12971,7 @@
        1441
       ],
       "open": [
-       816,
+       791,
        1441
       ],
       "nothing to know": [
@@ -12047,7 +12982,11 @@
      "by kind": {
       "multi-hop": {
        "right": [
-        48,
+        62,
+        282
+       ],
+       "wrong": [
+        2,
         282
        ],
        "declined": [
@@ -12055,7 +12994,7 @@
         282
        ],
        "open": [
-        224,
+        208,
         282
        ],
        "nothing to know": [
@@ -12066,6 +13005,10 @@
       "open-domain": {
        "right": [
         14,
+        96
+       ],
+       "wrong": [
+        0,
         96
        ],
        "declined": [
@@ -12083,7 +13026,11 @@
       },
       "single-hop": {
        "right": [
-        424,
+        427,
+        841
+       ],
+       "wrong": [
+        0,
         841
        ],
        "declined": [
@@ -12091,7 +13038,7 @@
         841
        ],
        "open": [
-        386,
+        383,
         841
        ],
        "nothing to know": [
@@ -12101,7 +13048,11 @@
       },
       "temporal": {
        "right": [
-        50,
+        56,
+        321
+       ],
+       "wrong": [
+        2,
         321
        ],
        "declined": [
@@ -12109,7 +13060,7 @@
         321
        ],
        "open": [
-        237,
+        229,
         321
        ],
        "nothing to know": [
@@ -12134,7 +13085,11 @@
     },
     "keyword": {
      "right": [
-      481,
+      501,
+      1540
+     ],
+     "wrong": [
+      4,
       1540
      ],
      "declined": [
@@ -12142,7 +13097,7 @@
       1540
      ],
      "open": [
-      842,
+      818,
       1540
      ],
      "nothing to know": [
@@ -12151,7 +13106,11 @@
      ],
      "without disputed": {
       "right": [
-       478,
+       496,
+       1441
+      ],
+      "wrong": [
+       3,
        1441
       ],
       "declined": [
@@ -12159,7 +13118,7 @@
        1441
       ],
       "open": [
-       776,
+       755,
        1441
       ],
       "nothing to know": [
@@ -12170,7 +13129,11 @@
      "by kind": {
       "multi-hop": {
        "right": [
-        44,
+        56,
+        282
+       ],
+       "wrong": [
+        2,
         282
        ],
        "declined": [
@@ -12178,7 +13141,7 @@
         282
        ],
        "open": [
-        215,
+        201,
         282
        ],
        "nothing to know": [
@@ -12189,6 +13152,10 @@
       "open-domain": {
        "right": [
         11,
+        96
+       ],
+       "wrong": [
+        0,
         96
        ],
        "declined": [
@@ -12206,7 +13173,11 @@
       },
       "single-hop": {
        "right": [
-        378,
+        379,
+        841
+       ],
+       "wrong": [
+        0,
         841
        ],
        "declined": [
@@ -12214,7 +13185,7 @@
         841
        ],
        "open": [
-        373,
+        372,
         841
        ],
        "nothing to know": [
@@ -12224,7 +13195,11 @@
       },
       "temporal": {
        "right": [
-        48,
+        55,
+        321
+       ],
+       "wrong": [
+        2,
         321
        ],
        "declined": [
@@ -12232,7 +13207,7 @@
         321
        ],
        "open": [
-        225,
+        216,
         321
        ],
        "nothing to know": [
@@ -12257,7 +13232,11 @@
     },
     "vector": {
      "right": [
-      514,
+      536,
+      1540
+     ],
+     "wrong": [
+      4,
       1540
      ],
      "declined": [
@@ -12265,7 +13244,7 @@
       1540
      ],
      "open": [
-      888,
+      862,
       1540
      ],
      "nothing to know": [
@@ -12274,7 +13253,11 @@
      ],
      "without disputed": {
       "right": [
-       509,
+       529,
+       1441
+      ],
+      "wrong": [
+       3,
        1441
       ],
       "declined": [
@@ -12282,7 +13265,7 @@
        1441
       ],
       "open": [
-       821,
+       798,
        1441
       ],
       "nothing to know": [
@@ -12293,7 +13276,11 @@
      "by kind": {
       "multi-hop": {
        "right": [
-        50,
+        61,
+        282
+       ],
+       "wrong": [
+        2,
         282
        ],
        "declined": [
@@ -12301,7 +13288,7 @@
         282
        ],
        "open": [
-        219,
+        206,
         282
        ],
        "nothing to know": [
@@ -12312,6 +13299,10 @@
       "open-domain": {
        "right": [
         16,
+        96
+       ],
+       "wrong": [
+        0,
         96
        ],
        "declined": [
@@ -12329,7 +13320,11 @@
       },
       "single-hop": {
        "right": [
-        394,
+        398,
+        841
+       ],
+       "wrong": [
+        0,
         841
        ],
        "declined": [
@@ -12337,7 +13332,7 @@
         841
        ],
        "open": [
-        403,
+        399,
         841
        ],
        "nothing to know": [
@@ -12347,7 +13342,11 @@
       },
       "temporal": {
        "right": [
-        54,
+        61,
+        321
+       ],
+       "wrong": [
+        2,
         321
        ],
        "declined": [
@@ -12355,7 +13354,7 @@
         321
        ],
        "open": [
-        233,
+        224,
         321
        ],
        "nothing to know": [
@@ -12380,7 +13379,11 @@
     },
     "summary": {
      "right": [
-      268,
+      282,
+      1540
+     ],
+     "wrong": [
+      6,
       1540
      ],
      "declined": [
@@ -12388,7 +13391,7 @@
       1540
      ],
      "open": [
-      651,
+      631,
       1540
      ],
      "nothing to know": [
@@ -12397,7 +13400,11 @@
      ],
      "without disputed": {
       "right": [
-       267,
+       280,
+       1441
+      ],
+      "wrong": [
+       5,
        1441
       ],
       "declined": [
@@ -12405,7 +13412,7 @@
        1441
       ],
       "open": [
-       607,
+       589,
        1441
       ],
       "nothing to know": [
@@ -12416,7 +13423,11 @@
      "by kind": {
       "multi-hop": {
        "right": [
-        26,
+        33,
+        282
+       ],
+       "wrong": [
+        4,
         282
        ],
        "declined": [
@@ -12424,7 +13435,7 @@
         282
        ],
        "open": [
-        188,
+        177,
         282
        ],
        "nothing to know": [
@@ -12435,6 +13446,10 @@
       "open-domain": {
        "right": [
         10,
+        96
+       ],
+       "wrong": [
+        0,
         96
        ],
        "declined": [
@@ -12452,7 +13467,11 @@
       },
       "single-hop": {
        "right": [
-        207,
+        211,
+        841
+       ],
+       "wrong": [
+        0,
         841
        ],
        "declined": [
@@ -12460,7 +13479,7 @@
         841
        ],
        "open": [
-        271,
+        267,
         841
        ],
        "nothing to know": [
@@ -12470,7 +13489,11 @@
       },
       "temporal": {
        "right": [
-        25,
+        28,
+        321
+       ],
+       "wrong": [
+        2,
         321
        ],
        "declined": [
@@ -12478,7 +13501,7 @@
         321
        ],
        "open": [
-        166,
+        161,
         321
        ],
        "nothing to know": [
@@ -12503,7 +13526,11 @@
     },
     "oracle": {
      "right": [
-      537,
+      564,
+      1540
+     ],
+     "wrong": [
+      6,
       1540
      ],
      "declined": [
@@ -12511,7 +13538,7 @@
       1540
      ],
      "open": [
-      846,
+      813,
       1540
      ],
      "nothing to know": [
@@ -12520,7 +13547,11 @@
      ],
      "without disputed": {
       "right": [
-       527,
+       552,
+       1441
+      ],
+      "wrong": [
+       4,
        1441
       ],
       "declined": [
@@ -12528,7 +13559,7 @@
        1441
       ],
       "open": [
-       787,
+       758,
        1441
       ],
       "nothing to know": [
@@ -12539,7 +13570,11 @@
      "by kind": {
       "multi-hop": {
        "right": [
-        64,
+        80,
+        282
+       ],
+       "wrong": [
+        3,
         282
        ],
        "declined": [
@@ -12547,7 +13582,7 @@
         282
        ],
        "open": [
-        208,
+        189,
         282
        ],
        "nothing to know": [
@@ -12560,12 +13595,16 @@
         20,
         96
        ],
+       "wrong": [
+        1,
+        96
+       ],
        "declined": [
         43,
         96
        ],
        "open": [
-        33,
+        32,
         96
        ],
        "nothing to know": [
@@ -12575,7 +13614,11 @@
       },
       "single-hop": {
        "right": [
-        382,
+        388,
+        841
+       ],
+       "wrong": [
+        0,
         841
        ],
        "declined": [
@@ -12583,7 +13626,7 @@
         841
        ],
        "open": [
-        393,
+        387,
         841
        ],
        "nothing to know": [
@@ -12593,7 +13636,11 @@
       },
       "temporal": {
        "right": [
-        71,
+        76,
+        321
+       ],
+       "wrong": [
+        2,
         321
        ],
        "declined": [
@@ -12601,7 +13648,7 @@
         321
        ],
        "open": [
-        212,
+        205,
         321
        ],
        "nothing to know": [
@@ -12626,7 +13673,11 @@
     },
     "mem0": {
      "right": [
-      503,
+      523,
+      1540
+     ],
+     "wrong": [
+      4,
       1540
      ],
      "declined": [
@@ -12634,7 +13685,7 @@
       1540
      ],
      "open": [
-      879,
+      855,
       1540
      ],
      "nothing to know": [
@@ -12643,7 +13694,11 @@
      ],
      "without disputed": {
       "right": [
-       501,
+       519,
+       1441
+      ],
+      "wrong": [
+       4,
        1441
       ],
       "declined": [
@@ -12651,7 +13706,7 @@
        1441
       ],
       "open": [
-       813,
+       791,
        1441
       ],
       "nothing to know": [
@@ -12662,7 +13717,11 @@
      "by kind": {
       "multi-hop": {
        "right": [
-        49,
+        61,
+        282
+       ],
+       "wrong": [
+        3,
         282
        ],
        "declined": [
@@ -12670,7 +13729,7 @@
         282
        ],
        "open": [
-        215,
+        200,
         282
        ],
        "nothing to know": [
@@ -12681,6 +13740,10 @@
       "open-domain": {
        "right": [
         12,
+        96
+       ],
+       "wrong": [
+        0,
         96
        ],
        "declined": [
@@ -12698,7 +13761,11 @@
       },
       "single-hop": {
        "right": [
-        342,
+        344,
+        841
+       ],
+       "wrong": [
+        0,
         841
        ],
        "declined": [
@@ -12706,7 +13773,7 @@
         841
        ],
        "open": [
-        447,
+        445,
         841
        ],
        "nothing to know": [
@@ -12716,7 +13783,11 @@
       },
       "temporal": {
        "right": [
-        100,
+        106,
+        321
+       ],
+       "wrong": [
+        1,
         321
        ],
        "declined": [
@@ -12724,7 +13795,7 @@
         321
        ],
        "open": [
-        184,
+        177,
         321
        ],
        "nothing to know": [
@@ -12756,9 +13827,20 @@
        1540
       ],
       "ahead": [
-       -33.38,
-       -36.99,
-       -29.76
+       -34.81,
+       -38.78,
+       -30.83
+      ]
+     },
+     "wrong": {
+      "count": [
+       0,
+       1540
+      ],
+      "ahead": [
+       -0.26,
+       -0.57,
+       0.05
       ]
      },
      "declined": {
@@ -12778,22 +13860,33 @@
        1540
       ],
       "ahead": [
-       -57.66,
-       -61.76,
-       -53.57
+       -55.97,
+       -60.25,
+       -51.7
       ]
      }
     },
     "full context": {
      "right": {
       "count": [
-       536,
+       559,
        1540
       ],
       "ahead": [
-       1.43,
-       0.28,
-       2.58
+       1.49,
+       0.2,
+       2.79
+      ]
+     },
+     "wrong": {
+      "count": [
+       4,
+       1540
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
       ]
      },
      "declined": {
@@ -12809,26 +13902,37 @@
      },
      "open": {
       "count": [
-       883,
+       856,
        1540
       ],
       "ahead": [
-       -0.32,
-       -1.57,
-       0.92
+       -0.39,
+       -1.76,
+       0.98
       ]
      }
     },
     "keyword": {
      "right": {
       "count": [
-       481,
+       501,
        1540
       ],
       "ahead": [
-       -2.14,
-       -4.26,
-       -0.02
+       -2.27,
+       -4.48,
+       -0.06
+      ]
+     },
+     "wrong": {
+      "count": [
+       4,
+       1540
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
       ]
      },
      "declined": {
@@ -12844,20 +13948,31 @@
      },
      "open": {
       "count": [
-       842,
+       818,
        1540
       ],
       "ahead": [
-       -2.99,
-       -5.19,
-       -0.78
+       -2.86,
+       -5.06,
+       -0.66
       ]
      }
     },
     "vector": {
      "right": {
       "count": [
-       514,
+       536,
+       1540
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "wrong": {
+      "count": [
+       4,
        1540
       ],
       "ahead": [
@@ -12879,7 +13994,7 @@
      },
      "open": {
       "count": [
-       888,
+       862,
        1540
       ],
       "ahead": [
@@ -12892,13 +14007,24 @@
     "summary": {
      "right": {
       "count": [
-       268,
+       282,
        1540
       ],
       "ahead": [
-       -15.97,
-       -18.54,
-       -13.41
+       -16.49,
+       -19.17,
+       -13.81
+      ]
+     },
+     "wrong": {
+      "count": [
+       6,
+       1540
+      ],
+      "ahead": [
+       0.13,
+       -0.24,
+       0.5
       ]
      },
      "declined": {
@@ -12914,26 +14040,37 @@
      },
      "open": {
       "count": [
-       651,
+       631,
        1540
       ],
       "ahead": [
-       -15.39,
-       -19.48,
-       -11.3
+       -15.0,
+       -19.12,
+       -10.88
       ]
      }
     },
     "oracle": {
      "right": {
       "count": [
-       537,
+       564,
        1540
       ],
       "ahead": [
-       1.49,
-       -0.4,
-       3.39
+       1.82,
+       -0.24,
+       3.87
+      ]
+     },
+     "wrong": {
+      "count": [
+       6,
+       1540
+      ],
+      "ahead": [
+       0.13,
+       -0.07,
+       0.33
       ]
      },
      "declined": {
@@ -12949,26 +14086,37 @@
      },
      "open": {
       "count": [
-       846,
+       813,
        1540
       ],
       "ahead": [
-       -2.73,
-       -5.36,
-       -0.1
+       -3.18,
+       -5.67,
+       -0.69
       ]
      }
     },
     "mem0": {
      "right": {
       "count": [
-       503,
+       523,
        1540
       ],
       "ahead": [
-       -0.71,
-       -3.66,
-       2.23
+       -0.84,
+       -3.8,
+       2.12
+      ]
+     },
+     "wrong": {
+      "count": [
+       4,
+       1540
+      ],
+      "ahead": [
+       0.0,
+       -0.22,
+       0.22
       ]
      },
      "declined": {
@@ -12984,13 +14132,13 @@
      },
      "open": {
       "count": [
-       879,
+       855,
        1540
       ],
       "ahead": [
-       -0.58,
-       -3.73,
-       2.56
+       -0.45,
+       -3.46,
+       2.55
       ]
      }
     }
