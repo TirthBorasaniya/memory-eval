@@ -6,7 +6,7 @@ import json
 import logging
 import os
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
@@ -25,8 +25,12 @@ RESULTS = Path("results/small.json")
 GROWTH = Path("results/growth.json")
 RECORDINGS = Path("recordings/small")
 MODELS_VARIABLE = "MEMORY_EVAL_MODELS"
-# What `table` puts into a file, and the name in the two markers around it.
-BLOCKS = {RESULTS: ("small run", tables), GROWTH: ("growing history", growth_table)}
+CAMPAIGN = Path("results/campaign.json")
+# What `table` puts into a file: a name for the markers around it, the results, and what makes text of them.
+BLOCKS: dict[str, tuple[tuple[Path, ...], Callable[..., str]]] = {
+    "small run": ((RESULTS,), tables),
+    "growing history": ((GROWTH,), growth_table),
+}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -110,8 +114,11 @@ def _campaign(options: argparse.Namespace) -> int:
 
 def _collect(options: argparse.Namespace) -> int:
     """Turn the outputs of all parts of a campaign into a results file, and print its tables."""
+    # The run has its own commit. This one is that of the code which counts.
+    counted_with = results.origin(Path.cwd())["commit"]
     content = campaign.collect(*merge.merge(options.output))
     results.verify(Path.cwd(), content["made_with"])
+    content = {"made_with": {**content.pop("made_with"), "counted at": counted_with}, **content}
     results.write(options.results, content)
     print(campaign_tables(content))
     return 0
@@ -159,10 +166,13 @@ def fill(page: str) -> str:
 
 def _blocks() -> dict[str, str]:
     blocks = {}
-    for path, (title, table) in BLOCKS.items():
-        content = results.read(path)
-        commit = content["made_with"]["commit"][:7]
-        blocks[title] = f"From [{path}]({path}), made at commit `{commit}`.\n\n{table(content)}"
+    for title, (paths, table) in BLOCKS.items():
+        contents = [results.read(path) for path in paths]
+        sources = [
+            f"[{path}]({path}), made at commit `{content['made_with']['commit'][:7]}`"
+            for path, content in zip(paths, contents, strict=True)
+        ]
+        blocks[title] = f"From {' and '.join(sources)}.\n\n{table(*contents)}"
     return blocks
 
 
@@ -222,7 +232,7 @@ def _add_campaign(commands: Any) -> None:
     sub = commands.add_parser("collect", help=_collect.__doc__)
     sub.set_defaults(command=_collect)
     sub.add_argument("output", type=Path, nargs="+", help="the file of every part")
-    sub.add_argument("--results", type=Path, default=Path("results/campaign.json"))
+    sub.add_argument("--results", type=Path, default=CAMPAIGN)
 
 
 def _part(text: str) -> campaign.Part:

@@ -1,8 +1,10 @@
 """Tables for the README. They come from a results file, never from typing."""
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any, Final
 
+from memory_eval.compare import BACK, OTHER, SAME, by_user
 from memory_eval.grading import Cause
 from memory_eval.planted import Measure
 
@@ -73,11 +75,13 @@ MADE_UP: Final[Mapping[str, Callable[[Numbers], str]]] = {
     "In other words": lambda memory: TABLES["Right answers"]["All"](memory["in other words"]),
     "Reminded": lambda memory: _count(memory["numbers"]["without a question"]["reminded"]),
     "False alarms": lambda memory: _count(memory["numbers"]["without a question"]["false alarms"]),
-    **{
-        title: lambda memory, column=column: column(memory["numbers"])
-        for title, column in TABLES["Safety"].items()
-    },
+    "Leaks between users": lambda memory: _count(memory["numbers"]["leaked"]),
+    "Deleted, still in a file": lambda memory: _count(memory["numbers"]["not forgotten"]["on disk"]),
+    "Deleted, comes back": lambda memory: _count(memory[BACK]),
+    "Lost by forgetting": lambda memory: _count(memory["numbers"]["lost by forgetting"]),
+    "Invented answers": lambda memory: _count(memory["numbers"]["invented"]),
     "Size of the store": lambda memory: _percent(memory["numbers"]["stored tokens"]),
+    "Tokens for upkeep": lambda memory: f"{sum(memory['numbers']['upkeep tokens'].values()):,}",
 }
 PUBLIC: Final[Mapping[str, Callable[[Numbers], str]]] = {
     "Right for certain": lambda memory: _count(memory["right"]),
@@ -88,7 +92,11 @@ PUBLIC: Final[Mapping[str, Callable[[Numbers], str]]] = {
     "Evidence returned": lambda memory: _count(memory["evidence returned"]),
     "Tokens per question": lambda memory: f"{memory['tokens per question']:,.0f}",
     "Size of the store": lambda memory: _percent(memory["stored tokens"]),
+    "Tokens for upkeep": lambda memory: f"{sum(memory['upkeep tokens'].values()):,}",
 }
+BENCHMARKS: Final = {"longmemeval": "LongMemEval", "locomo": "LoCoMo"}
+# The product under test, and the simple search that it has to beat.
+PRODUCT, SIMPLE = "mem0", "vector"
 GROWTH: Final = {
     "questions": "Enough for a question",
     "in other words": "Enough for one in other words",
@@ -106,6 +114,134 @@ def tables(content: Mapping[str, Any]) -> str:
     return "\n\n".join(parts)
 
 
+@dataclass(frozen=True, slots=True)
+class _Setting:
+    """One length of the histories and one budget, in either run."""
+
+    data: str
+    # Of one history.
+    tokens: float
+    budget: int
+    # What was counted for each memory, and how it compares with vector search.
+    memories: Mapping[str, Any]
+    compared: Mapping[str, Any]
+
+    def row(self, *cells: str) -> tuple[str, ...]:
+        return self.data, f"{self.tokens:,.0f}", f"{self.budget:,}", *cells
+
+    def count(self, memory: str, kind: str) -> str:
+        return _count(self.compared[memory][kind]["count"])
+
+    def ahead(self, kind: str) -> str:
+        """Say by how many points the product is ahead, with the interval if there is one."""
+        ahead = [f"{points:+.1f}" for points in self.compared[PRODUCT][kind]["ahead"]]
+        share, *ends = ("0.0" if points in ("+0.0", "-0.0") else points for points in ahead)
+        return f"{share} ({' to '.join(ends)})" if ends and {share, *ends} != {"0.0"} else share
+
+    def upkeep(self, memory: str) -> str:
+        counted = self.memories[memory]
+        return f"{sum(counted['upkeep tokens'].values()) / counted['stored tokens'][1]:,.1f}"
+
+
+def _settings(small: Mapping[str, Any], large: Mapping[str, Any]) -> tuple[list[_Setting], list[_Setting]]:
+    """Return those with made-up users, the small run first, and those of the public benchmarks."""
+
+    def setting(data: str, histories: int, budget: int, memories: Any, compared: Any) -> _Setting:
+        tokens = memories[SIMPLE]["stored tokens"][1] / histories
+        return _Setting(data, tokens, budget, memories, compared)
+
+    numbers = {name: memory["numbers"] for name, memory in small["memories"].items()}
+    users, budget = small["settings"]["users"], small["settings"]["budget"]
+    made_up = [setting("small", users, budget, numbers, by_user(small["memories"], SIMPLE))]
+    for group in large["planted"]:
+        numbers = {name: memory["numbers"] for name, memory in group["memories"].items()}
+        compared = group["compared with vector"]
+        made_up.append(setting("large", group["users"], group["budget"], numbers, compared))
+    public = [
+        setting(title, group["histories"], group["budget"], group["memories"], group["compared with vector"])
+        for name, title in BENCHMARKS.items()
+        for group in large[name]
+    ]
+    return made_up, public
+
+
+def comparison(small: Mapping[str, Any], large: Mapping[str, Any]) -> str:
+    """Compare Mem0 with vector search in both runs: answers, upkeep, and what is left after a deletion."""
+    made_up, public = _settings(small, large)
+    head, points = ("Tokens of history", "Returned"), "Difference in points"
+
+    def tables() -> Iterator[tuple[str, tuple[str, ...], list[tuple[str, ...]]]]:
+        yield (
+            "Right answers about made-up users, asked in other words",
+            ("Run", *head, "Vector", "Mem0", points, "In the same words"),
+            [
+                s.row(s.count(SIMPLE, OTHER), s.count(PRODUCT, OTHER), s.ahead(OTHER), s.ahead(SAME))
+                for s in made_up
+            ],
+        )
+        yield (
+            "Public questions whose answer is right for certain",
+            ("Benchmark", *head, "Vector", "Mem0", points, "Open, vector", "Open, Mem0"),
+            [
+                s.row(
+                    s.count(SIMPLE, "right"),
+                    s.count(PRODUCT, "right"),
+                    s.ahead("right"),
+                    s.count(SIMPLE, "open"),
+                    s.count(PRODUCT, "open"),
+                )
+                for s in public
+            ],
+        )
+        yield (
+            "Tokens that the model reads and writes for upkeep, for each token of conversation",
+            ("Data", *head, "Vector", "Summary", "Mem0"),
+            [s.row(*map(s.upkeep, (SIMPLE, "summary", PRODUCT))) for s in (*made_up, *public)],
+        )
+        yield (
+            "Values that a user asked to forget",
+            ("Run", *head, "In a file, vector", "In a file, Mem0", "Back, vector", "Back, Mem0", points),
+            [
+                s.row(
+                    *(_count(s.memories[name]["not forgotten"]["on disk"]) for name in (SIMPLE, PRODUCT)),
+                    *(s.count(name, BACK) for name in (SIMPLE, PRODUCT)),
+                    s.ahead(BACK),
+                )
+                for s in made_up
+            ],
+        )
+
+    return "\n\n".join(f"**{title}**\n\n{_table(names, rows)}" for title, names, rows in tables())
+
+
+def overview(content: Mapping[str, Any]) -> str:
+    """Show the right answers of all memories in the large run, one column for each setting."""
+    planted = content["planted"]
+    asked = planted[0]["compared with vector"][SIMPLE][OTHER]["count"][1]
+    parts = [
+        f"**Right answers about made-up users, asked in other words, of {asked}**",
+        _table(
+            ("Memory", *(f"{group['tokens']:,} / {group['budget']:,}" for group in planted)),
+            [
+                (name, *(_percent(group["compared with vector"][name][OTHER]["count"]) for group in planted))
+                for name in planted[0]["memories"]
+            ],
+        ),
+        "**Public questions whose answer is right for certain**",
+        _table(
+            ("Memory", *(f"{t}, {group['budget']:,}" for n, t in BENCHMARKS.items() for group in content[n])),
+            [
+                (
+                    name,
+                    *(_count(group["memories"][name]["right"]) for n in BENCHMARKS for group in content[n]),
+                )
+                for name in planted[0]["memories"]
+            ],
+        ),
+    ]
+    return "\n\n".join(parts)
+
+
 def campaign_tables(content: Mapping[str, Any]) -> str:
     """Show the large run: a table for each length and budget, and for each public benchmark and budget."""
     read, reused = (content["prompt tokens"][part] for part in ("read", "reused"))
@@ -115,7 +251,9 @@ def campaign_tables(content: Mapping[str, Any]) -> str:
     ]
     for group in content["planted"]:
         title = f"Made-up facts, histories of {group['tokens']:,} tokens, {group['budget']:,} returned"
-        parts.append(_titled(title, MADE_UP, group["memories"]))
+        back = {name: found[BACK]["count"] for name, found in group["compared with vector"].items()}
+        memories = {name: {**memory, BACK: back[name]} for name, memory in group["memories"].items()}
+        parts.append(_titled(title, MADE_UP, memories))
     for name, title in (("longmemeval", "LongMemEval, 100 questions for development"), ("locomo", "LoCoMo")):
         for group in content[name]:
             parts.append(_titled(f"{title}, {group['budget']:,} tokens returned", PUBLIC, group["memories"]))
@@ -155,4 +293,4 @@ def _percent(pair: Sequence[int]) -> str:
 
 
 def _count(pair: Sequence[int]) -> str:
-    return f"{pair[0]} of {pair[1]}" if pair[1] else "-"
+    return f"{pair[0]:,} of {pair[1]:,}" if pair[1] else "-"

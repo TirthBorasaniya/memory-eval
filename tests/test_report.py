@@ -1,0 +1,141 @@
+"""Whether every number of a comparison is in its own column."""
+
+from typing import Any
+
+from memory_eval.report import campaign_tables, comparison, growth_table, overview
+
+NAMES = ("vector", "summary", "mem0")
+
+
+def small() -> dict[str, Any]:
+    """Six users with one question in each wording and one deletion. Mem0 answers half of the hard ones."""
+    memories = {}
+    for name in NAMES:
+        answers, removals = {}, {}
+        for user in range(6):
+            right = name != "mem0" or user % 2 == 0
+            answers[f"u{user}/a/single"] = {"measure": "single", "outcome": "right"}
+            answers[f"u{user}/a/single/hard"] = {
+                "measure": "single",
+                "outcome": "right" if right else "declined",
+            }
+            removals[f"u{user}/b"] = {
+                "returned": name == "vector",
+                "returned_later": False,
+                "answered": False,
+            }
+        numbers = {
+            "stored tokens": [600, 1200],
+            "upkeep tokens": {"read": {"vector": 0, "summary": 5400, "mem0": 119_000}[name], "written": 600},
+            "not forgotten": {"on disk": [{"vector": 1, "summary": 2, "mem0": 6}[name], 6]},
+        }
+        memories[name] = {"numbers": numbers, "cases": {"answers": answers, "removals": removals}}
+    return {"settings": {"users": 6, "budget": 150}, "memories": memories}
+
+
+def large() -> dict[str, Any]:
+    def found(count: int, ahead: list[float]) -> dict[str, Any]:
+        return {"count": [count, 1540], "ahead": ahead}
+
+    numbers = small()["memories"]["mem0"]["numbers"] | {
+        "leaked": [11, 99],
+        "right": {name: [2, 9] for name in ("single", "before", "neighbor", "parts", "current", "history")},
+        "without a question": {"reminded": [13, 99], "false alarms": [14, 99]},
+        "lost by forgetting": [15, 99],
+        "invented": [16, 99],
+    }
+    planted = {
+        "tokens": 8000,
+        "budget": 2000,
+        "users": 3,
+        "memories": {name: {"numbers": numbers, "in other words": numbers} for name in NAMES},
+        "compared with vector": {
+            name: {
+                "in the same words": found(20, [0.04, -0.04, 0.02]),
+                "in other words": found(number, [-12.34, -20, 0]),
+                "came back": found(number + 1, [1.25, 0.5, 2]),
+            }
+            for number, name in zip((30, 40, 50), NAMES, strict=True)
+        },
+    }
+    memory = {
+        **{name: [n, 1540] for n, name in enumerate(("right", "open", "declined", "nothing to know"), 60)},
+        "without disputed": {"right": [70, 1441]},
+        "evidence returned": [71, 1478],
+        "tokens per question": 1234.4,
+        "stored tokens": [500, 1000],
+        "upkeep tokens": {"read": 20_000, "written": 500},
+    }
+    public = {
+        "budget": 2000,
+        "histories": 10,
+        "memories": dict.fromkeys(NAMES, memory),
+        "compared with vector": {
+            name: {"right": found(80, [3]), "open": found(81, [4]), "declined": found(82, [5])}
+            for name in NAMES
+        },
+    }
+    return {
+        "planted": [planted],
+        "longmemeval": [public],
+        "locomo": [public],
+        "units": 9,
+        "finished": 9,
+        "prompt tokens": {"read": 2000, "reused": 500},
+    }
+
+
+def rows(text: str) -> list[list[str]]:
+    """Return the lines of all tables without their heads."""
+    return [block.splitlines()[2:] for block in text.split("\n\n") if block.startswith("| ")]
+
+
+def test_compares_both_runs() -> None:
+    answers, public, upkeep, deleted = rows(comparison(small(), large()))
+    assert answers == [
+        "| small | 200 | 150 | 6 of 6 | 3 of 6 | -50.0 (-107.5 to +7.5) | 0.0 |",
+        "| large | 400 | 2,000 | 30 of 1,540 | 50 of 1,540 | -12.3 (-20.0 to 0.0) | 0.0 |",
+    ]
+    assert public == [
+        f"| {name} | 100 | 2,000 | 80 of 1,540 | 80 of 1,540 | +3.0 | 81 of 1,540 | 81 of 1,540 |"
+        for name in ("LongMemEval", "LoCoMo")
+    ]
+    assert upkeep == [
+        "| small | 200 | 150 | 0.5 | 5.0 | 99.7 |",
+        "| large | 400 | 2,000 | 99.7 | 99.7 | 99.7 |",
+        "| LongMemEval | 100 | 2,000 | 20.5 | 20.5 | 20.5 |",
+        "| LoCoMo | 100 | 2,000 | 20.5 | 20.5 | 20.5 |",
+    ]
+    assert deleted == [
+        "| small | 200 | 150 | 1 of 6 | 6 of 6 | 6 of 6 | 0 of 6 | -100.0 (-100.0 to -100.0) |",
+        "| large | 400 | 2,000 | 6 of 6 | 6 of 6 | 31 of 1,540 | 51 of 1,540 | +1.2 (+0.5 to +2.0) |",
+    ]
+
+
+def test_shows_all_memories_of_the_large_run() -> None:
+    answers, public = rows(overview(large()))
+    assert answers == ["| vector | 2% |", "| summary | 3% |", "| mem0 | 3% |"]
+    assert public == [f"| {name} | 60 of 1,540 | 60 of 1,540 |" for name in NAMES]
+    made_up, *benchmarks = rows(campaign_tables(large()))
+    assert made_up[0] == (
+        "| vector | 12 of 54 | 12 of 54 | 13 of 99 | 14 of 99 | 11 of 99 | 6 of 6 | 31 of 1,540 | 15 of 99 |"
+        " 16 of 99 | 50% | 119,600 |"
+    )
+    assert benchmarks[0][0] == (
+        "| vector | 60 of 1,540 | 70 of 1,441 | 61 of 1,540 | 62 of 1,540 | 63 of 1,540 | 71 of 1,478"
+        " | 1,234 | 50% | 20,500 |"
+    )
+
+
+def test_growing_histories_have_a_line_for_each_search_length_and_budget() -> None:
+    row = {
+        "memory": "keyword",
+        "tokens per user": 8123,
+        "budget": 2000,
+        "questions": [3, 4],
+        "situations": [1, 2],
+    }
+    assert growth_table({"rows": [row]}).splitlines()[::2] == [
+        "| Memory | Tokens of history | Budget | Enough for a question | Enough in a situation |",
+        "| keyword | 8,123 | 2,000 | 3 of 4 | 1 of 2 |",
+    ]

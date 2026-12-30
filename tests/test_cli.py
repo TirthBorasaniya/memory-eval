@@ -12,7 +12,7 @@ from memory_eval import cli, local, results
 from memory_eval.cli import main
 from memory_eval.memories import Name
 from memory_eval.model import Prompt, Recorded, Reply
-from memory_eval.report import TABLES, growth_table, tables
+from memory_eval.report import TABLES
 from memory_eval.runs import SMALL, run, texts_to_embed
 from tests.scripted import Scripted
 
@@ -134,28 +134,21 @@ def test_recording_again_says_what_got_worse(
 
 
 def test_puts_every_table_between_its_markers(
-    recorded: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    small = {"made_with": {"commit": "a" * 40}, **results.read(Path(recorded[1]))}
-    row = {
-        "memory": "keyword",
-        "tokens per user": 8123,
-        "budget": 2000,
-        "questions": [3, 4],
-        "situations": [1, 2],
-    }
-    results.write(tmp_path / "results" / "small.json", small)
-    growth = {"made_with": {"commit": "b" * 40}, "rows": [row]}
-    results.write(tmp_path / "results" / "growth.json", growth)
+    first, second = Path("results/a.json"), Path("results/b.json")
     monkeypatch.chdir(tmp_path)
-    assert growth_table(growth).splitlines()[::2] == [
-        "| Memory | Tokens of history | Budget | Enough for a question | Enough in a situation |",
-        "| keyword | 8,123 | 2,000 | 3 of 4 | 1 of 2 |",
-    ]
-    source = "From [results/{0}](results/{0}), made at commit `{1}`.\n\n{2}"
+    for path, commit in ((first, "a" * 40), (second, "b" * 40)):
+        results.write(path, {"made_with": {"commit": commit}, "name": path.stem})
     blocks = {
-        "small run": source.format("small.json", "a" * 7, tables(small)),
-        "growing history": source.format("growth.json", "b" * 7, growth_table(growth)),
+        "one": ((first,), lambda content: f"table of {content['name']}"),
+        "both": ((first, second), lambda one, two: f"table of {one['name']} and {two['name']}"),
+    }
+    monkeypatch.setattr(cli, "BLOCKS", blocks)
+    texts = {
+        "one": "From [results/a.json](results/a.json), made at commit `aaaaaaa`.\n\ntable of a",
+        "both": "From [results/a.json](results/a.json), made at commit `aaaaaaa` and"
+        " [results/b.json](results/b.json), made at commit `bbbbbbb`.\n\ntable of a and b",
     }
 
     def page(content: dict[str, str]) -> str:
@@ -166,12 +159,12 @@ def test_puts_every_table_between_its_markers(
         return "before\n" + "between\n".join(marked) + "after\n"
 
     readme = tmp_path / "README.md"
-    readme.write_text(page(dict.fromkeys(blocks, "old")))
+    readme.write_text(page(dict.fromkeys(texts, "old")))
     for _ in range(2):
         assert main(["table", "--into", str(readme)]) == 0
-        assert readme.read_text() == page(blocks)
+        assert readme.read_text() == page(texts)
     assert main(["table"]) == 0
-    assert blocks["growing history"] in capsys.readouterr().out
+    assert texts["both"] in capsys.readouterr().out
 
 
 def test_everything_that_a_vector_search_needs_is_embedded_beforehand(tmp_path: Path) -> None:

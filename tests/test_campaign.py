@@ -161,8 +161,11 @@ def test_goes_on_where_it_was_stopped(
     check(collect(*merge([output])))
     checked: list[Any] = []
     monkeypatch.setattr(results, "verify", lambda _, made_with: checked.append(made_with["commit"]))
+    monkeypatch.setattr(results, "origin", lambda _: {"commit": "f" * 40})
     assert main(["collect", str(output), "--results", str(tmp_path / "results" / "campaign.json")]) == 0
-    check(results.read(tmp_path / "results" / "campaign.json"))
+    collected = results.read(tmp_path / "results" / "campaign.json")
+    check(collected)
+    assert (collected["made_with"]["commit"], collected["made_with"]["counted at"]) == ("0" * 40, "f" * 40)
     assert checked == [MADE_WITH["commit"]]
     with pytest.raises(ValueError, match="belongs to another run"):
         campaign.run(Job(PLAN, work, MADE_WITH | {"commit": "1" * 40}), tmp_path, output, Speaks, 1)
@@ -317,6 +320,15 @@ def check(content: dict[str, Any]) -> None:
             assert memories["mem0"]["upkeep tokens"]["written"] > 0
             totals = [memories["mem0"][outcome][1] for outcome in ("right", "declined", "open")]
             assert totals == [questions] * 3
+    # One group of users is too few for an interval, but the difference is there.
+    compared = content["planted"][0]["compared with vector"]
+    assert compared["vector"]["in other words"]["ahead"] == [0]
+    counts = {name: found["in other words"]["count"] for name, found in compared.items()}
+    assert counts["oracle"][1] == 32
+    assert compared["oracle"]["in other words"]["ahead"] == [
+        round(100 * (counts["oracle"][0] - counts["vector"][0]) / 32, 2)
+    ]
+    assert content["longmemeval"][0]["compared with vector"]["mem0"]["right"]["count"] == [1, 1]
     right = content["longmemeval"][0]["memories"]
     assert right["full context"]["right"] == right["mem0"]["right"] == [1, 1]
     assert right["none"]["declined"] == [1, 1]

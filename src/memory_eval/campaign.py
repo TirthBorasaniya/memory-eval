@@ -19,6 +19,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from typing import Any, Final
 
+from memory_eval.compare import Hits, compare, made_up
 from memory_eval.grading import Outcome
 from memory_eval.growth import CHARACTERS, filler
 from memory_eval.memories import WITHOUT_BUDGET, Name, Summary
@@ -26,7 +27,7 @@ from memory_eval.merge import OWN, lasting, read
 from memory_eval.model import Model, Recorded, Vectors
 from memory_eval.planted import Measure, World, plant
 from memory_eval.play import Answer, Played, Removal, explain, play
-from memory_eval.public import History, count, locomo, longmemeval, quiz
+from memory_eval.public import History, Settled, count, locomo, longmemeval, quiz
 from memory_eval.results import describe
 
 log = logging.getLogger(__name__)
@@ -383,14 +384,14 @@ def collect(header: Mapping[str, Any], written: Sequence[str]) -> dict[str, Any]
     complete = {key: memories for key, memories in finished.items() if len(memories) == len(Name)}
     plan = header["plan"]
     planted = [
-        {"tokens": length, "budget": budget, **_planted(groups, budget)}
+        {"tokens": length, "budget": budget, "users": len(groups) * plan["users"], **_planted(groups, budget)}
         for length in plan["lengths"]
         for budget in plan["budgets"]
         if (groups := {case: m for (data, case), m in complete.items() if case.startswith(f"{length}/")})
     ]
     public = {
         name: [
-            {"budget": budget, "memories": _public(cases, budget)}
+            {"budget": budget, "histories": len(cases), **_public(cases, budget)}
             for budget in plan["budgets"]
             if (cases := [memories for (data, _), memories in complete.items() if data == name])
         ]
@@ -420,7 +421,17 @@ def _planted(cases: Mapping[str, Mapping[Name, Any]], budget: int) -> dict[str, 
     for memory in described.values():
         # They stay in the output. All together, they are too many for one file.
         del memory["cases"]
-    return {"memories": described}
+
+    def hits(name: Name) -> list[Hits]:
+        runs = [_at(memories[name], budget) for memories in cases.values()]
+        return [made_up({a["question"]: a for a in run["answers"]}, run["removals"]) for run in runs]
+
+    return {"memories": described, "compared with vector": _compared(hits)}
+
+
+def _compared(hits: Callable[[Name], list[Hits]]) -> dict[str, Any]:
+    reference = hits(Name.VECTOR)
+    return {name.value: compare(list(zip(reference, hits(name), strict=True))) for name in Name}
 
 
 def _merge(name: Name, runs: Iterable[tuple[str, dict[str, Any]]]) -> Played:
@@ -449,7 +460,17 @@ def _answers(case: str, answers: Iterable[dict[str, Any]]) -> Iterator[Answer]:
 
 
 def _public(cases: Sequence[Mapping[Name, Any]], budget: int) -> dict[str, Any]:
-    return {
+    counted = {
         name.value: count((memories[name]["questions"], _at(memories[name], budget)) for memories in cases)
         for name in Name
     }
+
+    def hits(name: Name) -> list[Hits]:
+        found: list[Hits] = []
+        for memories in cases:
+            questions, answers = memories[name]["questions"], _at(memories[name], budget)["answers"]
+            known = [answer["outcome"] for answer in answers if questions[answer["question"]]["known"]]
+            found.append({outcome.value: (known.count(outcome), len(known)) for outcome in Settled})
+        return found
+
+    return {"memories": counted, "compared with vector": _compared(hits)}
