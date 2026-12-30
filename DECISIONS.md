@@ -241,3 +241,23 @@
 - **Consequences.** With ten groups, a difference has to be 2 to 6 points large to be noticed. With fewer than five
   histories there is no interval. If all histories agree, it has no width, which does not mean that the result is
   certain. The settings of the large run share their users, so their intervals are not independent of each other.
+
+## 19. A person labels 200 open answers before a judge counts
+
+- **Context.** Exact comparison leaves about four of ten public answers open. A model could settle them, but its mistakes
+  can be as large as the differences between memories.
+- **Decision.** A person labels 200 open answers without seeing which memory they come from. The first 60 choose one of
+  two judges. The other 140 test only that one, and it has to agree with the person in at least 95% of them. Otherwise
+  no score uses a judge. This was fixed before the first label and the first verdict.
+  - The answers are drawn at random from all open ones, with at most one for each question. So no question can influence
+    both the choice and the test.
+  - The person and the judges get the same rules. They follow the judge that LongMemEval comes with: the same in other
+    words is right, a part of the answer is wrong, and a number of days may be off by one.
+  - An answer that the person cannot decide is left out. One without a verdict counts against the judge.
+  - The candidates are gpt-oss-120b and Gemma 4 31B. Both have open weights, fit on one GPU, and come from other makers
+    than the model that gave the answers.
+- **Alternatives.** The judge of LongMemEval is GPT-4o, which costs money. Using the same labels for the choice and the
+  test would make a judge look better than it is.
+- **Consequences.** 133 of 140 are 95%, with an interval from 90% to 98%. A judge that passes can still be wrong once in
+  ten answers, so differences of a few points between memories stay uncertain. All labels come from one person, whose
+  mistakes count against the judge.

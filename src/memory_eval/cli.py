@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import sys
+import webbrowser
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict
 from functools import partial
@@ -12,7 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from memory_eval import campaign, gate, growth, mem0_memory, merge, results
+from memory_eval import campaign, gate, growth, judge, label, mem0_memory, merge, results
 from memory_eval.local import Local, adapter
 from memory_eval.memories import BASELINES, Name
 from memory_eval.model import Prompt, Recorded
@@ -26,6 +27,7 @@ GROWTH = Path("results/growth.json")
 RECORDINGS = Path("recordings/small")
 MODELS_VARIABLE = "MEMORY_EVAL_MODELS"
 CAMPAIGN = Path("results/campaign.json")
+LABELS = Path("results/labels.jsonl")
 # What `table` puts into a file: a name for the markers around it, the results, and what makes text of them.
 BLOCKS: dict[str, tuple[tuple[Path, ...], Callable[..., str]]] = {
     "both runs": ((RESULTS, CAMPAIGN), comparison),
@@ -125,6 +127,20 @@ def _collect(options: argparse.Namespace) -> int:
     content = {"made_with": {**content.pop("made_with"), "counted at": counted_with}, **content}
     results.write(options.results, content)
     print(campaign_tables(content))
+    return 0
+
+
+def _label(options: argparse.Namespace) -> int:
+    """Show a page on this computer to label 200 answers that only a judge can settle."""
+    header, lines = merge.read(options.output)
+    drawn = judge.draw(judge.cases(lines, _questions(options, header)))
+
+    def ready(address: str) -> None:
+        print(f"Label at {address}. Every label is saved in {options.labels} at once. Stop with Ctrl+C.")
+        if not options.quiet:
+            webbrowser.open(address)
+
+    label.serve(drawn, options.labels, options.port, ready)
     return 0
 
 
@@ -231,6 +247,13 @@ def _add_campaign(commands: Any) -> None:
     sub.add_argument("--workers", type=int, default=48, help="units at the same time")
     sub.add_argument("--part", type=_part, default=campaign.WHOLE, metavar="I/N", help="do one of N parts")
     sub.add_argument("--dry-run", action="store_true", help="check all that needs no model, and stop")
+    sub = commands.add_parser("label", help=_label.__doc__)
+    sub.set_defaults(command=_label)
+    sub.add_argument("output", type=Path, help="the file with all parts of a campaign")
+    _add_benchmarks(sub)
+    sub.add_argument("--labels", type=Path, default=LABELS, help="where the labels are and go")
+    sub.add_argument("--port", type=int, default=8765)
+    sub.add_argument("--quiet", action="store_true", help="do not open a browser")
     sub = commands.add_parser("collect", help=_collect.__doc__)
     sub.set_defaults(command=_collect)
     sub.add_argument("output", type=Path, nargs="+", help="the file of every part")

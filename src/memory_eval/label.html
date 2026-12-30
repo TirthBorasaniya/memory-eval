@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label answers</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: light-dark(#f6f5f1, #17181a);
+    --card: light-dark(#ffffff, #202225);
+    --text: light-dark(#1d1e20, #e9e8e4);
+    --soft: light-dark(#62656b, #a2a5ab);
+    --line: light-dark(#dddbd3, #36393e);
+    --right: light-dark(#17693f, #6cc797);
+    --wrong: light-dark(#a8321f, #f0907e);
+    --unclear: light-dark(#6b5a12, #d8c063);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  header { display: flex; justify-content: space-between; gap: 1rem; color: var(--soft); font-size: .92rem; font-variant-numeric: tabular-nums; }
+  .bar { display: grid; grid-template-columns: 60fr 140fr; gap: 4px; margin: .6rem 0 1.5rem; }
+  .bar div { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--text); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.5rem; }
+  .asked { color: var(--soft); font-size: .92rem; margin: 0 0 .25rem; }
+  h1 { font-size: 1.3rem; line-height: 1.35; font-weight: 600; margin: 0 0 1.4rem; text-wrap: pretty; }
+  dl { display: grid; gap: 1.1rem; margin: 0; }
+  dt { color: var(--soft); font-size: .92rem; }
+  dd { margin: .1rem 0 0; font-size: 1.12rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hint { color: var(--soft); margin: 1.2rem 0 0; font-size: .95rem; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: 1.1rem 0; }
+  button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .7rem .5rem; cursor: pointer; }
+  button:hover { border-color: var(--soft); }
+  button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .choices button { font-weight: 600; }
+  #right { --own: var(--right); } #wrong { --own: var(--wrong); } #unclear { --own: var(--unclear); }
+  .choices button { color: var(--own); }
+  .choices button[aria-pressed="true"] { color: var(--page); background: var(--own); border-color: transparent; }
+  kbd { font: inherit; font-size: .85em; font-weight: 400; color: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 0 .35em; margin-left: .35em; }
+  [aria-pressed="true"] kbd { color: inherit; border-color: currentColor; }
+  nav { display: flex; justify-content: space-between; gap: .6rem; }
+  nav button { padding: .35rem .8rem; font-size: .95rem; background: none; }
+  .note { border-left: 3px solid var(--text); padding: .1rem 0 .1rem .9rem; margin: 0 0 1.2rem; }
+  .problem { color: var(--wrong); border-color: var(--wrong); }
+  #rules { margin-top: 1.6rem; color: var(--soft); font-size: .95rem; }
+  #rules h2 { font-size: 1rem; color: var(--text); margin: 0 0 .4rem; }
+  #rules ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+  [hidden] { display: none !important; }
+</style>
+<main>
+  <header><span id="place"></span><span id="left"></span></header>
+  <div class="bar" aria-hidden="true"><div><i id="one"></i></div><div><i id="two"></i></div></div>
+  <p class="note problem" id="problem" role="alert" hidden></p>
+  <p class="note" id="news" hidden></p>
+  <section id="work" hidden>
+    <article class="card" aria-live="polite">
+      <p class="asked" id="asked"></p>
+      <h1 id="question"></h1>
+      <dl>
+        <div><dt id="wanted">Expected answer</dt><dd id="expected"></dd></div>
+        <div><dt>Reply</dt><dd id="reply"></dd></div>
+      </dl>
+    </article>
+    <div class="choices">
+      <button id="right">Right<kbd>R</kbd></button>
+      <button id="wrong">Wrong<kbd>W</kbd></button>
+      <button id="unclear">Cannot tell<kbd>U</kbd></button>
+    </div>
+    <nav>
+      <button id="back">Back<kbd>&larr;</kbd></button>
+      <button id="toggle">Rules<kbd>H</kbd></button>
+      <button id="next">Skip<kbd>&rarr;</kbd></button>
+    </nav>
+  </section>
+  <section id="rules"><h2>What counts as right</h2><ul id="list"></ul></section>
+</main>
+<script>
+  "use strict";
+  const get = (id) => document.getElementById(id);
+  const KEYS = { r: "right", w: "wrong", u: "unclear" };
+  // A longer look is a break, and says nothing about the pace.
+  const LONGEST = 90;
+  // The estimate from the length of the texts counts as much as this many seconds of labels.
+  const TRUST = 120;
+  let cases, labels, unsaved = [], at = 0, shown = 0, busy = false, rules = true, file = "";
+
+  const isDone = (item) => item.key in labels;
+  const firstOpen = (from = 0) => {
+    const later = cases.findIndex((item, place) => place >= from && !isDone(item));
+    return later >= 0 ? later : cases.findIndex((item) => !isDone(item));
+  };
+
+  // It starts from the length of the texts. The more labels there are, the more it follows the pace of the person.
+  function minutesLeft() {
+    const sum = (list, value) => list.reduce((total, item) => total + value(item), 0);
+    const done = cases.filter(isDone), open = cases.filter((item) => !isDone(item));
+    const took = sum(done, (item) => Math.min(labels[item.key].seconds, LONGEST));
+    const pace = (TRUST + took) / (TRUST + sum(done, (item) => item.seconds));
+    return Math.max(1, Math.round(sum(open, (item) => item.seconds) * pace / 60));
+  }
+
+  function show(place) {
+    at = place;
+    const done = cases.filter(isDone).length, first = cases.filter((item) => item.first);
+    get("work").hidden = at < 0;
+    get("rules").hidden = at < 0 || !rules;
+    get("left").textContent = done === cases.length ? "" : `about ${minutesLeft()} min left`;
+    get("one").style.width = `${100 * first.filter(isDone).length / first.length}%`;
+    get("two").style.width = `${100 * (done - first.filter(isDone).length) / (cases.length - first.length)}%`;
+    if (at < 0) {
+      const count = (label) => cases.filter((item) => labels[item.key].label === label).length;
+      get("place").textContent = `${done} of ${cases.length} labeled`;
+      tell(`All ${cases.length} answers have a label: ${count("right")} right, ${count("wrong")} wrong, ${count("unclear")} you could not tell. They are saved in ${file}. You can close this page. Press the left arrow to go back.`);
+      return;
+    }
+    const item = cases[at], label = labels[item.key]?.label;
+    get("place").textContent = `Answer ${at + 1} of ${cases.length}, ${done} labeled`;
+    get("asked").textContent = `Asked on ${item.asked}`;
+    get("question").textContent = item.question;
+    get("wanted").textContent = item.advice ? "What the person would like to hear" : "Expected answer";
+    get("expected").textContent = item.expected;
+    get("reply").textContent = item.reply;
+    for (const name of Object.values(KEYS)) get(name).setAttribute("aria-pressed", String(name === label));
+    get("back").disabled = at === 0;
+    const half = cases.findIndex((other) => !other.first);
+    tell(at === half && !label && first.every(isDone) ? `The first ${half} are done. They choose the judge. The other ${cases.length - half} test it.` : "");
+    shown = performance.now();
+  }
+
+  function tell(text) { get("news").textContent = text; get("news").hidden = !text; }
+
+  async function save() {
+    const sending = unsaved.slice();
+    try {
+      const answer = await fetch("/labels", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sending) });
+      if (!answer.ok) throw new Error(await answer.text());
+      unsaved = unsaved.filter((entry) => !sending.includes(entry));
+      get("problem").hidden = unsaved.length === 0;
+    } catch {
+      get("problem").textContent = `${unsaved.length} not saved yet. Is the program in the terminal still running? Start it again, and do not close this page: it tries again with the next label.`;
+      get("problem").hidden = false;
+    }
+  }
+
+  function choose(label) {
+    if (busy || at < 0) return;
+    busy = true;
+    const item = cases[at], entry = { key: item.key, label, seconds: Math.round((performance.now() - shown) / 100) / 10 };
+    // Coming back to an answer takes no real time.
+    if (labels[item.key]) entry.seconds = labels[item.key].seconds;
+    labels[item.key] = entry;
+    unsaved.push(entry);
+    save();
+    for (const name of Object.values(KEYS)) get(name).setAttribute("aria-pressed", String(name === label));
+    // Long enough to see what was chosen.
+    setTimeout(() => { busy = false; show(firstOpen(at + 1)); }, 140);
+  }
+
+  function move(step) {
+    if (busy) return;
+    if (at < 0) { if (step < 0) show(cases.length - 1); return; }
+    show(Math.min(Math.max(at + step, 0), cases.length - 1));
+  }
+
+  function toggle() {
+    if (at < 0) return;
+    rules = !rules;
+    get("rules").hidden = !rules;
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || !cases) return;
+    const key = event.key.toLowerCase();
+    if (key in KEYS) choose(KEYS[key]);
+    else if (key === "arrowleft") move(-1);
+    else if (key === "arrowright") move(1);
+    else if (key === "h") toggle();
+    else return;
+    event.preventDefault();
+  });
+  for (const name of Object.values(KEYS)) get(name).addEventListener("click", () => choose(name));
+  get("back").addEventListener("click", () => move(-1));
+  get("next").addEventListener("click", () => move(1));
+  get("toggle").addEventListener("click", toggle);
+  window.addEventListener("beforeunload", (event) => { if (unsaved.length) event.preventDefault(); });
+
+  fetch("/cases").then((answer) => answer.json()).then((state) => {
+    ({ cases, labels, file } = state);
+    for (const rule of state.rules) get("list").append(Object.assign(document.createElement("li"), { textContent: rule }));
+    show(firstOpen());
+  });
+</script>
+</html>

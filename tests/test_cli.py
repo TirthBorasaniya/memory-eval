@@ -8,13 +8,14 @@ from typing import Any
 
 import pytest
 
-from memory_eval import cli, local, results
+from memory_eval import cli, judge, label, local, results
 from memory_eval.cli import main
 from memory_eval.memories import Name
 from memory_eval.model import Prompt, Recorded, Reply
 from memory_eval.report import TABLES
 from memory_eval.runs import SMALL, run, texts_to_embed
 from tests.scripted import Scripted
+from tests.test_public import write_data
 
 
 @pytest.fixture(scope="module")
@@ -131,6 +132,38 @@ def test_recording_again_says_what_got_worse(
     assert made_with["models"]["reader"] == local.READER
     for replies in (made_with["replies"], made_with["replies"]["mem0"]):
         assert replies["recorded before"] == 0 < replies["used"]
+
+
+def test_the_page_for_labels_shows_the_open_answers_of_a_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    longmemeval, locomo = write_data(tmp_path)
+    answers = [
+        {"question": f"locomo-0/{place}", "text": text} for place, text in ((0, "in May"), (3, "Rome"))
+    ]
+    data = {file.name: results.checksum(file) for file in (longmemeval, locomo)}
+    lines = [{"made_with": {"data": data}}, {"unit": "locomo/h/vector", "runs": {"1": {"answers": answers}}}]
+    output = tmp_path / "output.jsonl"
+    output.write_text("".join(f"{json.dumps(line)}\n" for line in lines))
+    shown: list[Any] = []
+
+    def serve(drawn: Any, file: Path, port: int, ready: Any) -> None:
+        shown.extend((drawn, file, port))
+        ready("http://here/")
+
+    monkeypatch.setattr(judge, "draw", lambda cases: [case.reply for case in cases.values()])
+    monkeypatch.setattr(label, "serve", serve)
+    monkeypatch.setattr("webbrowser.open", shown.append)
+    command = ["label", str(output), "--longmemeval", str(longmemeval), "--locomo", str(locomo)]
+    assert main([*command, "--labels", "l.jsonl", "--port", "1"]) == 0
+    assert shown == [["in May"], Path("l.jsonl"), 1, "http://here/"]
+    assert "Label at http://here/. Every label is saved in l.jsonl" in capsys.readouterr().out
+    assert main([*command, "--quiet"]) == 0
+    assert shown[4:] == [["in May"], cli.LABELS, 8765]
+    # Other files could have other answers.
+    locomo.write_text("[]")
+    assert main(command) == 1
+    assert "locomo10.json is not the file that the run has used" in capsys.readouterr().err
 
 
 def test_puts_every_table_between_its_markers(
