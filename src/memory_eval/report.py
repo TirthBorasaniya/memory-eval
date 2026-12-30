@@ -173,7 +173,7 @@ def comparison(small: Mapping[str, Any], large: Mapping[str, Any]) -> str:
     def tables() -> Iterator[tuple[str, tuple[str, ...], list[tuple[str, ...]]]]:
         yield (
             "Right answers about made-up users, asked in other words",
-            ("Run", *head, "Vector", "Mem0", points, "In the same words"),
+            ("Run", *head, "Vector", "Mem0", points, "Difference, same words"),
             [
                 s.row(s.count(SIMPLE, OTHER), s.count(PRODUCT, OTHER), s.ahead(OTHER), s.ahead(SAME))
                 for s in made_up

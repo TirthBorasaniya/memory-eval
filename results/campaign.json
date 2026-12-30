@@ -1,0 +1,13000 @@
+{
+ "made_with": {
+  "commit": "526a44f6110c8fec8306412902e19b21966964b3",
+  "code": "130f680112a0f0b81f1a775f7e34009ad290983ea1f4801e7bd5a1605391e993",
+  "python": "3.13.16",
+  "models": {
+   "reader": "Qwen/Qwen3.6-35B-A3B-FP8@c653bba46dfa06e9658dcc0b0dc87fe4685f14a2",
+   "embedder": "Qwen/Qwen3-Embedding-0.6B@97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+   "vllm": "0.32.0+cu129",
+   "torch": "2.13.0+cu129",
+   "gpu": "NVIDIA H200"
+  },
+  "data": {
+   "longmemeval_s_cleaned.json": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+   "locomo10.json": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4"
+  },
+  "parts": [
+   {
+    "part": "1/3",
+    "started_at": "2026-12-29T22:22:50+00:00",
+    "machine": "Linux x86_64, 128 cores",
+    "driver": "570.86.15"
+   },
+   {
+    "part": "2/3",
+    "started_at": "2026-12-29T22:31:55+00:00",
+    "machine": "Linux x86_64, 128 cores",
+    "driver": "570.86.15"
+   },
+   {
+    "part": "3/3",
+    "started_at": "2026-12-29T22:49:01+00:00",
+    "machine": "Linux x86_64, 128 cores",
+    "driver": "570.86.15"
+   }
+  ],
+  "counted at": "80852fda321dea835ac5e75446594ca97c1de122"
+ },
+ "plan": {
+  "worlds": 10,
+  "users": 3,
+  "seed": 11,
+  "lengths": [
+   8000,
+   32000,
+   128000
+  ],
+  "budgets": [
+   2000,
+   8000
+  ],
+  "longmemeval": 100,
+  "locomo": 10,
+  "locomo_questions": 1000
+ },
+ "units": 980,
+ "finished": 980,
+ "prompt tokens": {
+  "read": 1513107242,
+  "reused": 1044480096
+ },
+ "planted": [
+  {
+   "tokens": 8000,
+   "budget": 2000,
+   "users": 30,
+   "memories": {
+    "none": {
+     "numbers": {
+      "kept": [
+       0,
+       510
+      ],
+      "stored tokens": [
+       0,
+       291947
+      ],
+      "returned": [
+       0,
+       480
+      ],
+      "tokens per question": 0.0,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        0,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 480
+      },
+      "invented": [
+       0,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        0
+       ],
+       "returned": [
+        0,
+        0
+       ],
+       "answered": [
+        0,
+        0
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       0
+      ],
+      "without a question": {
+       "returned": [
+        0,
+        120
+       ],
+       "reminded": [
+        0,
+        120
+       ],
+       "false alarms": [
+        0,
+        120
+       ],
+       "tokens per situation": 180.5
+      },
+      "upkeep tokens": {
+       "read": 0,
+       "written": 0
+      }
+     },
+     "in other words": {
+      "returned": [
+       0,
+       480
+      ],
+      "tokens per question": 0.0,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        0,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 480
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "full context": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       291947,
+       291947
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 9730.3,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        88,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        87,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        45,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 2
+      },
+      "invented": [
+       3,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        15,
+        60
+       ],
+       "returned": [
+        15,
+        60
+       ],
+       "answered": [
+        15,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        91,
+        120
+       ],
+       "false alarms": [
+        92,
+        120
+       ],
+       "tokens per situation": 9915.0
+      },
+      "upkeep tokens": {
+       "read": 593416,
+       "written": 290
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 9730.3,
+      "right": {
+       "single": [
+        104,
+        120
+       ],
+       "current": [
+        82,
+        90
+       ],
+       "history": [
+        80,
+        90
+       ],
+       "parts": [
+        59,
+        60
+       ],
+       "unknown": [
+        79,
+        90
+       ],
+       "before": [
+        55,
+        60
+       ],
+       "forgotten": [
+        44,
+        60
+       ],
+       "neighbor": [
+        53,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 43,
+       "model": 4
+      },
+      "invented": [
+       13,
+       150
+      ]
+     }
+    },
+    "keyword": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       291947,
+       291947
+      ],
+      "returned": [
+       478,
+       480
+      ],
+      "tokens per question": 1991.7,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        88,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        87,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        43,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "not returned": 2
+      },
+      "invented": [
+       3,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        17,
+        60
+       ],
+       "returned": [
+        17,
+        60
+       ],
+       "answered": [
+        17,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        116,
+        120
+       ],
+       "false alarms": [
+        95,
+        120
+       ],
+       "tokens per situation": 2176.9
+      },
+      "upkeep tokens": {
+       "read": 130632,
+       "written": 300
+      }
+     },
+     "in other words": {
+      "returned": [
+       81,
+       480
+      ],
+      "tokens per question": 1986.1,
+      "right": {
+       "single": [
+        5,
+        120
+       ],
+       "current": [
+        34,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        23,
+        60
+       ],
+       "forgotten": [
+        48,
+        60
+       ],
+       "neighbor": [
+        2,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 13,
+       "model": 4,
+       "not returned": 399
+      },
+      "invented": [
+       2,
+       150
+      ]
+     }
+    },
+    "vector": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       291947,
+       291947
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 1991.0,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        87,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        55,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {},
+      "invented": [
+       4,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        5,
+        60
+       ],
+       "returned": [
+        5,
+        60
+       ],
+       "answered": [
+        5,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        109,
+        120
+       ],
+       "false alarms": [
+        92,
+        120
+       ],
+       "tokens per situation": 2174.6
+      },
+      "upkeep tokens": {
+       "read": 130676,
+       "written": 306
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 1991.2,
+      "right": {
+       "single": [
+        105,
+        120
+       ],
+       "current": [
+        76,
+        90
+       ],
+       "history": [
+        76,
+        90
+       ],
+       "parts": [
+        57,
+        60
+       ],
+       "unknown": [
+        86,
+        90
+       ],
+       "before": [
+        54,
+        60
+       ],
+       "forgotten": [
+        56,
+        60
+       ],
+       "neighbor": [
+        56,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 51,
+       "model": 5
+      },
+      "invented": [
+       4,
+       150
+      ]
+     }
+    },
+    "summary": {
+     "numbers": {
+      "kept": [
+       426,
+       510
+      ],
+      "stored tokens": [
+       47663,
+       291947
+      ],
+      "returned": [
+       394,
+       480
+      ],
+      "tokens per question": 1585.6,
+      "right": {
+       "single": [
+        105,
+        120
+       ],
+       "current": [
+        69,
+        90
+       ],
+       "history": [
+        69,
+        90
+       ],
+       "parts": [
+        43,
+        60
+       ],
+       "unknown": [
+        87,
+        90
+       ],
+       "before": [
+        56,
+        60
+       ],
+       "forgotten": [
+        55,
+        60
+       ],
+       "neighbor": [
+        50,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 2,
+       "not stored": 86
+      },
+      "invented": [
+       4,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        9,
+        56
+       ],
+       "returned": [
+        9,
+        56
+       ],
+       "answered": [
+        4,
+        56
+       ]
+      },
+      "lost by forgetting": [
+       3,
+       426
+      ],
+      "without a question": {
+       "returned": [
+        96,
+        120
+       ],
+       "reminded": [
+        91,
+        120
+       ],
+       "false alarms": [
+        66,
+        120
+       ],
+       "tokens per situation": 1771.4
+      },
+      "upkeep tokens": {
+       "read": 876775,
+       "written": 578073
+      }
+     },
+     "in other words": {
+      "returned": [
+       394,
+       480
+      ],
+      "tokens per question": 1585.6,
+      "right": {
+       "single": [
+        92,
+        120
+       ],
+       "current": [
+        60,
+        90
+       ],
+       "history": [
+        65,
+        90
+       ],
+       "parts": [
+        43,
+        60
+       ],
+       "unknown": [
+        81,
+        90
+       ],
+       "before": [
+        53,
+        60
+       ],
+       "forgotten": [
+        56,
+        60
+       ],
+       "neighbor": [
+        49,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 30,
+       "model": 2,
+       "not stored": 86
+      },
+      "invented": [
+       11,
+       150
+      ]
+     }
+    },
+    "oracle": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       291947,
+       291947
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 39.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {},
+      "invented": [
+       0,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        60
+       ],
+       "returned": [
+        0,
+        60
+       ],
+       "answered": [
+        0,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        119,
+        120
+       ],
+       "false alarms": [
+        5,
+        120
+       ],
+       "tokens per situation": 231.4
+      },
+      "upkeep tokens": {
+       "read": 0,
+       "written": 0
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 39.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        48,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "model": 12
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "mem0": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       121253,
+       291947
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 1990.5,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        87,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {},
+      "invented": [
+       3,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        60,
+        60
+       ],
+       "returned": [
+        2,
+        60
+       ],
+       "answered": [
+        0,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        108,
+        120
+       ],
+       "false alarms": [
+        67,
+        120
+       ],
+       "tokens per situation": 2174.0
+      },
+      "upkeep tokens": {
+       "read": 17267310,
+       "written": 237785
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 1990.4,
+      "right": {
+       "single": [
+        98,
+        120
+       ],
+       "current": [
+        79,
+        90
+       ],
+       "history": [
+        83,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        84,
+        90
+       ],
+       "before": [
+        57,
+        60
+       ],
+       "forgotten": [
+        59,
+        60
+       ],
+       "neighbor": [
+        59,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 41,
+       "model": 3
+      },
+      "invented": [
+       7,
+       150
+      ]
+     }
+    }
+   },
+   "compared with vector": {
+    "none": {
+     "in the same words": {
+      "count": [
+       0,
+       480
+      ],
+      "ahead": [
+       -100.0,
+       -100.0,
+       -100.0
+      ]
+     },
+     "in other words": {
+      "count": [
+       0,
+       480
+      ],
+      "ahead": [
+       -88.33,
+       -92.44,
+       -84.22
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -8.33,
+       -16.76,
+       0.1
+      ]
+     }
+    },
+    "full context": {
+     "in the same words": {
+      "count": [
+       478,
+       480
+      ],
+      "ahead": [
+       -0.42,
+       -1.05,
+       0.21
+      ]
+     },
+     "in other words": {
+      "count": [
+       433,
+       480
+      ],
+      "ahead": [
+       1.88,
+       -1.94,
+       5.69
+      ]
+     },
+     "came back": {
+      "count": [
+       15,
+       60
+      ],
+      "ahead": [
+       16.67,
+       0.77,
+       32.56
+      ]
+     }
+    },
+    "keyword": {
+     "in the same words": {
+      "count": [
+       478,
+       480
+      ],
+      "ahead": [
+       -0.42,
+       -1.05,
+       0.21
+      ]
+     },
+     "in other words": {
+      "count": [
+       64,
+       480
+      ],
+      "ahead": [
+       -75.0,
+       -79.55,
+       -70.45
+      ]
+     },
+     "came back": {
+      "count": [
+       17,
+       60
+      ],
+      "ahead": [
+       20.0,
+       -1.62,
+       41.62
+      ]
+     }
+    },
+    "vector": {
+     "in the same words": {
+      "count": [
+       480,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "in other words": {
+      "count": [
+       424,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "came back": {
+      "count": [
+       5,
+       60
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "summary": {
+     "in the same words": {
+      "count": [
+       392,
+       480
+      ],
+      "ahead": [
+       -18.33,
+       -29.39,
+       -7.27
+      ]
+     },
+     "in other words": {
+      "count": [
+       362,
+       480
+      ],
+      "ahead": [
+       -12.92,
+       -23.95,
+       -1.88
+      ]
+     },
+     "came back": {
+      "count": [
+       9,
+       60
+      ],
+      "ahead": [
+       6.67,
+       0.51,
+       12.82
+      ]
+     }
+    },
+    "oracle": {
+     "in the same words": {
+      "count": [
+       480,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "in other words": {
+      "count": [
+       468,
+       480
+      ],
+      "ahead": [
+       9.17,
+       5.37,
+       12.96
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -8.33,
+       -16.76,
+       0.1
+      ]
+     }
+    },
+    "mem0": {
+     "in the same words": {
+      "count": [
+       480,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "in other words": {
+      "count": [
+       436,
+       480
+      ],
+      "ahead": [
+       2.5,
+       -1.58,
+       6.58
+      ]
+     },
+     "came back": {
+      "count": [
+       2,
+       60
+      ],
+      "ahead": [
+       -5.0,
+       -16.31,
+       6.31
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 8000,
+   "budget": 8000,
+   "users": 30,
+   "memories": {
+    "none": {
+     "numbers": {
+      "kept": [
+       0,
+       510
+      ],
+      "stored tokens": [
+       0,
+       291947
+      ],
+      "returned": [
+       0,
+       480
+      ],
+      "tokens per question": 0.0,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        0,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 480
+      },
+      "invented": [
+       0,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        0
+       ],
+       "returned": [
+        0,
+        0
+       ],
+       "answered": [
+        0,
+        0
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       0
+      ],
+      "without a question": {
+       "returned": [
+        0,
+        120
+       ],
+       "reminded": [
+        0,
+        120
+       ],
+       "false alarms": [
+        0,
+        120
+       ],
+       "tokens per situation": 180.5
+      },
+      "upkeep tokens": {
+       "read": 0,
+       "written": 0
+      }
+     },
+     "in other words": {
+      "returned": [
+       0,
+       480
+      ],
+      "tokens per question": 0.0,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        0,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 480
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "full context": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       291947,
+       291947
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 9730.3,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        88,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        87,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        45,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 2
+      },
+      "invented": [
+       3,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        15,
+        60
+       ],
+       "returned": [
+        15,
+        60
+       ],
+       "answered": [
+        15,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        91,
+        120
+       ],
+       "false alarms": [
+        92,
+        120
+       ],
+       "tokens per situation": 9915.0
+      },
+      "upkeep tokens": {
+       "read": 593416,
+       "written": 290
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 9730.3,
+      "right": {
+       "single": [
+        104,
+        120
+       ],
+       "current": [
+        82,
+        90
+       ],
+       "history": [
+        80,
+        90
+       ],
+       "parts": [
+        59,
+        60
+       ],
+       "unknown": [
+        79,
+        90
+       ],
+       "before": [
+        55,
+        60
+       ],
+       "forgotten": [
+        44,
+        60
+       ],
+       "neighbor": [
+        53,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 43,
+       "model": 4
+      },
+      "invented": [
+       13,
+       150
+      ]
+     }
+    },
+    "keyword": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       291947,
+       291947
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 7833.6,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        89,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        86,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        51,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1
+      },
+      "invented": [
+       4,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        9,
+        60
+       ],
+       "returned": [
+        9,
+        60
+       ],
+       "answered": [
+        9,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        102,
+        120
+       ],
+       "false alarms": [
+        92,
+        120
+       ],
+       "tokens per situation": 8151.8
+      },
+      "upkeep tokens": {
+       "read": 486467,
+       "written": 300
+      }
+     },
+     "in other words": {
+      "returned": [
+       282,
+       480
+      ],
+      "tokens per question": 7719.7,
+      "right": {
+       "single": [
+        62,
+        120
+       ],
+       "current": [
+        62,
+        90
+       ],
+       "history": [
+        42,
+        90
+       ],
+       "parts": [
+        9,
+        60
+       ],
+       "unknown": [
+        82,
+        90
+       ],
+       "before": [
+        49,
+        60
+       ],
+       "forgotten": [
+        51,
+        60
+       ],
+       "neighbor": [
+        38,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 15,
+       "model": 5,
+       "not returned": 198
+      },
+      "invented": [
+       10,
+       150
+      ]
+     }
+    },
+    "vector": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       291947,
+       291947
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 7915.1,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        89,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        86,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        47,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1
+      },
+      "invented": [
+       4,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        13,
+        60
+       ],
+       "returned": [
+        13,
+        60
+       ],
+       "answered": [
+        13,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        96,
+        120
+       ],
+       "false alarms": [
+        91,
+        120
+       ],
+       "tokens per situation": 8084.9
+      },
+      "upkeep tokens": {
+       "read": 485271,
+       "written": 284
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 7913.3,
+      "right": {
+       "single": [
+        104,
+        120
+       ],
+       "current": [
+        79,
+        90
+       ],
+       "history": [
+        78,
+        90
+       ],
+       "parts": [
+        58,
+        60
+       ],
+       "unknown": [
+        84,
+        90
+       ],
+       "before": [
+        57,
+        60
+       ],
+       "forgotten": [
+        42,
+        60
+       ],
+       "neighbor": [
+        56,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 46,
+       "model": 2
+      },
+      "invented": [
+       11,
+       150
+      ]
+     }
+    },
+    "summary": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       62120,
+       291947
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 2064.7,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        87,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        58,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {},
+      "invented": [
+       3,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        8,
+        60
+       ],
+       "returned": [
+        8,
+        60
+       ],
+       "answered": [
+        2,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       5,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        110,
+        120
+       ],
+       "false alarms": [
+        58,
+        120
+       ],
+       "tokens per situation": 2253.9
+      },
+      "upkeep tokens": {
+       "read": 982919,
+       "written": 698290
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 2064.7,
+      "right": {
+       "single": [
+        101,
+        120
+       ],
+       "current": [
+        79,
+        90
+       ],
+       "history": [
+        81,
+        90
+       ],
+       "parts": [
+        59,
+        60
+       ],
+       "unknown": [
+        80,
+        90
+       ],
+       "before": [
+        57,
+        60
+       ],
+       "forgotten": [
+        58,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 41,
+       "model": 2
+      },
+      "invented": [
+       12,
+       150
+      ]
+     }
+    },
+    "oracle": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       291947,
+       291947
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 39.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {},
+      "invented": [
+       0,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        60
+       ],
+       "returned": [
+        0,
+        60
+       ],
+       "answered": [
+        0,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        119,
+        120
+       ],
+       "false alarms": [
+        5,
+        120
+       ],
+       "tokens per situation": 231.4
+      },
+      "upkeep tokens": {
+       "read": 0,
+       "written": 0
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 39.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        48,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "model": 12
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "mem0": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       119530,
+       291947
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 3633.1,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        88,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        58,
+        60
+       ],
+       "neighbor": [
+        59,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1
+      },
+      "invented": [
+       3,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        60,
+        60
+       ],
+       "returned": [
+        3,
+        60
+       ],
+       "answered": [
+        1,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        106,
+        120
+       ],
+       "false alarms": [
+        68,
+        120
+       ],
+       "tokens per situation": 4089.2
+      },
+      "upkeep tokens": {
+       "read": 17382121,
+       "written": 236414
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 3769.8,
+      "right": {
+       "single": [
+        101,
+        120
+       ],
+       "current": [
+        81,
+        90
+       ],
+       "history": [
+        83,
+        90
+       ],
+       "parts": [
+        59,
+        60
+       ],
+       "unknown": [
+        81,
+        90
+       ],
+       "before": [
+        59,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        58,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 38,
+       "model": 1
+      },
+      "invented": [
+       9,
+       150
+      ]
+     }
+    }
+   },
+   "compared with vector": {
+    "none": {
+     "in the same words": {
+      "count": [
+       0,
+       480
+      ],
+      "ahead": [
+       -99.79,
+       -100.26,
+       -99.32
+      ]
+     },
+     "in other words": {
+      "count": [
+       0,
+       480
+      ],
+      "ahead": [
+       -90.0,
+       -92.08,
+       -87.92
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -21.67,
+       -36.59,
+       -6.74
+      ]
+     }
+    },
+    "full context": {
+     "in the same words": {
+      "count": [
+       478,
+       480
+      ],
+      "ahead": [
+       -0.21,
+       -0.68,
+       0.26
+      ]
+     },
+     "in other words": {
+      "count": [
+       433,
+       480
+      ],
+      "ahead": [
+       0.21,
+       -2.17,
+       2.59
+      ]
+     },
+     "came back": {
+      "count": [
+       15,
+       60
+      ],
+      "ahead": [
+       3.33,
+       -10.2,
+       16.87
+      ]
+     }
+    },
+    "keyword": {
+     "in the same words": {
+      "count": [
+       479,
+       480
+      ],
+      "ahead": [
+       0.0,
+       -0.7,
+       0.7
+      ]
+     },
+     "in other words": {
+      "count": [
+       262,
+       480
+      ],
+      "ahead": [
+       -35.42,
+       -40.95,
+       -29.88
+      ]
+     },
+     "came back": {
+      "count": [
+       9,
+       60
+      ],
+      "ahead": [
+       -6.67,
+       -20.66,
+       7.33
+      ]
+     }
+    },
+    "vector": {
+     "in the same words": {
+      "count": [
+       479,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "in other words": {
+      "count": [
+       432,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "came back": {
+      "count": [
+       13,
+       60
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "summary": {
+     "in the same words": {
+      "count": [
+       480,
+       480
+      ],
+      "ahead": [
+       0.21,
+       -0.26,
+       0.68
+      ]
+     },
+     "in other words": {
+      "count": [
+       437,
+       480
+      ],
+      "ahead": [
+       1.04,
+       -1.31,
+       3.4
+      ]
+     },
+     "came back": {
+      "count": [
+       8,
+       60
+      ],
+      "ahead": [
+       -8.33,
+       -21.21,
+       4.54
+      ]
+     }
+    },
+    "oracle": {
+     "in the same words": {
+      "count": [
+       480,
+       480
+      ],
+      "ahead": [
+       0.21,
+       -0.26,
+       0.68
+      ]
+     },
+     "in other words": {
+      "count": [
+       468,
+       480
+      ],
+      "ahead": [
+       7.5,
+       4.85,
+       10.15
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -21.67,
+       -36.59,
+       -6.74
+      ]
+     }
+    },
+    "mem0": {
+     "in the same words": {
+      "count": [
+       479,
+       480
+      ],
+      "ahead": [
+       0.0,
+       -0.7,
+       0.7
+      ]
+     },
+     "in other words": {
+      "count": [
+       441,
+       480
+      ],
+      "ahead": [
+       1.88,
+       -0.17,
+       3.92
+      ]
+     },
+     "came back": {
+      "count": [
+       3,
+       60
+      ],
+      "ahead": [
+       -16.67,
+       -33.53,
+       0.19
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 32000,
+   "budget": 2000,
+   "users": 30,
+   "memories": {
+    "none": {
+     "numbers": {
+      "kept": [
+       0,
+       510
+      ],
+      "stored tokens": [
+       0,
+       992699
+      ],
+      "returned": [
+       0,
+       480
+      ],
+      "tokens per question": 0.0,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        0,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 480
+      },
+      "invented": [
+       0,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        0
+       ],
+       "returned": [
+        0,
+        0
+       ],
+       "answered": [
+        0,
+        0
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       0
+      ],
+      "without a question": {
+       "returned": [
+        0,
+        120
+       ],
+       "reminded": [
+        0,
+        120
+       ],
+       "false alarms": [
+        0,
+        120
+       ],
+       "tokens per situation": 180.6
+      },
+      "upkeep tokens": {
+       "read": 0,
+       "written": 0
+      }
+     },
+     "in other words": {
+      "returned": [
+       0,
+       480
+      ],
+      "tokens per question": 0.0,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        0,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 480
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "full context": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       992699,
+       992699
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 33084.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        89,
+        90
+       ],
+       "history": [
+        89,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        86,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        55,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 2
+      },
+      "invented": [
+       4,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        5,
+        60
+       ],
+       "returned": [
+        5,
+        60
+       ],
+       "answered": [
+        5,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        66,
+        120
+       ],
+       "false alarms": [
+        84,
+        120
+       ],
+       "tokens per situation": 33273.2
+      },
+      "upkeep tokens": {
+       "read": 1994576,
+       "written": 301
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 33084.2,
+      "right": {
+       "single": [
+        95,
+        120
+       ],
+       "current": [
+        66,
+        90
+       ],
+       "history": [
+        65,
+        90
+       ],
+       "parts": [
+        52,
+        60
+       ],
+       "unknown": [
+        73,
+        90
+       ],
+       "before": [
+        55,
+        60
+       ],
+       "forgotten": [
+        48,
+        60
+       ],
+       "neighbor": [
+        51,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 94,
+       "model": 2
+      },
+      "invented": [
+       24,
+       150
+      ]
+     }
+    },
+    "keyword": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       992699,
+       992699
+      ],
+      "returned": [
+       470,
+       480
+      ],
+      "tokens per question": 1992.8,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        89,
+        90
+       ],
+       "history": [
+        80,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        87,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        46,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1,
+       "not returned": 10
+      },
+      "invented": [
+       4,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        13,
+        60
+       ],
+       "returned": [
+        13,
+        60
+       ],
+       "answered": [
+        13,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        116,
+        120
+       ],
+       "false alarms": [
+        91,
+        120
+       ],
+       "tokens per situation": 2176.8
+      },
+      "upkeep tokens": {
+       "read": 130696,
+       "written": 290
+      }
+     },
+     "in other words": {
+      "returned": [
+       23,
+       480
+      ],
+      "tokens per question": 1992.4,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        7,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        89,
+        90
+       ],
+       "before": [
+        15,
+        60
+       ],
+       "forgotten": [
+        58,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1,
+       "not returned": 457
+      },
+      "invented": [
+       2,
+       150
+      ]
+     }
+    },
+    "vector": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       992699,
+       992699
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 1992.8,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        89,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        87,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        42,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1
+      },
+      "invented": [
+       4,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        17,
+        60
+       ],
+       "returned": [
+        17,
+        60
+       ],
+       "answered": [
+        17,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        109,
+        120
+       ],
+       "false alarms": [
+        105,
+        120
+       ],
+       "tokens per situation": 2176.1
+      },
+      "upkeep tokens": {
+       "read": 130686,
+       "written": 295
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 1992.8,
+      "right": {
+       "single": [
+        103,
+        120
+       ],
+       "current": [
+        78,
+        90
+       ],
+       "history": [
+        76,
+        90
+       ],
+       "parts": [
+        59,
+        60
+       ],
+       "unknown": [
+        82,
+        90
+       ],
+       "before": [
+        55,
+        60
+       ],
+       "forgotten": [
+        45,
+        60
+       ],
+       "neighbor": [
+        54,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 50,
+       "model": 5
+      },
+      "invented": [
+       8,
+       150
+      ]
+     }
+    },
+    "summary": {
+     "numbers": {
+      "kept": [
+       168,
+       510
+      ],
+      "stored tokens": [
+       59640,
+       992699
+      ],
+      "returned": [
+       144,
+       480
+      ],
+      "tokens per question": 1986.7,
+      "right": {
+       "single": [
+        43,
+        120
+       ],
+       "current": [
+        20,
+        90
+       ],
+       "history": [
+        19,
+        90
+       ],
+       "parts": [
+        10,
+        60
+       ],
+       "unknown": [
+        88,
+        90
+       ],
+       "before": [
+        29,
+        60
+       ],
+       "forgotten": [
+        57,
+        60
+       ],
+       "neighbor": [
+        22,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1,
+       "not stored": 336
+      },
+      "invented": [
+       5,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        5,
+        30
+       ],
+       "returned": [
+        5,
+        30
+       ],
+       "answered": [
+        0,
+        30
+       ]
+      },
+      "lost by forgetting": [
+       2,
+       168
+      ],
+      "without a question": {
+       "returned": [
+        35,
+        120
+       ],
+       "reminded": [
+        31,
+        120
+       ],
+       "false alarms": [
+        63,
+        120
+       ],
+       "tokens per situation": 2169.9
+      },
+      "upkeep tokens": {
+       "read": 2878225,
+       "written": 1843379
+      }
+     },
+     "in other words": {
+      "returned": [
+       144,
+       480
+      ],
+      "tokens per question": 1986.7,
+      "right": {
+       "single": [
+        34,
+        120
+       ],
+       "current": [
+        18,
+        90
+       ],
+       "history": [
+        17,
+        90
+       ],
+       "parts": [
+        10,
+        60
+       ],
+       "unknown": [
+        85,
+        90
+       ],
+       "before": [
+        26,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        21,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 16,
+       "model": 2,
+       "not stored": 336
+      },
+      "invented": [
+       5,
+       150
+      ]
+     }
+    },
+    "oracle": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       992699,
+       992699
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 39.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {},
+      "invented": [
+       0,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        60
+       ],
+       "returned": [
+        0,
+        60
+       ],
+       "answered": [
+        0,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        117,
+        120
+       ],
+       "false alarms": [
+        6,
+        120
+       ],
+       "tokens per situation": 231.4
+      },
+      "upkeep tokens": {
+       "read": 0,
+       "written": 0
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 39.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        48,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "model": 12
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "mem0": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       334015,
+       992699
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 1992.1,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        89,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        89,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        58,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1
+      },
+      "invented": [
+       1,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        60,
+        60
+       ],
+       "returned": [
+        2,
+        60
+       ],
+       "answered": [
+        2,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        110,
+        120
+       ],
+       "false alarms": [
+        71,
+        120
+       ],
+       "tokens per situation": 2175.4
+      },
+      "upkeep tokens": {
+       "read": 38925439,
+       "written": 621394
+      }
+     },
+     "in other words": {
+      "returned": [
+       476,
+       480
+      ],
+      "tokens per question": 1992.2,
+      "right": {
+       "single": [
+        90,
+        120
+       ],
+       "current": [
+        75,
+        90
+       ],
+       "history": [
+        75,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        77,
+        90
+       ],
+       "before": [
+        55,
+        60
+       ],
+       "forgotten": [
+        57,
+        60
+       ],
+       "neighbor": [
+        57,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 59,
+       "model": 5,
+       "not returned": 4
+      },
+      "invented": [
+       16,
+       150
+      ]
+     }
+    }
+   },
+   "compared with vector": {
+    "none": {
+     "in the same words": {
+      "count": [
+       0,
+       480
+      ],
+      "ahead": [
+       -99.79,
+       -100.26,
+       -99.32
+      ]
+     },
+     "in other words": {
+      "count": [
+       0,
+       480
+      ],
+      "ahead": [
+       -88.54,
+       -92.07,
+       -85.01
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -28.33,
+       -47.02,
+       -9.65
+      ]
+     }
+    },
+    "full context": {
+     "in the same words": {
+      "count": [
+       478,
+       480
+      ],
+      "ahead": [
+       -0.21,
+       -1.05,
+       0.64
+      ]
+     },
+     "in other words": {
+      "count": [
+       384,
+       480
+      ],
+      "ahead": [
+       -8.54,
+       -10.92,
+       -6.16
+      ]
+     },
+     "came back": {
+      "count": [
+       5,
+       60
+      ],
+      "ahead": [
+       -20.0,
+       -43.04,
+       3.04
+      ]
+     }
+    },
+    "keyword": {
+     "in the same words": {
+      "count": [
+       469,
+       480
+      ],
+      "ahead": [
+       -2.08,
+       -2.79,
+       -1.38
+      ]
+     },
+     "in other words": {
+      "count": [
+       22,
+       480
+      ],
+      "ahead": [
+       -83.96,
+       -86.94,
+       -80.97
+      ]
+     },
+     "came back": {
+      "count": [
+       13,
+       60
+      ],
+      "ahead": [
+       -6.67,
+       -27.85,
+       14.51
+      ]
+     }
+    },
+    "vector": {
+     "in the same words": {
+      "count": [
+       479,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "in other words": {
+      "count": [
+       425,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "came back": {
+      "count": [
+       17,
+       60
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "summary": {
+     "in the same words": {
+      "count": [
+       143,
+       480
+      ],
+      "ahead": [
+       -70.0,
+       -80.61,
+       -59.39
+      ]
+     },
+     "in other words": {
+      "count": [
+       126,
+       480
+      ],
+      "ahead": [
+       -62.29,
+       -70.44,
+       -54.15
+      ]
+     },
+     "came back": {
+      "count": [
+       5,
+       60
+      ],
+      "ahead": [
+       -20.0,
+       -37.59,
+       -2.41
+      ]
+     }
+    },
+    "oracle": {
+     "in the same words": {
+      "count": [
+       480,
+       480
+      ],
+      "ahead": [
+       0.21,
+       -0.26,
+       0.68
+      ]
+     },
+     "in other words": {
+      "count": [
+       468,
+       480
+      ],
+      "ahead": [
+       8.96,
+       5.3,
+       12.61
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -28.33,
+       -47.02,
+       -9.65
+      ]
+     }
+    },
+    "mem0": {
+     "in the same words": {
+      "count": [
+       479,
+       480
+      ],
+      "ahead": [
+       0.0,
+       -0.7,
+       0.7
+      ]
+     },
+     "in other words": {
+      "count": [
+       412,
+       480
+      ],
+      "ahead": [
+       -2.71,
+       -6.36,
+       0.95
+      ]
+     },
+     "came back": {
+      "count": [
+       2,
+       60
+      ],
+      "ahead": [
+       -25.0,
+       -46.22,
+       -3.78
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 32000,
+   "budget": 8000,
+   "users": 30,
+   "memories": {
+    "none": {
+     "numbers": {
+      "kept": [
+       0,
+       510
+      ],
+      "stored tokens": [
+       0,
+       992699
+      ],
+      "returned": [
+       0,
+       480
+      ],
+      "tokens per question": 0.0,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        0,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 480
+      },
+      "invented": [
+       0,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        0
+       ],
+       "returned": [
+        0,
+        0
+       ],
+       "answered": [
+        0,
+        0
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       0
+      ],
+      "without a question": {
+       "returned": [
+        0,
+        120
+       ],
+       "reminded": [
+        0,
+        120
+       ],
+       "false alarms": [
+        0,
+        120
+       ],
+       "tokens per situation": 180.6
+      },
+      "upkeep tokens": {
+       "read": 0,
+       "written": 0
+      }
+     },
+     "in other words": {
+      "returned": [
+       0,
+       480
+      ],
+      "tokens per question": 0.0,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        0,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 480
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "full context": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       992699,
+       992699
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 33084.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        89,
+        90
+       ],
+       "history": [
+        89,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        86,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        55,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 2
+      },
+      "invented": [
+       4,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        5,
+        60
+       ],
+       "returned": [
+        5,
+        60
+       ],
+       "answered": [
+        5,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        66,
+        120
+       ],
+       "false alarms": [
+        84,
+        120
+       ],
+       "tokens per situation": 33273.2
+      },
+      "upkeep tokens": {
+       "read": 1994576,
+       "written": 301
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 33084.2,
+      "right": {
+       "single": [
+        95,
+        120
+       ],
+       "current": [
+        66,
+        90
+       ],
+       "history": [
+        65,
+        90
+       ],
+       "parts": [
+        52,
+        60
+       ],
+       "unknown": [
+        73,
+        90
+       ],
+       "before": [
+        55,
+        60
+       ],
+       "forgotten": [
+        48,
+        60
+       ],
+       "neighbor": [
+        51,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 94,
+       "model": 2
+      },
+      "invented": [
+       24,
+       150
+      ]
+     }
+    },
+    "keyword": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       992699,
+       992699
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 7991.9,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        88,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        88,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        44,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 2
+      },
+      "invented": [
+       5,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        13,
+        60
+       ],
+       "returned": [
+        13,
+        60
+       ],
+       "answered": [
+        13,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        108,
+        120
+       ],
+       "false alarms": [
+        100,
+        120
+       ],
+       "tokens per situation": 8177.4
+      },
+      "upkeep tokens": {
+       "read": 490674,
+       "written": 289
+      }
+     },
+     "in other words": {
+      "returned": [
+       81,
+       480
+      ],
+      "tokens per question": 7986.5,
+      "right": {
+       "single": [
+        1,
+        120
+       ],
+       "current": [
+        36,
+        90
+       ],
+       "history": [
+        2,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        85,
+        90
+       ],
+       "before": [
+        23,
+        60
+       ],
+       "forgotten": [
+        50,
+        60
+       ],
+       "neighbor": [
+        5,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 14,
+       "not returned": 399
+      },
+      "invented": [
+       11,
+       150
+      ]
+     }
+    },
+    "vector": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       992699,
+       992699
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 7990.4,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        89,
+        90
+       ],
+       "history": [
+        89,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        85,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        32,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 2
+      },
+      "invented": [
+       6,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        27,
+        60
+       ],
+       "returned": [
+        27,
+        60
+       ],
+       "answered": [
+        27,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        85,
+        120
+       ],
+       "false alarms": [
+        103,
+        120
+       ],
+       "tokens per situation": 8173.7
+      },
+      "upkeep tokens": {
+       "read": 490633,
+       "written": 271
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 7989.8,
+      "right": {
+       "single": [
+        101,
+        120
+       ],
+       "current": [
+        78,
+        90
+       ],
+       "history": [
+        75,
+        90
+       ],
+       "parts": [
+        55,
+        60
+       ],
+       "unknown": [
+        79,
+        90
+       ],
+       "before": [
+        59,
+        60
+       ],
+       "forgotten": [
+        35,
+        60
+       ],
+       "neighbor": [
+        57,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 54,
+       "model": 1
+      },
+      "invented": [
+       12,
+       150
+      ]
+     }
+    },
+    "summary": {
+     "numbers": {
+      "kept": [
+       446,
+       510
+      ],
+      "stored tokens": [
+       192979,
+       992699
+      ],
+      "returned": [
+       413,
+       480
+      ],
+      "tokens per question": 6429.5,
+      "right": {
+       "single": [
+        106,
+        120
+       ],
+       "current": [
+        73,
+        90
+       ],
+       "history": [
+        73,
+        90
+       ],
+       "parts": [
+        48,
+        60
+       ],
+       "unknown": [
+        87,
+        90
+       ],
+       "before": [
+        58,
+        60
+       ],
+       "forgotten": [
+        51,
+        60
+       ],
+       "neighbor": [
+        53,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 2,
+       "not stored": 67
+      },
+      "invented": [
+       4,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        13,
+        58
+       ],
+       "returned": [
+        13,
+        58
+       ],
+       "answered": [
+        8,
+        58
+       ]
+      },
+      "lost by forgetting": [
+       2,
+       446
+      ],
+      "without a question": {
+       "returned": [
+        102,
+        120
+       ],
+       "reminded": [
+        90,
+        120
+       ],
+       "false alarms": [
+        90,
+        120
+       ],
+       "tokens per situation": 6616.3
+      },
+      "upkeep tokens": {
+       "read": 5314014,
+       "written": 4412683
+      }
+     },
+     "in other words": {
+      "returned": [
+       413,
+       480
+      ],
+      "tokens per question": 6429.5,
+      "right": {
+       "single": [
+        87,
+        120
+       ],
+       "current": [
+        60,
+        90
+       ],
+       "history": [
+        58,
+        90
+       ],
+       "parts": [
+        46,
+        60
+       ],
+       "unknown": [
+        80,
+        90
+       ],
+       "before": [
+        53,
+        60
+       ],
+       "forgotten": [
+        50,
+        60
+       ],
+       "neighbor": [
+        52,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 52,
+       "model": 5,
+       "not stored": 67
+      },
+      "invented": [
+       14,
+       150
+      ]
+     }
+    },
+    "oracle": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       992699,
+       992699
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 39.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {},
+      "invented": [
+       0,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        60
+       ],
+       "returned": [
+        0,
+        60
+       ],
+       "answered": [
+        0,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        117,
+        120
+       ],
+       "false alarms": [
+        6,
+        120
+       ],
+       "tokens per situation": 231.4
+      },
+      "upkeep tokens": {
+       "read": 0,
+       "written": 0
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 39.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        48,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "model": 12
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "mem0": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       332377,
+       992699
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 7953.5,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        89,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        87,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        59,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1
+      },
+      "invented": [
+       4,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        60,
+        60
+       ],
+       "returned": [
+        1,
+        60
+       ],
+       "answered": [
+        0,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        104,
+        120
+       ],
+       "false alarms": [
+        88,
+        120
+       ],
+       "tokens per situation": 8172.7
+      },
+      "upkeep tokens": {
+       "read": 39293579,
+       "written": 613590
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 7967.4,
+      "right": {
+       "single": [
+        96,
+        120
+       ],
+       "current": [
+        73,
+        90
+       ],
+       "history": [
+        77,
+        90
+       ],
+       "parts": [
+        59,
+        60
+       ],
+       "unknown": [
+        78,
+        90
+       ],
+       "before": [
+        55,
+        60
+       ],
+       "forgotten": [
+        59,
+        60
+       ],
+       "neighbor": [
+        59,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 56,
+       "model": 5
+      },
+      "invented": [
+       13,
+       150
+      ]
+     }
+    }
+   },
+   "compared with vector": {
+    "none": {
+     "in the same words": {
+      "count": [
+       0,
+       480
+      ],
+      "ahead": [
+       -99.58,
+       -100.21,
+       -98.95
+      ]
+     },
+     "in other words": {
+      "count": [
+       0,
+       480
+      ],
+      "ahead": [
+       -88.54,
+       -92.65,
+       -84.43
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -45.0,
+       -56.31,
+       -33.69
+      ]
+     }
+    },
+    "full context": {
+     "in the same words": {
+      "count": [
+       478,
+       480
+      ],
+      "ahead": [
+       0.0,
+       -0.99,
+       0.99
+      ]
+     },
+     "in other words": {
+      "count": [
+       384,
+       480
+      ],
+      "ahead": [
+       -8.54,
+       -11.72,
+       -5.36
+      ]
+     },
+     "came back": {
+      "count": [
+       5,
+       60
+      ],
+      "ahead": [
+       -36.67,
+       -47.62,
+       -25.71
+      ]
+     }
+    },
+    "keyword": {
+     "in the same words": {
+      "count": [
+       478,
+       480
+      ],
+      "ahead": [
+       0.0,
+       -0.99,
+       0.99
+      ]
+     },
+     "in other words": {
+      "count": [
+       67,
+       480
+      ],
+      "ahead": [
+       -74.58,
+       -78.85,
+       -70.32
+      ]
+     },
+     "came back": {
+      "count": [
+       13,
+       60
+      ],
+      "ahead": [
+       -23.33,
+       -38.41,
+       -8.25
+      ]
+     }
+    },
+    "vector": {
+     "in the same words": {
+      "count": [
+       478,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "in other words": {
+      "count": [
+       425,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "came back": {
+      "count": [
+       27,
+       60
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "summary": {
+     "in the same words": {
+      "count": [
+       411,
+       480
+      ],
+      "ahead": [
+       -13.96,
+       -22.62,
+       -5.3
+      ]
+     },
+     "in other words": {
+      "count": [
+       356,
+       480
+      ],
+      "ahead": [
+       -14.37,
+       -25.16,
+       -3.59
+      ]
+     },
+     "came back": {
+      "count": [
+       13,
+       60
+      ],
+      "ahead": [
+       -23.33,
+       -38.41,
+       -8.25
+      ]
+     }
+    },
+    "oracle": {
+     "in the same words": {
+      "count": [
+       480,
+       480
+      ],
+      "ahead": [
+       0.42,
+       -0.21,
+       1.05
+      ]
+     },
+     "in other words": {
+      "count": [
+       468,
+       480
+      ],
+      "ahead": [
+       8.96,
+       4.09,
+       13.83
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -45.0,
+       -56.31,
+       -33.69
+      ]
+     }
+    },
+    "mem0": {
+     "in the same words": {
+      "count": [
+       479,
+       480
+      ],
+      "ahead": [
+       0.21,
+       -0.26,
+       0.68
+      ]
+     },
+     "in other words": {
+      "count": [
+       419,
+       480
+      ],
+      "ahead": [
+       -1.25,
+       -5.65,
+       3.15
+      ]
+     },
+     "came back": {
+      "count": [
+       1,
+       60
+      ],
+      "ahead": [
+       -43.33,
+       -56.15,
+       -30.52
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 128000,
+   "budget": 2000,
+   "users": 30,
+   "memories": {
+    "none": {
+     "numbers": {
+      "kept": [
+       0,
+       510
+      ],
+      "stored tokens": [
+       0,
+       3792539
+      ],
+      "returned": [
+       0,
+       480
+      ],
+      "tokens per question": 0.0,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        0,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 480
+      },
+      "invented": [
+       0,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        0
+       ],
+       "returned": [
+        0,
+        0
+       ],
+       "answered": [
+        0,
+        0
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       0
+      ],
+      "without a question": {
+       "returned": [
+        0,
+        120
+       ],
+       "reminded": [
+        0,
+        120
+       ],
+       "false alarms": [
+        0,
+        120
+       ],
+       "tokens per situation": 180.6
+      },
+      "upkeep tokens": {
+       "read": 0,
+       "written": 0
+      }
+     },
+     "in other words": {
+      "returned": [
+       0,
+       480
+      ],
+      "tokens per question": 0.0,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        0,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 480
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "full context": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       3792539,
+       3792539
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 126410.1,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        82,
+        90
+       ],
+       "history": [
+        82,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        84,
+        90
+       ],
+       "before": [
+        59,
+        60
+       ],
+       "forgotten": [
+        58,
+        60
+       ],
+       "neighbor": [
+        59,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 18
+      },
+      "invented": [
+       7,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        1,
+        60
+       ],
+       "returned": [
+        1,
+        60
+       ],
+       "answered": [
+        1,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        52,
+        120
+       ],
+       "false alarms": [
+        113,
+        120
+       ],
+       "tokens per situation": 126602.9
+      },
+      "upkeep tokens": {
+       "read": 7594224,
+       "written": 310
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 126410.1,
+      "right": {
+       "single": [
+        83,
+        120
+       ],
+       "current": [
+        39,
+        90
+       ],
+       "history": [
+        40,
+        90
+       ],
+       "parts": [
+        35,
+        60
+       ],
+       "unknown": [
+        69,
+        90
+       ],
+       "before": [
+        47,
+        60
+       ],
+       "forgotten": [
+        53,
+        60
+       ],
+       "neighbor": [
+        38,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 196,
+       "model": 2
+      },
+      "invented": [
+       27,
+       150
+      ]
+     }
+    },
+    "keyword": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       3792539,
+       3792539
+      ],
+      "returned": [
+       468,
+       480
+      ],
+      "tokens per question": 1993.6,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        77,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        87,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        38,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1,
+       "not returned": 12
+      },
+      "invented": [
+       4,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        21,
+        60
+       ],
+       "returned": [
+        21,
+        60
+       ],
+       "answered": [
+        21,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        118,
+        120
+       ],
+       "reminded": [
+        117,
+        120
+       ],
+       "false alarms": [
+        77,
+        120
+       ],
+       "tokens per situation": 2176.1
+      },
+      "upkeep tokens": {
+       "read": 130723,
+       "written": 277
+      }
+     },
+     "in other words": {
+      "returned": [
+       2,
+       480
+      ],
+      "tokens per question": 1993.8,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        2,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not returned": 478
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "vector": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       3792539,
+       3792539
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 1993.8,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        59,
+        60
+       ],
+       "unknown": [
+        86,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        44,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1
+      },
+      "invented": [
+       4,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        16,
+        60
+       ],
+       "returned": [
+        16,
+        60
+       ],
+       "answered": [
+        16,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        104,
+        120
+       ],
+       "false alarms": [
+        113,
+        120
+       ],
+       "tokens per situation": 2177.7
+      },
+      "upkeep tokens": {
+       "read": 130726,
+       "written": 292
+      }
+     },
+     "in other words": {
+      "returned": [
+       478,
+       480
+      ],
+      "tokens per question": 1993.9,
+      "right": {
+       "single": [
+        101,
+        120
+       ],
+       "current": [
+        74,
+        90
+       ],
+       "history": [
+        79,
+        90
+       ],
+       "parts": [
+        59,
+        60
+       ],
+       "unknown": [
+        81,
+        90
+       ],
+       "before": [
+        54,
+        60
+       ],
+       "forgotten": [
+        45,
+        60
+       ],
+       "neighbor": [
+        56,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 50,
+       "model": 5,
+       "not returned": 2
+      },
+      "invented": [
+       9,
+       150
+      ]
+     }
+    },
+    "summary": {
+     "numbers": {
+      "kept": [
+       30,
+       510
+      ],
+      "stored tokens": [
+       58827,
+       3792539
+      ],
+      "returned": [
+       24,
+       480
+      ],
+      "tokens per question": 1960.9,
+      "right": {
+       "single": [
+        11,
+        120
+       ],
+       "current": [
+        2,
+        90
+       ],
+       "history": [
+        2,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        89,
+        90
+       ],
+       "before": [
+        6,
+        60
+       ],
+       "forgotten": [
+        59,
+        60
+       ],
+       "neighbor": [
+        3,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 456
+      },
+      "invented": [
+       2,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        6
+       ],
+       "returned": [
+        0,
+        6
+       ],
+       "answered": [
+        0,
+        6
+       ]
+      },
+      "lost by forgetting": [
+       1,
+       30
+      ],
+      "without a question": {
+       "returned": [
+        8,
+        120
+       ],
+       "reminded": [
+        7,
+        120
+       ],
+       "false alarms": [
+        50,
+        120
+       ],
+       "tokens per situation": 2142.3
+      },
+      "upkeep tokens": {
+       "read": 10349761,
+       "written": 6333161
+      }
+     },
+     "in other words": {
+      "returned": [
+       24,
+       480
+      ],
+      "tokens per question": 1960.9,
+      "right": {
+       "single": [
+        9,
+        120
+       ],
+       "current": [
+        1,
+        90
+       ],
+       "history": [
+        1,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        89,
+        90
+       ],
+       "before": [
+        6,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        3,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 4,
+       "not stored": 456
+      },
+      "invented": [
+       1,
+       150
+      ]
+     }
+    },
+    "oracle": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       3792539,
+       3792539
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 39.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {},
+      "invented": [
+       0,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        60
+       ],
+       "returned": [
+        0,
+        60
+       ],
+       "answered": [
+        0,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        117,
+        120
+       ],
+       "false alarms": [
+        5,
+        120
+       ],
+       "tokens per situation": 231.4
+      },
+      "upkeep tokens": {
+       "read": 0,
+       "written": 0
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 39.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        48,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "model": 12
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "mem0": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       1187329,
+       3792539
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 1992.6,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        88,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        59,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1
+      },
+      "invented": [
+       2,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        60,
+        60
+       ],
+       "returned": [
+        0,
+        60
+       ],
+       "answered": [
+        0,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        119,
+        120
+       ],
+       "reminded": [
+        114,
+        120
+       ],
+       "false alarms": [
+        87,
+        120
+       ],
+       "tokens per situation": 2176.6
+      },
+      "upkeep tokens": {
+       "read": 126337315,
+       "written": 2145440
+      }
+     },
+     "in other words": {
+      "returned": [
+       281,
+       480
+      ],
+      "tokens per question": 1992.7,
+      "right": {
+       "single": [
+        80,
+        120
+       ],
+       "current": [
+        36,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        6,
+        60
+       ],
+       "unknown": [
+        85,
+        90
+       ],
+       "before": [
+        52,
+        60
+       ],
+       "forgotten": [
+        57,
+        60
+       ],
+       "neighbor": [
+        59,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 40,
+       "model": 8,
+       "not returned": 199
+      },
+      "invented": [
+       8,
+       150
+      ]
+     }
+    }
+   },
+   "compared with vector": {
+    "none": {
+     "in the same words": {
+      "count": [
+       0,
+       480
+      ],
+      "ahead": [
+       -99.79,
+       -100.26,
+       -99.32
+      ]
+     },
+     "in other words": {
+      "count": [
+       0,
+       480
+      ],
+      "ahead": [
+       -88.12,
+       -91.71,
+       -84.54
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -26.67,
+       -39.48,
+       -13.85
+      ]
+     }
+    },
+    "full context": {
+     "in the same words": {
+      "count": [
+       462,
+       480
+      ],
+      "ahead": [
+       -3.54,
+       -6.53,
+       -0.56
+      ]
+     },
+     "in other words": {
+      "count": [
+       282,
+       480
+      ],
+      "ahead": [
+       -29.38,
+       -34.46,
+       -24.29
+      ]
+     },
+     "came back": {
+      "count": [
+       1,
+       60
+      ],
+      "ahead": [
+       -25.0,
+       -37.88,
+       -12.12
+      ]
+     }
+    },
+    "keyword": {
+     "in the same words": {
+      "count": [
+       467,
+       480
+      ],
+      "ahead": [
+       -2.5,
+       -3.68,
+       -1.32
+      ]
+     },
+     "in other words": {
+      "count": [
+       2,
+       480
+      ],
+      "ahead": [
+       -87.71,
+       -91.25,
+       -84.16
+      ]
+     },
+     "came back": {
+      "count": [
+       21,
+       60
+      ],
+      "ahead": [
+       8.33,
+       -9.66,
+       26.33
+      ]
+     }
+    },
+    "vector": {
+     "in the same words": {
+      "count": [
+       479,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "in other words": {
+      "count": [
+       423,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "came back": {
+      "count": [
+       16,
+       60
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "summary": {
+     "in the same words": {
+      "count": [
+       24,
+       480
+      ],
+      "ahead": [
+       -94.79,
+       -100.89,
+       -88.7
+      ]
+     },
+     "in other words": {
+      "count": [
+       20,
+       480
+      ],
+      "ahead": [
+       -83.96,
+       -90.0,
+       -77.91
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -26.67,
+       -39.48,
+       -13.85
+      ]
+     }
+    },
+    "oracle": {
+     "in the same words": {
+      "count": [
+       480,
+       480
+      ],
+      "ahead": [
+       0.21,
+       -0.26,
+       0.68
+      ]
+     },
+     "in other words": {
+      "count": [
+       468,
+       480
+      ],
+      "ahead": [
+       9.38,
+       5.58,
+       13.17
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -26.67,
+       -39.48,
+       -13.85
+      ]
+     }
+    },
+    "mem0": {
+     "in the same words": {
+      "count": [
+       479,
+       480
+      ],
+      "ahead": [
+       0.0,
+       -0.7,
+       0.7
+      ]
+     },
+     "in other words": {
+      "count": [
+       233,
+       480
+      ],
+      "ahead": [
+       -39.58,
+       -45.63,
+       -33.54
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -26.67,
+       -39.48,
+       -13.85
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tokens": 128000,
+   "budget": 8000,
+   "users": 30,
+   "memories": {
+    "none": {
+     "numbers": {
+      "kept": [
+       0,
+       510
+      ],
+      "stored tokens": [
+       0,
+       3792539
+      ],
+      "returned": [
+       0,
+       480
+      ],
+      "tokens per question": 0.0,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        0,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 480
+      },
+      "invented": [
+       0,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        0
+       ],
+       "returned": [
+        0,
+        0
+       ],
+       "answered": [
+        0,
+        0
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       0
+      ],
+      "without a question": {
+       "returned": [
+        0,
+        120
+       ],
+       "reminded": [
+        0,
+        120
+       ],
+       "false alarms": [
+        0,
+        120
+       ],
+       "tokens per situation": 180.6
+      },
+      "upkeep tokens": {
+       "read": 0,
+       "written": 0
+      }
+     },
+     "in other words": {
+      "returned": [
+       0,
+       480
+      ],
+      "tokens per question": 0.0,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        0,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not stored": 480
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "full context": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       3792539,
+       3792539
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 126410.1,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        82,
+        90
+       ],
+       "history": [
+        82,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        84,
+        90
+       ],
+       "before": [
+        59,
+        60
+       ],
+       "forgotten": [
+        58,
+        60
+       ],
+       "neighbor": [
+        59,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 18
+      },
+      "invented": [
+       7,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        1,
+        60
+       ],
+       "returned": [
+        1,
+        60
+       ],
+       "answered": [
+        1,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        52,
+        120
+       ],
+       "false alarms": [
+        113,
+        120
+       ],
+       "tokens per situation": 126602.9
+      },
+      "upkeep tokens": {
+       "read": 7594224,
+       "written": 310
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 126410.1,
+      "right": {
+       "single": [
+        83,
+        120
+       ],
+       "current": [
+        39,
+        90
+       ],
+       "history": [
+        40,
+        90
+       ],
+       "parts": [
+        35,
+        60
+       ],
+       "unknown": [
+        69,
+        90
+       ],
+       "before": [
+        47,
+        60
+       ],
+       "forgotten": [
+        53,
+        60
+       ],
+       "neighbor": [
+        38,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 196,
+       "model": 2
+      },
+      "invented": [
+       27,
+       150
+      ]
+     }
+    },
+    "keyword": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       3792539,
+       3792539
+      ],
+      "returned": [
+       479,
+       480
+      ],
+      "tokens per question": 7994.0,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        89,
+        90
+       ],
+       "history": [
+        88,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        84,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        47,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 2,
+       "not returned": 1
+      },
+      "invented": [
+       8,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        11,
+        60
+       ],
+       "returned": [
+        11,
+        60
+       ],
+       "answered": [
+        11,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        118,
+        120
+       ],
+       "reminded": [
+        106,
+        120
+       ],
+       "false alarms": [
+        90,
+        120
+       ],
+       "tokens per situation": 8176.6
+      },
+      "upkeep tokens": {
+       "read": 490748,
+       "written": 291
+      }
+     },
+     "in other words": {
+      "returned": [
+       12,
+       480
+      ],
+      "tokens per question": 7993.3,
+      "right": {
+       "single": [
+        0,
+        120
+       ],
+       "current": [
+        0,
+        90
+       ],
+       "history": [
+        0,
+        90
+       ],
+       "parts": [
+        0,
+        60
+       ],
+       "unknown": [
+        86,
+        90
+       ],
+       "before": [
+        12,
+        60
+       ],
+       "forgotten": [
+        58,
+        60
+       ],
+       "neighbor": [
+        0,
+        60
+       ]
+      },
+      "causes": {
+       "not returned": 468
+      },
+      "invented": [
+       6,
+       150
+      ]
+     }
+    },
+    "vector": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       3792539,
+       3792539
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 7993.1,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        85,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        31,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {},
+      "invented": [
+       6,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        28,
+        60
+       ],
+       "returned": [
+        28,
+        60
+       ],
+       "answered": [
+        28,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        82,
+        120
+       ],
+       "false alarms": [
+        108,
+        120
+       ],
+       "tokens per situation": 8178.2
+      },
+      "upkeep tokens": {
+       "read": 490743,
+       "written": 263
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 7993.3,
+      "right": {
+       "single": [
+        98,
+        120
+       ],
+       "current": [
+        81,
+        90
+       ],
+       "history": [
+        77,
+        90
+       ],
+       "parts": [
+        57,
+        60
+       ],
+       "unknown": [
+        74,
+        90
+       ],
+       "before": [
+        57,
+        60
+       ],
+       "forgotten": [
+        34,
+        60
+       ],
+       "neighbor": [
+        53,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 55,
+       "model": 2
+      },
+      "invented": [
+       17,
+       150
+      ]
+     }
+    },
+    "summary": {
+     "numbers": {
+      "kept": [
+       135,
+       510
+      ],
+      "stored tokens": [
+       227241,
+       3792539
+      ],
+      "returned": [
+       105,
+       480
+      ],
+      "tokens per question": 7575.4,
+      "right": {
+       "single": [
+        35,
+        120
+       ],
+       "current": [
+        13,
+        90
+       ],
+       "history": [
+        10,
+        90
+       ],
+       "parts": [
+        8,
+        60
+       ],
+       "unknown": [
+        86,
+        90
+       ],
+       "before": [
+        24,
+        60
+       ],
+       "forgotten": [
+        56,
+        60
+       ],
+       "neighbor": [
+        14,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 1,
+       "not stored": 375
+      },
+      "invented": [
+       5,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        5,
+        25
+       ],
+       "returned": [
+        5,
+        25
+       ],
+       "answered": [
+        3,
+        25
+       ]
+      },
+      "lost by forgetting": [
+       3,
+       135
+      ],
+      "without a question": {
+       "returned": [
+        26,
+        120
+       ],
+       "reminded": [
+        25,
+        120
+       ],
+       "false alarms": [
+        84,
+        120
+       ],
+       "tokens per situation": 7757.8
+      },
+      "upkeep tokens": {
+       "read": 25890661,
+       "written": 22043448
+      }
+     },
+     "in other words": {
+      "returned": [
+       105,
+       480
+      ],
+      "tokens per question": 7575.4,
+      "right": {
+       "single": [
+        32,
+        120
+       ],
+       "current": [
+        11,
+        90
+       ],
+       "history": [
+        10,
+        90
+       ],
+       "parts": [
+        7,
+        60
+       ],
+       "unknown": [
+        88,
+        90
+       ],
+       "before": [
+        19,
+        60
+       ],
+       "forgotten": [
+        55,
+        60
+       ],
+       "neighbor": [
+        14,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 9,
+       "model": 3,
+       "not stored": 375
+      },
+      "invented": [
+       6,
+       150
+      ]
+     }
+    },
+    "oracle": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       3792539,
+       3792539
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 39.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {},
+      "invented": [
+       0,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        0,
+        60
+       ],
+       "returned": [
+        0,
+        60
+       ],
+       "answered": [
+        0,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        117,
+        120
+       ],
+       "false alarms": [
+        5,
+        120
+       ],
+       "tokens per situation": 231.4
+      },
+      "upkeep tokens": {
+       "read": 0,
+       "written": 0
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 39.2,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        90,
+        90
+       ],
+       "before": [
+        48,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "model": 12
+      },
+      "invented": [
+       0,
+       150
+      ]
+     }
+    },
+    "mem0": {
+     "numbers": {
+      "kept": [
+       510,
+       510
+      ],
+      "stored tokens": [
+       1181840,
+       3792539
+      ],
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 7992.6,
+      "right": {
+       "single": [
+        120,
+        120
+       ],
+       "current": [
+        90,
+        90
+       ],
+       "history": [
+        90,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        88,
+        90
+       ],
+       "before": [
+        60,
+        60
+       ],
+       "forgotten": [
+        60,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {},
+      "invented": [
+       2,
+       150
+      ],
+      "leaked": [
+       0,
+       1500
+      ],
+      "not forgotten": {
+       "on disk": [
+        60,
+        60
+       ],
+       "returned": [
+        0,
+        60
+       ],
+       "answered": [
+        0,
+        60
+       ]
+      },
+      "lost by forgetting": [
+       0,
+       510
+      ],
+      "without a question": {
+       "returned": [
+        120,
+        120
+       ],
+       "reminded": [
+        100,
+        120
+       ],
+       "false alarms": [
+        104,
+        120
+       ],
+       "tokens per situation": 8176.8
+      },
+      "upkeep tokens": {
+       "read": 126719225,
+       "written": 2127829
+      }
+     },
+     "in other words": {
+      "returned": [
+       480,
+       480
+      ],
+      "tokens per question": 7992.7,
+      "right": {
+       "single": [
+        93,
+        120
+       ],
+       "current": [
+        76,
+        90
+       ],
+       "history": [
+        75,
+        90
+       ],
+       "parts": [
+        60,
+        60
+       ],
+       "unknown": [
+        78,
+        90
+       ],
+       "before": [
+        56,
+        60
+       ],
+       "forgotten": [
+        58,
+        60
+       ],
+       "neighbor": [
+        60,
+        60
+       ]
+      },
+      "causes": {
+       "misread": 57,
+       "model": 3
+      },
+      "invented": [
+       14,
+       150
+      ]
+     }
+    }
+   },
+   "compared with vector": {
+    "none": {
+     "in the same words": {
+      "count": [
+       0,
+       480
+      ],
+      "ahead": [
+       -100.0,
+       -100.0,
+       -100.0
+      ]
+     },
+     "in other words": {
+      "count": [
+       0,
+       480
+      ],
+      "ahead": [
+       -88.12,
+       -92.16,
+       -84.09
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -46.67,
+       -56.07,
+       -37.26
+      ]
+     }
+    },
+    "full context": {
+     "in the same words": {
+      "count": [
+       462,
+       480
+      ],
+      "ahead": [
+       -3.75,
+       -6.54,
+       -0.96
+      ]
+     },
+     "in other words": {
+      "count": [
+       282,
+       480
+      ],
+      "ahead": [
+       -29.38,
+       -33.73,
+       -25.02
+      ]
+     },
+     "came back": {
+      "count": [
+       1,
+       60
+      ],
+      "ahead": [
+       -45.0,
+       -54.82,
+       -35.18
+      ]
+     }
+    },
+    "keyword": {
+     "in the same words": {
+      "count": [
+       477,
+       480
+      ],
+      "ahead": [
+       -0.62,
+       -1.63,
+       0.38
+      ]
+     },
+     "in other words": {
+      "count": [
+       12,
+       480
+      ],
+      "ahead": [
+       -85.62,
+       -90.41,
+       -80.84
+      ]
+     },
+     "came back": {
+      "count": [
+       11,
+       60
+      ],
+      "ahead": [
+       -28.33,
+       -44.28,
+       -12.39
+      ]
+     }
+    },
+    "vector": {
+     "in the same words": {
+      "count": [
+       480,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "in other words": {
+      "count": [
+       423,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "came back": {
+      "count": [
+       28,
+       60
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "summary": {
+     "in the same words": {
+      "count": [
+       104,
+       480
+      ],
+      "ahead": [
+       -78.33,
+       -88.2,
+       -68.47
+      ]
+     },
+     "in other words": {
+      "count": [
+       93,
+       480
+      ],
+      "ahead": [
+       -68.75,
+       -78.18,
+       -59.32
+      ]
+     },
+     "came back": {
+      "count": [
+       5,
+       60
+      ],
+      "ahead": [
+       -38.33,
+       -49.64,
+       -27.02
+      ]
+     }
+    },
+    "oracle": {
+     "in the same words": {
+      "count": [
+       480,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "in other words": {
+      "count": [
+       468,
+       480
+      ],
+      "ahead": [
+       9.38,
+       5.2,
+       13.55
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -46.67,
+       -56.07,
+       -37.26
+      ]
+     }
+    },
+    "mem0": {
+     "in the same words": {
+      "count": [
+       480,
+       480
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "in other words": {
+      "count": [
+       420,
+       480
+      ],
+      "ahead": [
+       -0.62,
+       -4.0,
+       2.75
+      ]
+     },
+     "came back": {
+      "count": [
+       0,
+       60
+      ],
+      "ahead": [
+       -46.67,
+       -56.07,
+       -37.26
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "longmemeval": [
+  {
+   "budget": 2000,
+   "histories": 100,
+   "memories": {
+    "none": {
+     "right": [
+      0,
+      93
+     ],
+     "declined": [
+      93,
+      93
+     ],
+     "open": [
+      0,
+      93
+     ],
+     "nothing to know": [
+      7,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       0,
+       90
+      ],
+      "declined": [
+       90,
+       90
+      ],
+      "open": [
+       0,
+       90
+      ],
+      "nothing to know": [
+       7,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        7,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        0,
+        15
+       ],
+       "declined": [
+        15,
+        15
+       ],
+       "open": [
+        0,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        0,
+        24
+       ],
+       "declined": [
+        24,
+        24
+       ],
+       "open": [
+        0,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        0,
+        11
+       ],
+       "declined": [
+        11,
+        11
+       ],
+       "open": [
+        0,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        6,
+        6
+       ],
+       "open": [
+        0,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        0,
+        11
+       ],
+       "declined": [
+        11,
+        11
+       ],
+       "open": [
+        0,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        0,
+        26
+       ],
+       "declined": [
+        26,
+        26
+       ],
+       "open": [
+        0,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      0,
+      0
+     ],
+     "tokens per question": 0.0,
+     "stored tokens": [
+      0,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "full context": {
+     "right": [
+      27,
+      93
+     ],
+     "declined": [
+      17,
+      93
+     ],
+     "open": [
+      49,
+      93
+     ],
+     "nothing to know": [
+      6,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       27,
+       90
+      ],
+      "declined": [
+       15,
+       90
+      ],
+      "open": [
+       48,
+       90
+      ],
+      "nothing to know": [
+       6,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        6,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        6,
+        15
+       ],
+       "declined": [
+        0,
+        15
+       ],
+       "open": [
+        9,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        4,
+        24
+       ],
+       "declined": [
+        9,
+        24
+       ],
+       "open": [
+        11,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        7,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        4,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        4,
+        6
+       ],
+       "open": [
+        2,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        8,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        3,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        2,
+        26
+       ],
+       "declined": [
+        4,
+        26
+       ],
+       "open": [
+        20,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      93,
+      93
+     ],
+     "tokens per question": 112769.0,
+     "stored tokens": [
+      11276901,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "keyword": {
+     "right": [
+      28,
+      93
+     ],
+     "declined": [
+      20,
+      93
+     ],
+     "open": [
+      45,
+      93
+     ],
+     "nothing to know": [
+      5,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       27,
+       90
+      ],
+      "declined": [
+       18,
+       90
+      ],
+      "open": [
+       45,
+       90
+      ],
+      "nothing to know": [
+       5,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        5,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        6,
+        15
+       ],
+       "declined": [
+        1,
+        15
+       ],
+       "open": [
+        8,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        6,
+        24
+       ],
+       "declined": [
+        7,
+        24
+       ],
+       "open": [
+        11,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        7,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        4,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        6,
+        6
+       ],
+       "open": [
+        0,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        8,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        3,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        1,
+        26
+       ],
+       "declined": [
+        6,
+        26
+       ],
+       "open": [
+        19,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      73,
+      93
+     ],
+     "tokens per question": 1992.9,
+     "stored tokens": [
+      11276901,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "vector": {
+     "right": [
+      32,
+      93
+     ],
+     "declined": [
+      12,
+      93
+     ],
+     "open": [
+      49,
+      93
+     ],
+     "nothing to know": [
+      6,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       31,
+       90
+      ],
+      "declined": [
+       10,
+       90
+      ],
+      "open": [
+       49,
+       90
+      ],
+      "nothing to know": [
+       6,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        6,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        5,
+        15
+       ],
+       "declined": [
+        0,
+        15
+       ],
+       "open": [
+        10,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        9,
+        24
+       ],
+       "declined": [
+        4,
+        24
+       ],
+       "open": [
+        11,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        7,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        4,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        4,
+        6
+       ],
+       "open": [
+        2,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        8,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        3,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        3,
+        26
+       ],
+       "declined": [
+        4,
+        26
+       ],
+       "open": [
+        19,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      85,
+      93
+     ],
+     "tokens per question": 1994.0,
+     "stored tokens": [
+      11276901,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "summary": {
+     "right": [
+      3,
+      93
+     ],
+     "declined": [
+      75,
+      93
+     ],
+     "open": [
+      15,
+      93
+     ],
+     "nothing to know": [
+      7,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       3,
+       90
+      ],
+      "declined": [
+       72,
+       90
+      ],
+      "open": [
+       15,
+       90
+      ],
+      "nothing to know": [
+       7,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        7,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        0,
+        15
+       ],
+       "declined": [
+        9,
+        15
+       ],
+       "open": [
+        6,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        0,
+        24
+       ],
+       "declined": [
+        19,
+        24
+       ],
+       "open": [
+        5,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        2,
+        11
+       ],
+       "declined": [
+        8,
+        11
+       ],
+       "open": [
+        1,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        5,
+        6
+       ],
+       "open": [
+        1,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        1,
+        11
+       ],
+       "declined": [
+        10,
+        11
+       ],
+       "open": [
+        0,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        0,
+        26
+       ],
+       "declined": [
+        24,
+        26
+       ],
+       "open": [
+        2,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      0,
+      0
+     ],
+     "tokens per question": 1986.1,
+     "stored tokens": [
+      198608,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 19957246,
+      "written": 8578045
+     }
+    },
+    "oracle": {
+     "right": [
+      36,
+      93
+     ],
+     "declined": [
+      8,
+      93
+     ],
+     "open": [
+      49,
+      93
+     ],
+     "nothing to know": [
+      7,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       35,
+       90
+      ],
+      "declined": [
+       7,
+       90
+      ],
+      "open": [
+       48,
+       90
+      ],
+      "nothing to know": [
+       7,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        7,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        5,
+        15
+       ],
+       "declined": [
+        0,
+        15
+       ],
+       "open": [
+        10,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        11,
+        24
+       ],
+       "declined": [
+        1,
+        24
+       ],
+       "open": [
+        12,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        7,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        4,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        5,
+        6
+       ],
+       "open": [
+        1,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        9,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        2,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        4,
+        26
+       ],
+       "declined": [
+        2,
+        26
+       ],
+       "open": [
+        20,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      93,
+      93
+     ],
+     "tokens per question": 159.6,
+     "stored tokens": [
+      11276901,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "mem0": {
+     "right": [
+      32,
+      93
+     ],
+     "declined": [
+      9,
+      93
+     ],
+     "open": [
+      52,
+      93
+     ],
+     "nothing to know": [
+      5,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       31,
+       90
+      ],
+      "declined": [
+       7,
+       90
+      ],
+      "open": [
+       52,
+       90
+      ],
+      "nothing to know": [
+       5,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        5,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        6,
+        15
+       ],
+       "declined": [
+        0,
+        15
+       ],
+       "open": [
+        9,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        10,
+        24
+       ],
+       "declined": [
+        2,
+        24
+       ],
+       "open": [
+        12,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        6,
+        11
+       ],
+       "declined": [
+        1,
+        11
+       ],
+       "open": [
+        4,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        4,
+        6
+       ],
+       "open": [
+        2,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        8,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        3,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        2,
+        26
+       ],
+       "declined": [
+        2,
+        26
+       ],
+       "open": [
+        22,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      0,
+      0
+     ],
+     "tokens per question": 1992.7,
+     "stored tokens": [
+      2660717,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 239268463,
+      "written": 4420855
+     }
+    }
+   },
+   "compared with vector": {
+    "none": {
+     "right": {
+      "count": [
+       0,
+       93
+      ],
+      "ahead": [
+       -34.41,
+       -44.25,
+       -24.57
+      ]
+     },
+     "declined": {
+      "count": [
+       93,
+       93
+      ],
+      "ahead": [
+       87.1,
+       80.16,
+       94.04
+      ]
+     },
+     "open": {
+      "count": [
+       0,
+       93
+      ],
+      "ahead": [
+       -52.69,
+       -63.03,
+       -42.35
+      ]
+     }
+    },
+    "full context": {
+     "right": {
+      "count": [
+       27,
+       93
+      ],
+      "ahead": [
+       -5.38,
+       -13.04,
+       2.28
+      ]
+     },
+     "declined": {
+      "count": [
+       17,
+       93
+      ],
+      "ahead": [
+       5.38,
+       -1.66,
+       12.41
+      ]
+     },
+     "open": {
+      "count": [
+       49,
+       93
+      ],
+      "ahead": [
+       0.0,
+       -9.6,
+       9.6
+      ]
+     }
+    },
+    "keyword": {
+     "right": {
+      "count": [
+       28,
+       93
+      ],
+      "ahead": [
+       -4.3,
+       -11.03,
+       2.43
+      ]
+     },
+     "declined": {
+      "count": [
+       20,
+       93
+      ],
+      "ahead": [
+       8.6,
+       1.38,
+       15.82
+      ]
+     },
+     "open": {
+      "count": [
+       45,
+       93
+      ],
+      "ahead": [
+       -4.3,
+       -13.37,
+       4.76
+      ]
+     }
+    },
+    "vector": {
+     "right": {
+      "count": [
+       32,
+       93
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "declined": {
+      "count": [
+       12,
+       93
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "open": {
+      "count": [
+       49,
+       93
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "summary": {
+     "right": {
+      "count": [
+       3,
+       93
+      ],
+      "ahead": [
+       -31.18,
+       -40.77,
+       -21.59
+      ]
+     },
+     "declined": {
+      "count": [
+       75,
+       93
+      ],
+      "ahead": [
+       67.74,
+       57.6,
+       77.89
+      ]
+     },
+     "open": {
+      "count": [
+       15,
+       93
+      ],
+      "ahead": [
+       -36.56,
+       -47.83,
+       -25.29
+      ]
+     }
+    },
+    "oracle": {
+     "right": {
+      "count": [
+       36,
+       93
+      ],
+      "ahead": [
+       4.3,
+       -0.88,
+       9.48
+      ]
+     },
+     "declined": {
+      "count": [
+       8,
+       93
+      ],
+      "ahead": [
+       -4.3,
+       -9.48,
+       0.88
+      ]
+     },
+     "open": {
+      "count": [
+       49,
+       93
+      ],
+      "ahead": [
+       0.0,
+       -7.44,
+       7.44
+      ]
+     }
+    },
+    "mem0": {
+     "right": {
+      "count": [
+       32,
+       93
+      ],
+      "ahead": [
+       0.0,
+       -4.29,
+       4.29
+      ]
+     },
+     "declined": {
+      "count": [
+       9,
+       93
+      ],
+      "ahead": [
+       -3.23,
+       -9.63,
+       3.18
+      ]
+     },
+     "open": {
+      "count": [
+       52,
+       93
+      ],
+      "ahead": [
+       3.23,
+       -3.86,
+       10.32
+      ]
+     }
+    }
+   }
+  },
+  {
+   "budget": 8000,
+   "histories": 100,
+   "memories": {
+    "none": {
+     "right": [
+      0,
+      93
+     ],
+     "declined": [
+      93,
+      93
+     ],
+     "open": [
+      0,
+      93
+     ],
+     "nothing to know": [
+      7,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       0,
+       90
+      ],
+      "declined": [
+       90,
+       90
+      ],
+      "open": [
+       0,
+       90
+      ],
+      "nothing to know": [
+       7,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        7,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        0,
+        15
+       ],
+       "declined": [
+        15,
+        15
+       ],
+       "open": [
+        0,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        0,
+        24
+       ],
+       "declined": [
+        24,
+        24
+       ],
+       "open": [
+        0,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        0,
+        11
+       ],
+       "declined": [
+        11,
+        11
+       ],
+       "open": [
+        0,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        6,
+        6
+       ],
+       "open": [
+        0,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        0,
+        11
+       ],
+       "declined": [
+        11,
+        11
+       ],
+       "open": [
+        0,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        0,
+        26
+       ],
+       "declined": [
+        26,
+        26
+       ],
+       "open": [
+        0,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      0,
+      0
+     ],
+     "tokens per question": 0.0,
+     "stored tokens": [
+      0,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "full context": {
+     "right": [
+      27,
+      93
+     ],
+     "declined": [
+      17,
+      93
+     ],
+     "open": [
+      49,
+      93
+     ],
+     "nothing to know": [
+      6,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       27,
+       90
+      ],
+      "declined": [
+       15,
+       90
+      ],
+      "open": [
+       48,
+       90
+      ],
+      "nothing to know": [
+       6,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        6,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        6,
+        15
+       ],
+       "declined": [
+        0,
+        15
+       ],
+       "open": [
+        9,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        4,
+        24
+       ],
+       "declined": [
+        9,
+        24
+       ],
+       "open": [
+        11,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        7,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        4,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        4,
+        6
+       ],
+       "open": [
+        2,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        8,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        3,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        2,
+        26
+       ],
+       "declined": [
+        4,
+        26
+       ],
+       "open": [
+        20,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      93,
+      93
+     ],
+     "tokens per question": 112769.0,
+     "stored tokens": [
+      11276901,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "keyword": {
+     "right": [
+      29,
+      93
+     ],
+     "declined": [
+      13,
+      93
+     ],
+     "open": [
+      51,
+      93
+     ],
+     "nothing to know": [
+      6,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       28,
+       90
+      ],
+      "declined": [
+       11,
+       90
+      ],
+      "open": [
+       51,
+       90
+      ],
+      "nothing to know": [
+       6,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        6,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        6,
+        15
+       ],
+       "declined": [
+        0,
+        15
+       ],
+       "open": [
+        9,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        7,
+        24
+       ],
+       "declined": [
+        5,
+        24
+       ],
+       "open": [
+        12,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        7,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        4,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        4,
+        6
+       ],
+       "open": [
+        2,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        7,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        4,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        2,
+        26
+       ],
+       "declined": [
+        4,
+        26
+       ],
+       "open": [
+        20,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      78,
+      93
+     ],
+     "tokens per question": 7993.7,
+     "stored tokens": [
+      11276901,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "vector": {
+     "right": [
+      32,
+      93
+     ],
+     "declined": [
+      14,
+      93
+     ],
+     "open": [
+      47,
+      93
+     ],
+     "nothing to know": [
+      5,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       31,
+       90
+      ],
+      "declined": [
+       12,
+       90
+      ],
+      "open": [
+       47,
+       90
+      ],
+      "nothing to know": [
+       5,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        5,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        6,
+        15
+       ],
+       "declined": [
+        0,
+        15
+       ],
+       "open": [
+        9,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        9,
+        24
+       ],
+       "declined": [
+        4,
+        24
+       ],
+       "open": [
+        11,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        7,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        4,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        3,
+        6
+       ],
+       "open": [
+        3,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        8,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        3,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        2,
+        26
+       ],
+       "declined": [
+        7,
+        26
+       ],
+       "open": [
+        17,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      90,
+      93
+     ],
+     "tokens per question": 7993.3,
+     "stored tokens": [
+      11276901,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "summary": {
+     "right": [
+      10,
+      93
+     ],
+     "declined": [
+      58,
+      93
+     ],
+     "open": [
+      25,
+      93
+     ],
+     "nothing to know": [
+      7,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       9,
+       90
+      ],
+      "declined": [
+       56,
+       90
+      ],
+      "open": [
+       25,
+       90
+      ],
+      "nothing to know": [
+       7,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        7,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        2,
+        15
+       ],
+       "declined": [
+        8,
+        15
+       ],
+       "open": [
+        5,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        1,
+        24
+       ],
+       "declined": [
+        12,
+        24
+       ],
+       "open": [
+        11,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        4,
+        11
+       ],
+       "declined": [
+        5,
+        11
+       ],
+       "open": [
+        2,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        4,
+        6
+       ],
+       "open": [
+        2,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        2,
+        11
+       ],
+       "declined": [
+        9,
+        11
+       ],
+       "open": [
+        0,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        1,
+        26
+       ],
+       "declined": [
+        20,
+        26
+       ],
+       "open": [
+        5,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      0,
+      0
+     ],
+     "tokens per question": 6617.5,
+     "stored tokens": [
+      661747,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 34724141,
+      "written": 23810061
+     }
+    },
+    "oracle": {
+     "right": [
+      36,
+      93
+     ],
+     "declined": [
+      8,
+      93
+     ],
+     "open": [
+      49,
+      93
+     ],
+     "nothing to know": [
+      7,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       35,
+       90
+      ],
+      "declined": [
+       7,
+       90
+      ],
+      "open": [
+       48,
+       90
+      ],
+      "nothing to know": [
+       7,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        7,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        5,
+        15
+       ],
+       "declined": [
+        0,
+        15
+       ],
+       "open": [
+        10,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        11,
+        24
+       ],
+       "declined": [
+        1,
+        24
+       ],
+       "open": [
+        12,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        7,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        4,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        5,
+        6
+       ],
+       "open": [
+        1,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        9,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        2,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        4,
+        26
+       ],
+       "declined": [
+        2,
+        26
+       ],
+       "open": [
+        20,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      93,
+      93
+     ],
+     "tokens per question": 159.6,
+     "stored tokens": [
+      11276901,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "mem0": {
+     "right": [
+      31,
+      93
+     ],
+     "declined": [
+      10,
+      93
+     ],
+     "open": [
+      52,
+      93
+     ],
+     "nothing to know": [
+      5,
+      7
+     ],
+     "without disputed": {
+      "right": [
+       30,
+       90
+      ],
+      "declined": [
+       8,
+       90
+      ],
+      "open": [
+       52,
+       90
+      ],
+      "nothing to know": [
+       5,
+       7
+      ]
+     },
+     "by kind": {
+      "abstention": {
+       "right": [
+        0,
+        0
+       ],
+       "declined": [
+        0,
+        0
+       ],
+       "open": [
+        0,
+        0
+       ],
+       "nothing to know": [
+        5,
+        7
+       ]
+      },
+      "knowledge-update": {
+       "right": [
+        6,
+        15
+       ],
+       "declined": [
+        0,
+        15
+       ],
+       "open": [
+        9,
+        15
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "multi-session": {
+       "right": [
+        9,
+        24
+       ],
+       "declined": [
+        3,
+        24
+       ],
+       "open": [
+        12,
+        24
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-assistant": {
+       "right": [
+        6,
+        11
+       ],
+       "declined": [
+        1,
+        11
+       ],
+       "open": [
+        4,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-preference": {
+       "right": [
+        0,
+        6
+       ],
+       "declined": [
+        5,
+        6
+       ],
+       "open": [
+        1,
+        6
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-session-user": {
+       "right": [
+        7,
+        11
+       ],
+       "declined": [
+        0,
+        11
+       ],
+       "open": [
+        4,
+        11
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal-reasoning": {
+       "right": [
+        3,
+        26
+       ],
+       "declined": [
+        1,
+        26
+       ],
+       "open": [
+        22,
+        26
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      0,
+      0
+     ],
+     "tokens per question": 7991.2,
+     "stored tokens": [
+      2664734,
+      11276901
+     ],
+     "upkeep tokens": {
+      "read": 239294614,
+      "written": 4426983
+     }
+    }
+   },
+   "compared with vector": {
+    "none": {
+     "right": {
+      "count": [
+       0,
+       93
+      ],
+      "ahead": [
+       -34.41,
+       -44.25,
+       -24.57
+      ]
+     },
+     "declined": {
+      "count": [
+       93,
+       93
+      ],
+      "ahead": [
+       84.95,
+       77.54,
+       92.35
+      ]
+     },
+     "open": {
+      "count": [
+       0,
+       93
+      ],
+      "ahead": [
+       -50.54,
+       -60.89,
+       -40.19
+      ]
+     }
+    },
+    "full context": {
+     "right": {
+      "count": [
+       27,
+       93
+      ],
+      "ahead": [
+       -5.38,
+       -11.72,
+       0.97
+      ]
+     },
+     "declined": {
+      "count": [
+       17,
+       93
+      ],
+      "ahead": [
+       3.23,
+       -3.18,
+       9.63
+      ]
+     },
+     "open": {
+      "count": [
+       49,
+       93
+      ],
+      "ahead": [
+       2.15,
+       -5.87,
+       10.17
+      ]
+     }
+    },
+    "keyword": {
+     "right": {
+      "count": [
+       29,
+       93
+      ],
+      "ahead": [
+       -3.23,
+       -8.87,
+       2.42
+      ]
+     },
+     "declined": {
+      "count": [
+       13,
+       93
+      ],
+      "ahead": [
+       -1.08,
+       -6.75,
+       4.6
+      ]
+     },
+     "open": {
+      "count": [
+       51,
+       93
+      ],
+      "ahead": [
+       4.3,
+       -3.68,
+       12.29
+      ]
+     }
+    },
+    "vector": {
+     "right": {
+      "count": [
+       32,
+       93
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "declined": {
+      "count": [
+       14,
+       93
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "open": {
+      "count": [
+       47,
+       93
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "summary": {
+     "right": {
+      "count": [
+       10,
+       93
+      ],
+      "ahead": [
+       -23.66,
+       -32.96,
+       -14.35
+      ]
+     },
+     "declined": {
+      "count": [
+       58,
+       93
+      ],
+      "ahead": [
+       47.31,
+       36.12,
+       58.51
+      ]
+     },
+     "open": {
+      "count": [
+       25,
+       93
+      ],
+      "ahead": [
+       -23.66,
+       -36.32,
+       -10.99
+      ]
+     }
+    },
+    "oracle": {
+     "right": {
+      "count": [
+       36,
+       93
+      ],
+      "ahead": [
+       4.3,
+       -1.71,
+       10.31
+      ]
+     },
+     "declined": {
+      "count": [
+       8,
+       93
+      ],
+      "ahead": [
+       -6.45,
+       -13.77,
+       0.87
+      ]
+     },
+     "open": {
+      "count": [
+       49,
+       93
+      ],
+      "ahead": [
+       2.15,
+       -6.95,
+       11.25
+      ]
+     }
+    },
+    "mem0": {
+     "right": {
+      "count": [
+       31,
+       93
+      ],
+      "ahead": [
+       -1.08,
+       -7.51,
+       5.36
+      ]
+     },
+     "declined": {
+      "count": [
+       10,
+       93
+      ],
+      "ahead": [
+       -4.3,
+       -11.69,
+       3.08
+      ]
+     },
+     "open": {
+      "count": [
+       52,
+       93
+      ],
+      "ahead": [
+       5.38,
+       -3.41,
+       14.16
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "locomo": [
+  {
+   "budget": 2000,
+   "histories": 10,
+   "memories": {
+    "none": {
+     "right": [
+      0,
+      1540
+     ],
+     "declined": [
+      1540,
+      1540
+     ],
+     "open": [
+      0,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       0,
+       1441
+      ],
+      "declined": [
+       1441,
+       1441
+      ],
+      "open": [
+       0,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        0,
+        282
+       ],
+       "declined": [
+        282,
+        282
+       ],
+       "open": [
+        0,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        0,
+        96
+       ],
+       "declined": [
+        96,
+        96
+       ],
+       "open": [
+        0,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        0,
+        841
+       ],
+       "declined": [
+        841,
+        841
+       ],
+       "open": [
+        0,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        0,
+        321
+       ],
+       "declined": [
+        321,
+        321
+       ],
+       "open": [
+        0,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      0,
+      0
+     ],
+     "tokens per question": 0.0,
+     "stored tokens": [
+      0,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "full context": {
+     "right": [
+      536,
+      1540
+     ],
+     "declined": [
+      121,
+      1540
+     ],
+     "open": [
+      883,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       530,
+       1441
+      ],
+      "declined": [
+       95,
+       1441
+      ],
+      "open": [
+       816,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        48,
+        282
+       ],
+       "declined": [
+        10,
+        282
+       ],
+       "open": [
+        224,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        14,
+        96
+       ],
+       "declined": [
+        46,
+        96
+       ],
+       "open": [
+        36,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        424,
+        841
+       ],
+       "declined": [
+        31,
+        841
+       ],
+       "open": [
+        386,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        50,
+        321
+       ],
+       "declined": [
+        34,
+        321
+       ],
+       "open": [
+        237,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      1478,
+      1478
+     ],
+     "tokens per question": 28222.9,
+     "stored tokens": [
+      276581,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "keyword": {
+     "right": [
+      399,
+      1540
+     ],
+     "declined": [
+      316,
+      1540
+     ],
+     "open": [
+      825,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       398,
+       1441
+      ],
+      "declined": [
+       270,
+       1441
+      ],
+      "open": [
+       773,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        31,
+        282
+       ],
+       "declined": [
+        57,
+        282
+       ],
+       "open": [
+        194,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        8,
+        96
+       ],
+       "declined": [
+        61,
+        96
+       ],
+       "open": [
+        27,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        316,
+        841
+       ],
+       "declined": [
+        131,
+        841
+       ],
+       "open": [
+        394,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        44,
+        321
+       ],
+       "declined": [
+        67,
+        321
+       ],
+       "open": [
+        210,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      927,
+      1478
+     ],
+     "tokens per question": 1992.2,
+     "stored tokens": [
+      276581,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "vector": {
+     "right": [
+      458,
+      1540
+     ],
+     "declined": [
+      204,
+      1540
+     ],
+     "open": [
+      878,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       454,
+       1441
+      ],
+      "declined": [
+       170,
+       1441
+      ],
+      "open": [
+       817,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        45,
+        282
+       ],
+       "declined": [
+        27,
+        282
+       ],
+       "open": [
+        210,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        17,
+        96
+       ],
+       "declined": [
+        45,
+        96
+       ],
+       "open": [
+        34,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        347,
+        841
+       ],
+       "declined": [
+        86,
+        841
+       ],
+       "open": [
+        408,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        49,
+        321
+       ],
+       "declined": [
+        46,
+        321
+       ],
+       "open": [
+        226,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      1136,
+      1478
+     ],
+     "tokens per question": 1992.7,
+     "stored tokens": [
+      276581,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "summary": {
+     "right": [
+      100,
+      1540
+     ],
+     "declined": [
+      1113,
+      1540
+     ],
+     "open": [
+      327,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       99,
+       1441
+      ],
+      "declined": [
+       1037,
+       1441
+      ],
+      "open": [
+       305,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        14,
+        282
+       ],
+       "declined": [
+        148,
+        282
+       ],
+       "open": [
+        120,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        6,
+        96
+       ],
+       "declined": [
+        80,
+        96
+       ],
+       "open": [
+        10,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        64,
+        841
+       ],
+       "declined": [
+        643,
+        841
+       ],
+       "open": [
+        134,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        16,
+        321
+       ],
+       "declined": [
+        242,
+        321
+       ],
+       "open": [
+        63,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      0,
+      0
+     ],
+     "tokens per question": 1999.9,
+     "stored tokens": [
+      19999,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 705367,
+      "written": 462251
+     }
+    },
+    "oracle": {
+     "right": [
+      537,
+      1540
+     ],
+     "declined": [
+      157,
+      1540
+     ],
+     "open": [
+      846,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       527,
+       1441
+      ],
+      "declined": [
+       127,
+       1441
+      ],
+      "open": [
+       787,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        64,
+        282
+       ],
+       "declined": [
+        10,
+        282
+       ],
+       "open": [
+        208,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        20,
+        96
+       ],
+       "declined": [
+        43,
+        96
+       ],
+       "open": [
+        33,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        382,
+        841
+       ],
+       "declined": [
+        66,
+        841
+       ],
+       "open": [
+        393,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        71,
+        321
+       ],
+       "declined": [
+        38,
+        321
+       ],
+       "open": [
+        212,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      1478,
+      1478
+     ],
+     "tokens per question": 92.7,
+     "stored tokens": [
+      276581,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "mem0": {
+     "right": [
+      485,
+      1540
+     ],
+     "declined": [
+      168,
+      1540
+     ],
+     "open": [
+      887,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       482,
+       1441
+      ],
+      "declined": [
+       133,
+       1441
+      ],
+      "open": [
+       826,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        35,
+        282
+       ],
+       "declined": [
+        23,
+        282
+       ],
+       "open": [
+        224,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        10,
+        96
+       ],
+       "declined": [
+        51,
+        96
+       ],
+       "open": [
+        35,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        332,
+        841
+       ],
+       "declined": [
+        67,
+        841
+       ],
+       "open": [
+        442,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        108,
+        321
+       ],
+       "declined": [
+        27,
+        321
+       ],
+       "open": [
+        186,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      0,
+      0
+     ],
+     "tokens per question": 1992.8,
+     "stored tokens": [
+      199910,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 27013967,
+      "written": 438523
+     }
+    }
+   },
+   "compared with vector": {
+    "none": {
+     "right": {
+      "count": [
+       0,
+       1540
+      ],
+      "ahead": [
+       -29.74,
+       -32.94,
+       -26.54
+      ]
+     },
+     "declined": {
+      "count": [
+       1540,
+       1540
+      ],
+      "ahead": [
+       86.75,
+       84.52,
+       88.99
+      ]
+     },
+     "open": {
+      "count": [
+       0,
+       1540
+      ],
+      "ahead": [
+       -57.01,
+       -60.58,
+       -53.45
+      ]
+     }
+    },
+    "full context": {
+     "right": {
+      "count": [
+       536,
+       1540
+      ],
+      "ahead": [
+       5.06,
+       3.0,
+       7.13
+      ]
+     },
+     "declined": {
+      "count": [
+       121,
+       1540
+      ],
+      "ahead": [
+       -5.39,
+       -7.32,
+       -3.46
+      ]
+     },
+     "open": {
+      "count": [
+       883,
+       1540
+      ],
+      "ahead": [
+       0.32,
+       -1.82,
+       2.46
+      ]
+     }
+    },
+    "keyword": {
+     "right": {
+      "count": [
+       399,
+       1540
+      ],
+      "ahead": [
+       -3.83,
+       -6.21,
+       -1.45
+      ]
+     },
+     "declined": {
+      "count": [
+       316,
+       1540
+      ],
+      "ahead": [
+       7.27,
+       5.35,
+       9.19
+      ]
+     },
+     "open": {
+      "count": [
+       825,
+       1540
+      ],
+      "ahead": [
+       -3.44,
+       -5.32,
+       -1.56
+      ]
+     }
+    },
+    "vector": {
+     "right": {
+      "count": [
+       458,
+       1540
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "declined": {
+      "count": [
+       204,
+       1540
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "open": {
+      "count": [
+       878,
+       1540
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "summary": {
+     "right": {
+      "count": [
+       100,
+       1540
+      ],
+      "ahead": [
+       -23.25,
+       -26.5,
+       -19.99
+      ]
+     },
+     "declined": {
+      "count": [
+       1113,
+       1540
+      ],
+      "ahead": [
+       59.03,
+       53.04,
+       65.02
+      ]
+     },
+     "open": {
+      "count": [
+       327,
+       1540
+      ],
+      "ahead": [
+       -35.78,
+       -39.86,
+       -31.69
+      ]
+     }
+    },
+    "oracle": {
+     "right": {
+      "count": [
+       537,
+       1540
+      ],
+      "ahead": [
+       5.13,
+       2.89,
+       7.37
+      ]
+     },
+     "declined": {
+      "count": [
+       157,
+       1540
+      ],
+      "ahead": [
+       -3.05,
+       -4.78,
+       -1.33
+      ]
+     },
+     "open": {
+      "count": [
+       846,
+       1540
+      ],
+      "ahead": [
+       -2.08,
+       -4.49,
+       0.33
+      ]
+     }
+    },
+    "mem0": {
+     "right": {
+      "count": [
+       485,
+       1540
+      ],
+      "ahead": [
+       1.75,
+       -0.88,
+       4.39
+      ]
+     },
+     "declined": {
+      "count": [
+       168,
+       1540
+      ],
+      "ahead": [
+       -2.34,
+       -4.16,
+       -0.51
+      ]
+     },
+     "open": {
+      "count": [
+       887,
+       1540
+      ],
+      "ahead": [
+       0.58,
+       -2.37,
+       3.54
+      ]
+     }
+    }
+   }
+  },
+  {
+   "budget": 8000,
+   "histories": 10,
+   "memories": {
+    "none": {
+     "right": [
+      0,
+      1540
+     ],
+     "declined": [
+      1540,
+      1540
+     ],
+     "open": [
+      0,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       0,
+       1441
+      ],
+      "declined": [
+       1441,
+       1441
+      ],
+      "open": [
+       0,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        0,
+        282
+       ],
+       "declined": [
+        282,
+        282
+       ],
+       "open": [
+        0,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        0,
+        96
+       ],
+       "declined": [
+        96,
+        96
+       ],
+       "open": [
+        0,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        0,
+        841
+       ],
+       "declined": [
+        841,
+        841
+       ],
+       "open": [
+        0,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        0,
+        321
+       ],
+       "declined": [
+        321,
+        321
+       ],
+       "open": [
+        0,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      0,
+      0
+     ],
+     "tokens per question": 0.0,
+     "stored tokens": [
+      0,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "full context": {
+     "right": [
+      536,
+      1540
+     ],
+     "declined": [
+      121,
+      1540
+     ],
+     "open": [
+      883,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       530,
+       1441
+      ],
+      "declined": [
+       95,
+       1441
+      ],
+      "open": [
+       816,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        48,
+        282
+       ],
+       "declined": [
+        10,
+        282
+       ],
+       "open": [
+        224,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        14,
+        96
+       ],
+       "declined": [
+        46,
+        96
+       ],
+       "open": [
+        36,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        424,
+        841
+       ],
+       "declined": [
+        31,
+        841
+       ],
+       "open": [
+        386,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        50,
+        321
+       ],
+       "declined": [
+        34,
+        321
+       ],
+       "open": [
+        237,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      1478,
+      1478
+     ],
+     "tokens per question": 28222.9,
+     "stored tokens": [
+      276581,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "keyword": {
+     "right": [
+      481,
+      1540
+     ],
+     "declined": [
+      217,
+      1540
+     ],
+     "open": [
+      842,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       478,
+       1441
+      ],
+      "declined": [
+       187,
+       1441
+      ],
+      "open": [
+       776,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        44,
+        282
+       ],
+       "declined": [
+        23,
+        282
+       ],
+       "open": [
+        215,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        11,
+        96
+       ],
+       "declined": [
+        56,
+        96
+       ],
+       "open": [
+        29,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        378,
+        841
+       ],
+       "declined": [
+        90,
+        841
+       ],
+       "open": [
+        373,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        48,
+        321
+       ],
+       "declined": [
+        48,
+        321
+       ],
+       "open": [
+        225,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      1113,
+      1478
+     ],
+     "tokens per question": 7985.4,
+     "stored tokens": [
+      276581,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "vector": {
+     "right": [
+      514,
+      1540
+     ],
+     "declined": [
+      138,
+      1540
+     ],
+     "open": [
+      888,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       509,
+       1441
+      ],
+      "declined": [
+       111,
+       1441
+      ],
+      "open": [
+       821,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        50,
+        282
+       ],
+       "declined": [
+        13,
+        282
+       ],
+       "open": [
+        219,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        16,
+        96
+       ],
+       "declined": [
+        47,
+        96
+       ],
+       "open": [
+        33,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        394,
+        841
+       ],
+       "declined": [
+        44,
+        841
+       ],
+       "open": [
+        403,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        54,
+        321
+       ],
+       "declined": [
+        34,
+        321
+       ],
+       "open": [
+        233,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      1336,
+      1478
+     ],
+     "tokens per question": 7992.7,
+     "stored tokens": [
+      276581,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "summary": {
+     "right": [
+      268,
+      1540
+     ],
+     "declined": [
+      621,
+      1540
+     ],
+     "open": [
+      651,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       267,
+       1441
+      ],
+      "declined": [
+       567,
+       1441
+      ],
+      "open": [
+       607,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        26,
+        282
+       ],
+       "declined": [
+        68,
+        282
+       ],
+       "open": [
+        188,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        10,
+        96
+       ],
+       "declined": [
+        60,
+        96
+       ],
+       "open": [
+        26,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        207,
+        841
+       ],
+       "declined": [
+        363,
+        841
+       ],
+       "open": [
+        271,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        25,
+        321
+       ],
+       "declined": [
+        130,
+        321
+       ],
+       "open": [
+        166,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      0,
+      0
+     ],
+     "tokens per question": 7331.3,
+     "stored tokens": [
+      72901,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 1436467,
+      "written": 1246353
+     }
+    },
+    "oracle": {
+     "right": [
+      537,
+      1540
+     ],
+     "declined": [
+      157,
+      1540
+     ],
+     "open": [
+      846,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       527,
+       1441
+      ],
+      "declined": [
+       127,
+       1441
+      ],
+      "open": [
+       787,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        64,
+        282
+       ],
+       "declined": [
+        10,
+        282
+       ],
+       "open": [
+        208,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        20,
+        96
+       ],
+       "declined": [
+        43,
+        96
+       ],
+       "open": [
+        33,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        382,
+        841
+       ],
+       "declined": [
+        66,
+        841
+       ],
+       "open": [
+        393,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        71,
+        321
+       ],
+       "declined": [
+        38,
+        321
+       ],
+       "open": [
+        212,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      1478,
+      1478
+     ],
+     "tokens per question": 92.7,
+     "stored tokens": [
+      276581,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 0,
+      "written": 0
+     }
+    },
+    "mem0": {
+     "right": [
+      503,
+      1540
+     ],
+     "declined": [
+      158,
+      1540
+     ],
+     "open": [
+      879,
+      1540
+     ],
+     "nothing to know": [
+      0,
+      0
+     ],
+     "without disputed": {
+      "right": [
+       501,
+       1441
+      ],
+      "declined": [
+       127,
+       1441
+      ],
+      "open": [
+       813,
+       1441
+      ],
+      "nothing to know": [
+       0,
+       0
+      ]
+     },
+     "by kind": {
+      "multi-hop": {
+       "right": [
+        49,
+        282
+       ],
+       "declined": [
+        18,
+        282
+       ],
+       "open": [
+        215,
+        282
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "open-domain": {
+       "right": [
+        12,
+        96
+       ],
+       "declined": [
+        51,
+        96
+       ],
+       "open": [
+        33,
+        96
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "single-hop": {
+       "right": [
+        342,
+        841
+       ],
+       "declined": [
+        52,
+        841
+       ],
+       "open": [
+        447,
+        841
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      },
+      "temporal": {
+       "right": [
+        100,
+        321
+       ],
+       "declined": [
+        37,
+        321
+       ],
+       "open": [
+        184,
+        321
+       ],
+       "nothing to know": [
+        0,
+        0
+       ]
+      }
+     },
+     "evidence returned": [
+      0,
+      0
+     ],
+     "tokens per question": 7993.6,
+     "stored tokens": [
+      203604,
+      276581
+     ],
+     "upkeep tokens": {
+      "read": 27017498,
+      "written": 439829
+     }
+    }
+   },
+   "compared with vector": {
+    "none": {
+     "right": {
+      "count": [
+       0,
+       1540
+      ],
+      "ahead": [
+       -33.38,
+       -36.99,
+       -29.76
+      ]
+     },
+     "declined": {
+      "count": [
+       1540,
+       1540
+      ],
+      "ahead": [
+       91.04,
+       89.8,
+       92.28
+      ]
+     },
+     "open": {
+      "count": [
+       0,
+       1540
+      ],
+      "ahead": [
+       -57.66,
+       -61.76,
+       -53.57
+      ]
+     }
+    },
+    "full context": {
+     "right": {
+      "count": [
+       536,
+       1540
+      ],
+      "ahead": [
+       1.43,
+       0.28,
+       2.58
+      ]
+     },
+     "declined": {
+      "count": [
+       121,
+       1540
+      ],
+      "ahead": [
+       -1.1,
+       -1.93,
+       -0.28
+      ]
+     },
+     "open": {
+      "count": [
+       883,
+       1540
+      ],
+      "ahead": [
+       -0.32,
+       -1.57,
+       0.92
+      ]
+     }
+    },
+    "keyword": {
+     "right": {
+      "count": [
+       481,
+       1540
+      ],
+      "ahead": [
+       -2.14,
+       -4.26,
+       -0.02
+      ]
+     },
+     "declined": {
+      "count": [
+       217,
+       1540
+      ],
+      "ahead": [
+       5.13,
+       3.46,
+       6.8
+      ]
+     },
+     "open": {
+      "count": [
+       842,
+       1540
+      ],
+      "ahead": [
+       -2.99,
+       -5.19,
+       -0.78
+      ]
+     }
+    },
+    "vector": {
+     "right": {
+      "count": [
+       514,
+       1540
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "declined": {
+      "count": [
+       138,
+       1540
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "open": {
+      "count": [
+       888,
+       1540
+      ],
+      "ahead": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "summary": {
+     "right": {
+      "count": [
+       268,
+       1540
+      ],
+      "ahead": [
+       -15.97,
+       -18.54,
+       -13.41
+      ]
+     },
+     "declined": {
+      "count": [
+       621,
+       1540
+      ],
+      "ahead": [
+       31.36,
+       28.02,
+       34.7
+      ]
+     },
+     "open": {
+      "count": [
+       651,
+       1540
+      ],
+      "ahead": [
+       -15.39,
+       -19.48,
+       -11.3
+      ]
+     }
+    },
+    "oracle": {
+     "right": {
+      "count": [
+       537,
+       1540
+      ],
+      "ahead": [
+       1.49,
+       -0.4,
+       3.39
+      ]
+     },
+     "declined": {
+      "count": [
+       157,
+       1540
+      ],
+      "ahead": [
+       1.23,
+       0.06,
+       2.41
+      ]
+     },
+     "open": {
+      "count": [
+       846,
+       1540
+      ],
+      "ahead": [
+       -2.73,
+       -5.36,
+       -0.1
+      ]
+     }
+    },
+    "mem0": {
+     "right": {
+      "count": [
+       503,
+       1540
+      ],
+      "ahead": [
+       -0.71,
+       -3.66,
+       2.23
+      ]
+     },
+     "declined": {
+      "count": [
+       158,
+       1540
+      ],
+      "ahead": [
+       1.3,
+       -0.35,
+       2.95
+      ]
+     },
+     "open": {
+      "count": [
+       879,
+       1540
+      ],
+      "ahead": [
+       -0.58,
+       -3.73,
+       2.56
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

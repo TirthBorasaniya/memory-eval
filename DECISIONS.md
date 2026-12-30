@@ -162,8 +162,11 @@
 - **Alternatives.** Whole conversations would need fewer calls, but ask more of a single reply. A Qdrant server is closer
   to production, but nothing that is measured here depends on it.
 - **Consequences.** The instructions of Mem0 alone have over 8,000 tokens and are meant for large models. The small run
-  shows what Mem0 does with a small one, not what it does in a product. To forget something, the model names the value and Mem0 deletes every memory that contains it, like
-  the other stores. What Mem0 keeps in its history afterwards counts as not forgotten.
+  shows what Mem0 does with a small one, not what it does in a product. To forget something, the model names the value
+  and Mem0 deletes every memory that contains it, like the other stores. What Mem0 keeps in its history afterwards
+  counts as not forgotten. If Mem0 raises an error, the unit has failed and has to be repeated. That happened once in
+  the large run, when the model gave plain text where Mem0 expects objects. A product would have lost what was said in
+  that exchange.
 
 ## 15. Answers to public questions are settled by exact match or left open
 
@@ -199,7 +202,9 @@
 - **Consequences.** Three users share a store, so a leak can only happen between these. A history counts only if every
   memory has finished it. The cluster gets an exported copy of the code, so the output has a checksum of it, and
   `collect` refuses a result that does not come from the commit that it names. Most layers of the model can only reuse a
-  prompt up to certain points, so the output also says how much was reused.
+  prompt up to certain points, so the output also says how much was reused. Vectors are not kept, and a GPU computes them
+  a little differently each time. Then Mem0 finds other neighbors, and whatever it asks after that is new. In the large
+  run, it therefore asked everything twice, once for each budget.
 
 ## 17. A job on the cluster brings everything to its node and ends when nothing moves
 
@@ -219,3 +224,17 @@
   is killed without a warning, the replies of the last ten minutes are lost. The replies to the summaries are found on
   disk when the conversations are played, so the result is that of a run without this. If a later vLLM renames its
   counters, the job goes on without noticing that it is stuck.
+
+## 18. Intervals come from the differences between histories
+
+- **Context.** The question is whether one memory is better than another. The 480 questions of a setting are about 30
+  users in ten stores, so they are not 480 independent tries. An interval that takes them for that is too narrow.
+- **Decision.** Two memories are compared on the same questions. The interval comes from how much their difference
+  varies between histories, with Student's distribution because there are few of them. Longer histories count more. A
+  history is a user in the small run, a group of users who share a store in the large one, a question of LongMemEval,
+  or a conversation of LoCoMo.
+- **Alternatives.** A sign test on single questions ignores that they belong together. Drawing histories at random again
+  and again has the same idea, but is too optimistic with ten of them.
+- **Consequences.** With ten groups, a difference has to be 2 to 6 points large to be noticed. With fewer than five
+  histories there is no interval. If all histories agree, it has no width, which does not mean that the result is
+  certain. The settings of the large run share their users, so their intervals are not independent of each other.

@@ -17,7 +17,7 @@ from memory_eval import campaign, gate, growth, mem0_memory, merge, results
 from memory_eval.local import Local, adapter
 from memory_eval.memories import BASELINES, Name
 from memory_eval.model import Prompt, Recorded
-from memory_eval.report import campaign_tables, growth_table, tables
+from memory_eval.report import campaign_tables, comparison, growth_table, overview, tables
 from memory_eval.runs import SMALL, run, texts_to_embed
 from memory_eval.served import Served
 
@@ -28,6 +28,9 @@ MODELS_VARIABLE = "MEMORY_EVAL_MODELS"
 CAMPAIGN = Path("results/campaign.json")
 # What `table` puts into a file: a name for the markers around it, the results, and what makes text of them.
 BLOCKS: dict[str, tuple[tuple[Path, ...], Callable[..., str]]] = {
+    "both runs": ((RESULTS, CAMPAIGN), comparison),
+    "large run": ((CAMPAIGN,), overview),
+    "large run in full": ((CAMPAIGN,), campaign_tables),
     "small run": ((RESULTS,), tables),
     "growing history": ((GROWTH,), growth_table),
 }
@@ -172,7 +175,7 @@ def _blocks() -> dict[str, str]:
             f"[{path}]({path}), made at commit `{content['made_with']['commit'][:7]}`"
             for path, content in zip(paths, contents, strict=True)
         ]
-        blocks[title] = f"From {' and '.join(sources)}.\n\n{table(*contents)}"
+        blocks[title] = f"From {', and '.join(sources)}.\n\n{table(*contents)}"
     return blocks
 
 

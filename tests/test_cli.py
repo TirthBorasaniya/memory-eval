@@ -147,7 +147,7 @@ def test_puts_every_table_between_its_markers(
     monkeypatch.setattr(cli, "BLOCKS", blocks)
     texts = {
         "one": "From [results/a.json](results/a.json), made at commit `aaaaaaa`.\n\ntable of a",
-        "both": "From [results/a.json](results/a.json), made at commit `aaaaaaa` and"
+        "both": "From [results/a.json](results/a.json), made at commit `aaaaaaa`, and"
         " [results/b.json](results/b.json), made at commit `bbbbbbb`.\n\ntable of a and b",
     }
 
