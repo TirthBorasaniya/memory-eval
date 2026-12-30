@@ -6,7 +6,7 @@ from typing import Any, Final
 
 from memory_eval.compare import BACK, OTHER, SAME, by_user
 from memory_eval.grading import Cause
-from memory_eval.judge import interval
+from memory_eval.judge import ENOUGH, interval
 from memory_eval.planted import Measure
 
 type Numbers = Mapping[str, Any]
@@ -281,25 +281,56 @@ def campaign_tables(content: Mapping[str, Any]) -> str:
     return "\n\n".join(parts)
 
 
-def judged(content: Mapping[str, Any]) -> str:
-    """Say how well the judges agree with the labels of a person."""
+def judge_tables(content: Mapping[str, Any]) -> str:
+    """Show how well two judges agree with the labels of a person, and where only one of them says right."""
 
-    def line(title: str, counted: Mapping[str, int]) -> str:
+    def agreement(title: str, judge: str, counted: Mapping[str, int]) -> tuple[str, ...]:
         same, total = counted["same"], counted["total"]
-        if not total:
-            return f"{title}: no labels"
-        low, high = (f"{100 * end:.0f}%" for end in interval(same, total))
-        kinds = ", ".join(f"{counted[kind]} {kind}" for kind in ("lenient", "strict", "no verdict"))
-        return f"{title}: the same in {_count([same, total])}, {same / total:.1%} ({low} to {high}). {kinds}."
+        share = (f"{same / total:.1%}", "{:.0%} to {:.0%}".format(*interval(same, total))) if total else "--"
+        kinds = (str(counted[kind]) for kind in ("lenient", "strict", "no verdict"))
+        return title, judge, _count([same, total]), *share, *kinds
 
-    chosen = content["chosen"]
-    return "\n".join(
+    chosen, test, differ = content["chosen"], content["test"], content["differences"]
+    use = "it judges the open answers" if content["passed"] else "no score uses a judge"
+    answers = {
+        f"{BENCHMARKS[data]}, {kind}": counted
+        for data, kinds in differ["open answers"].items()
+        for kind, counted in kinds.items()
+    }
+    groups = next(iter(answers.values())).keys()
+    answers["All"] = {name: sum(counted[name] for counted in answers.values()) for name in groups}
+    tables = {
+        "Answers in which a judge and the person say the same": _table(
+            ("Labels", "Judge", "The same", "Share", "95% interval", "Lenient", "Strict", "No verdict"),
+            [
+                *(agreement("Choice", name, counted) for name, counted in content["choice"].items()),
+                agreement("Test", chosen, test),
+                *(
+                    agreement(f"Test, {BENCHMARKS[data]}", chosen, counted)
+                    for data, counted in content["by data"].items()
+                ),
+            ],
+        ),
+        "Open answers, by which judge finds them right": _table(
+            ("Questions", "Answers", *(name.capitalize() for name in groups)),
+            [
+                (title, f"{sum(counted.values()):,}", *(f"{count:,}" for count in counted.values()))
+                for title, counted in answers.items()
+            ],
+        ),
+        "What the person says about answers that only one judge finds right": _table(
+            ("Right for", "Labels", "Right", "Wrong", "Cannot tell"),
+            [
+                (name.capitalize(), str(sum(counted.values())), *map(str, counted.values()))
+                for name, counted in differ["labels"].items()
+            ],
+        ),
+    }
+    return "\n\n".join(
         [
-            "Labels: " + ", ".join(f"{count} {label}" for label, count in content["labels"].items()),
-            *(line(f"Choice, {name}", counted) for name, counted in content["choice"].items()),
-            line(f"Test, {chosen}", content["test"]),
-            *(line(f"  {BENCHMARKS[data]}", counted) for data, counted in content["by data"].items()),
-            f"{chosen} {'can' if content['passed'] else 'cannot'} judge the other answers.",
+            f"{chosen} agrees with the person in {test['same'] / test['total']:.1%} of the test. At least"
+            f" {ENOUGH:.0%} are needed, so {use}.",
+            *(f"**{title}**\n\n{table}" for title, table in tables.items()),
         ]
     )
 

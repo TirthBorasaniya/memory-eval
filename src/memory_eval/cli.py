@@ -23,7 +23,7 @@ from memory_eval.report import (
     comparison,
     growth_table,
     headline,
-    judged,
+    judge_tables,
     overview,
     tables,
 )
@@ -158,7 +158,7 @@ def _judge(options: argparse.Namespace) -> int:
     """Choose a judge with the first labels of a person, and test it with the others."""
     counted_with = results.origin(Path.cwd())["commit"]
     header, lines = merge.read(options.output)
-    drawn = judge.draw(judge.cases(lines, _questions(options, header)))
+    everything = judge.cases(lines, _questions(options, header))
     made_with, verdicts = {}, {}
     for file in options.verdicts:
         described, written = merge.read(file)
@@ -171,10 +171,13 @@ def _judge(options: argparse.Namespace) -> int:
         verdicts[described["judge"]] = {
             entry["key"]: judge.Label(entry["verdict"]) for entry in map(json.loads, written)
         }
-    content = judge.assess(drawn, label.read_labels(options.labels), verdicts)
-    of_run = {"run": header["made_with"]["commit"], "judges": made_with, "counted at": counted_with}
-    results.write(options.results, {"made_with": of_run, **content})
-    print(judged(content))
+    labels = label.read_labels(options.labels)
+    content = judge.assess(judge.draw(everything), labels, verdicts)
+    content["differences"] = judge.differences(everything, labels, verdicts)
+    commits = {"commit": made_with[content["chosen"]]["commit"], "counted at": counted_with}
+    of_run = {"run": header["made_with"]["commit"], "judges": made_with}
+    results.write(options.results, {"made_with": commits | of_run, **content})
+    print(judge_tables(content))
     return 0
 
 
@@ -299,7 +302,7 @@ def _add_campaign(commands: Any) -> None:
     sub = commands.add_parser("judge", help=_judge.__doc__)
     sub.set_defaults(command=_judge)
     sub.add_argument("output", type=Path, help="the file with all parts of a campaign")
-    sub.add_argument("verdicts", type=Path, nargs="+", help="the file of every judge")
+    sub.add_argument("verdicts", type=Path, nargs=2, help="the files of both judges")
     _add_benchmarks(sub)
     sub.add_argument("--labels", type=Path, default=LABELS)
     sub.add_argument("--results", type=Path, default=JUDGED)

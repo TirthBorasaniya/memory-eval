@@ -197,3 +197,40 @@ def assess(
         "by data": {data: agreement(labels, judges[chosen], some) for data, some in of.items()},
         "passed": _share(test) >= ENOUGH,
     }
+
+
+def differences(
+    everything: Mapping[str, Case], labels: Mapping[str, Label], judges: Mapping[str, Mapping[str, Label]]
+) -> dict[str, Any]:
+    """Count which of two judges finds an open answer right, and what the labels say if only one does.
+
+    This describes the judges. It plays no part in the choice or in the test.
+    """
+    one, other = judges
+    groups = ("both", "neither", f"only {one}", f"only {other}", "no verdict")
+
+    def group(key: str) -> str:
+        verdicts = judges[one][key], judges[other][key]
+        if Label.UNCLEAR in verdicts:
+            return "no verdict"
+        first, second = (verdict is Label.RIGHT for verdict in verdicts)
+        if first is second:
+            return "both" if first else "neither"
+        return f"only {one if first else other}"
+
+    answers = Counter((case.data, case.question.kind, group(key)) for key, case in everything.items())
+    kinds = sorted({(data, kind) for data, kind, _ in answers})
+    labelled = Counter((group(key), label) for key, label in labels.items() if key in everything)
+    return {
+        "open answers": {
+            data: {
+                kind: {name: answers[data, kind, name] for name in groups} for of, kind in kinds if of == data
+            }
+            for data in PUBLIC
+        },
+        "labels": {
+            name: {label.value: labelled[name, label] for label in Label}
+            for name in groups
+            if name.startswith("only")
+        },
+    }

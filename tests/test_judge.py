@@ -18,6 +18,7 @@ from memory_eval.judge import (
     Label,
     assess,
     cases,
+    differences,
     draw,
     interval,
     prompt,
@@ -163,6 +164,29 @@ def test_the_first_part_chooses_the_judge_and_the_second_tests_it() -> None:
     }
     # One more mistake, and it is not good enough.
     assert not assess(drawn, labels, {"b": judge(5, 62, 63, 65, 66, unread=[70, 71, 72])})["passed"]
+
+
+def test_counts_which_judge_finds_an_answer_right() -> None:
+    everything = many([1])
+    keys = [key for key in everything if key.startswith(LOCOMO)][:7]
+    everything = {key: everything[key] for key in keys} | {
+        "other": Case("other", LONGMEMEVAL, question("q"), "", 1)
+    }
+    first = dict(zip([*keys, "other"], [RIGHT, WRONG, RIGHT, RIGHT, RIGHT, WRONG, RIGHT, WRONG], strict=True))
+    second = dict(
+        zip([*keys, "other"], [RIGHT, WRONG, WRONG, WRONG, WRONG, RIGHT, UNCLEAR, WRONG], strict=True)
+    )
+    # One of the answers has no label, and one label is about an answer that nobody judges any more.
+    labels = dict(zip([*keys[2:6], "old"], [RIGHT, WRONG, UNCLEAR, RIGHT, RIGHT], strict=True))
+    found = differences(everything, labels, {"a": first, "b": second})
+    assert found["open answers"] == {
+        LONGMEMEVAL: {"kind": {"both": 0, "neither": 1, "only a": 0, "only b": 0, "no verdict": 0}},
+        LOCOMO: {"kind": {"both": 1, "neither": 1, "only a": 3, "only b": 1, "no verdict": 1}},
+    }
+    assert found["labels"] == {
+        "only a": {"right": 1, "wrong": 1, "unclear": 1},
+        "only b": {"right": 1, "wrong": 0, "unclear": 0},
+    }
 
 
 def test_waits_until_every_answer_has_a_label() -> None:

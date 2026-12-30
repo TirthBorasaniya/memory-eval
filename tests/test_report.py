@@ -2,7 +2,14 @@
 
 from typing import Any
 
-from memory_eval.report import campaign_tables, comparison, growth_table, headline, judged, overview
+from memory_eval.report import (
+    campaign_tables,
+    comparison,
+    growth_table,
+    headline,
+    judge_tables,
+    overview,
+)
 
 NAMES = ("vector", "summary", "mem0")
 
@@ -157,26 +164,48 @@ def test_growing_histories_have_a_line_for_each_search_length_and_budget() -> No
     ]
 
 
-def test_says_how_well_the_judges_agree() -> None:
+def test_shows_how_well_the_judges_agree_and_where_they_differ() -> None:
     def counted(same: int, total: int) -> dict[str, int]:
         return {"same": same, "total": total, "lenient": 1, "strict": 2, "no verdict": 3}
 
+    def answers(*counts: int) -> dict[str, int]:
+        return dict(zip(("both", "neither", "only a", "only b", "no verdict"), counts, strict=True))
+
     content = {
-        "labels": {"right": 90, "wrong": 108, "unclear": 2},
         "choice": {"a": counted(54, 59), "b": counted(50, 59)},
         "chosen": "a",
         "test": counted(133, 139),
-        "by data": {"longmemeval": counted(40, 42), "locomo": counted(93, 97)},
+        "by data": {"longmemeval": counted(0, 0), "locomo": counted(133, 139)},
         "passed": True,
+        "differences": {
+            "open answers": {
+                "longmemeval": {"multi-session": answers(1, 2, 3, 4, 0)},
+                "locomo": {"temporal": answers(1000, 5, 6, 7, 1)},
+            },
+            "labels": {
+                "only a": {"right": 8, "wrong": 9, "unclear": 1},
+                "only b": {"right": 10, "wrong": 11, "unclear": 0},
+            },
+        },
     }
-    assert judged(content).splitlines() == [
-        "Labels: 90 right, 108 wrong, 2 unclear",
-        "Choice, a: the same in 54 of 59, 91.5% (82% to 96%). 1 lenient, 2 strict, 3 no verdict.",
-        "Choice, b: the same in 50 of 59, 84.7% (73% to 92%). 1 lenient, 2 strict, 3 no verdict.",
-        "Test, a: the same in 133 of 139, 95.7% (91% to 98%). 1 lenient, 2 strict, 3 no verdict.",
-        "  LongMemEval: the same in 40 of 42, 95.2% (84% to 99%). 1 lenient, 2 strict, 3 no verdict.",
-        "  LoCoMo: the same in 93 of 97, 95.9% (90% to 98%). 1 lenient, 2 strict, 3 no verdict.",
-        "a can judge the other answers.",
+    summary, *_ = judge_tables(content).split("\n\n")
+    assert summary == (
+        "a agrees with the person in 95.7% of the test. At least 95% are needed, so it judges the open"
+        " answers."
+    )
+    agreement, differ, labels = rows(judge_tables(content))
+    assert agreement == [
+        "| Choice | a | 54 of 59 | 91.5% | 82% to 96% | 1 | 2 | 3 |",
+        "| Choice | b | 50 of 59 | 84.7% | 73% to 92% | 1 | 2 | 3 |",
+        "| Test | a | 133 of 139 | 95.7% | 91% to 98% | 1 | 2 | 3 |",
+        "| Test, LongMemEval | a | - | - | - | 1 | 2 | 3 |",
+        "| Test, LoCoMo | a | 133 of 139 | 95.7% | 91% to 98% | 1 | 2 | 3 |",
     ]
-    content |= {"passed": False, "by data": {"longmemeval": counted(0, 0)}}
-    assert judged(content).endswith("  LongMemEval: no labels\na cannot judge the other answers.")
+    assert differ == [
+        "| LongMemEval, multi-session | 10 | 1 | 2 | 3 | 4 | 0 |",
+        "| LoCoMo, temporal | 1,019 | 1,000 | 5 | 6 | 7 | 1 |",
+        "| All | 1,029 | 1,001 | 7 | 9 | 11 | 1 |",
+    ]
+    assert labels == ["| Only a | 18 | 8 | 9 | 1 |", "| Only b | 21 | 10 | 11 | 0 |"]
+    content["passed"] = False
+    assert "so no score uses a judge." in judge_tables(content)

@@ -498,11 +498,13 @@ def test_labels_decide_which_judge_counts(
     command += ["--labels", str(cluster.results / "labels.jsonl")]
     command += ["--results", str(cluster.results / "results" / "judge.json")]
     assert main(command) == 0
-    assert "gpt-oss-120b can judge the other answers." in capsys.readouterr().out
+    assert "so it judges the open answers." in capsys.readouterr().out
     content = results.read(cluster.results / "results" / "judge.json")
     assert (content["chosen"], content["passed"]) == (JUDGES[0], True)
     assert sum(content["labels"].values()) == 2
-    assert (content["made_with"]["run"], content["made_with"]["counted at"]) == ("c" * 40, "f" * 40)
+    commits = {"commit": COMMIT, "counted at": "f" * 40, "run": "c" * 40}
+    assert commits.items() <= content["made_with"].items()
+    assert content["differences"]["open answers"]["locomo"]["multi-hop"]["no verdict"] == 2
     assert list(content["made_with"]["judges"]) == list(JUDGES)
     assert verified == [COMMIT, COMMIT]
 
