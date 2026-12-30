@@ -1,0 +1,82 @@
+{
+ "made_with": {
+  "run": "526a44f6110c8fec8306412902e19b21966964b3",
+  "judges": {
+   "gpt-oss-120b": {
+    "commit": "f6f48b8fc1df301281dec40e72a23872de2fa365",
+    "code": "71dfe69ef19b926286bff0fe7f25506bda33b848e3975ac167ccd2b00cc96de5",
+    "started_at": "2026-12-30T05:43:21+00:00",
+    "python": "3.13.16",
+    "machine": "Linux x86_64, 128 cores",
+    "models": {
+     "gpt-oss-120b": "openai/gpt-oss-120b@b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+     "vllm": "0.32.0+cu129",
+     "torch": "2.13.0+cu129",
+     "gpu": "NVIDIA H200",
+     "driver": "570.86.15"
+    }
+   },
+   "gemma-4-31b": {
+    "commit": "f6f48b8fc1df301281dec40e72a23872de2fa365",
+    "code": "71dfe69ef19b926286bff0fe7f25506bda33b848e3975ac167ccd2b00cc96de5",
+    "started_at": "2026-12-30T05:48:42+00:00",
+    "python": "3.13.16",
+    "machine": "Linux x86_64, 128 cores",
+    "models": {
+     "gemma-4-31b": "google/gemma-4-31B-it@842da3794eaa0b77d5f08bae87a17459d91ff475",
+     "vllm": "0.32.0+cu129",
+     "torch": "2.13.0+cu129",
+     "gpu": "NVIDIA H200",
+     "driver": "570.86.15"
+    }
+   }
+  },
+  "counted at": "f261afd024ca1662b1510c10d8a761e17c7968e2"
+ },
+ "labels": {
+  "right": 80,
+  "wrong": 113,
+  "unclear": 7
+ },
+ "choice": {
+  "gpt-oss-120b": {
+   "same": 45,
+   "total": 54,
+   "lenient": 6,
+   "strict": 3,
+   "no verdict": 0
+  },
+  "gemma-4-31b": {
+   "same": 47,
+   "total": 54,
+   "lenient": 6,
+   "strict": 1,
+   "no verdict": 0
+  }
+ },
+ "chosen": "gemma-4-31b",
+ "test": {
+  "same": 130,
+  "total": 139,
+  "lenient": 5,
+  "strict": 4,
+  "no verdict": 0
+ },
+ "by data": {
+  "longmemeval": {
+   "same": 40,
+   "total": 42,
+   "lenient": 0,
+   "strict": 2,
+   "no verdict": 0
+  },
+  "locomo": {
+   "same": 90,
+   "total": 97,
+   "lenient": 5,
+   "strict": 2,
+   "no verdict": 0
+  }
+ },
+ "passed": false
+}
