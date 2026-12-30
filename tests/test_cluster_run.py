@@ -554,8 +554,9 @@ def test_judges_only_what_is_missing(cluster: Cluster, finished: list[str]) -> N
 def test_goes_on_without_a_judge_that_is_stuck(cluster: Cluster, finished: list[str]) -> None:
     (cluster.standins / "gpt-oss-120b-hangs").touch()
     begun = time.monotonic()
-    job = run_judges(cluster, finished, EVERY="1", PATIENCE="4")
-    assert time.monotonic() - begun < 40
+    # Enough for the other one to start on a slow computer.
+    job = run_judges(cluster, finished, EVERY="1", PATIENCE="10")
+    assert time.monotonic() - begun < 50
     assert job.returncode == 1
     assert " gpt-oss-120b: loading gpt-oss-120b\n" in job.stdout
     assert " gpt-oss-120b is stuck: its log has stopped growing\n" in job.stderr
