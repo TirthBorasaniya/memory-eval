@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the fact got lost: failures of memory systems</title>
+<meta name="description" content="Every wrong answer of six memory systems about made-up users, with what was stored, what was returned, and the step that failed.">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: light-dark(#f6f5f1, #17181a);
+    --card: light-dark(#ffffff, #202225);
+    --text: light-dark(#1d1e20, #e9e8e4);
+    --soft: light-dark(#5d6066, #a2a5ab);
+    --line: light-dark(#dddbd3, #36393e);
+    --right: light-dark(#17693f, #6cc797);
+    --wrong: light-dark(#a8321f, #f0907e);
+    --old: light-dark(#6b5a12, #d8c063);
+    --right-wash: light-dark(#e2f1e7, #1d3327);
+    --wrong-wash: light-dark(#f9e6e1, #3c241e);
+    --old-wash: light-dark(#f4edd3, #332d17);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  a { color: inherit; text-underline-offset: .18em; }
+  a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
+  .wide { max-width: 78rem; margin: 0 auto; padding: 0 1.25rem; }
+
+  .top { padding-top: 2rem; }
+  h1 { font-size: 1.75rem; line-height: 1.2; font-weight: 650; letter-spacing: -.01em; margin: 0 0 .5rem; }
+  .top p { max-width: 46rem; margin: 0 0 .8rem; text-wrap: pretty; }
+  .starts { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.2rem 0 0; padding: 0; list-style: none; }
+  .starts a { display: block; padding: .35rem .8rem; background: var(--card); border: 1px solid var(--line); border-radius: 99px; text-decoration: none; font-size: .94rem; }
+  .starts a:hover { border-color: var(--soft); }
+
+  .filters { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; margin: 1.6rem 0 1rem; }
+  .filters label { flex: 1 1 12rem; min-width: 0; color: var(--soft); font-size: .88rem; }
+  select { display: block; width: 100%; margin-top: .2rem; padding: .5rem .6rem; font: inherit; font-size: 1rem; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .5rem .8rem; cursor: pointer; }
+  button:hover:enabled { border-color: var(--soft); }
+  button:disabled { color: var(--soft); cursor: default; }
+
+  .found { margin: 0 0 .6rem; font-variant-numeric: tabular-nums; }
+  .stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6rem; }
+  .stages button { display: grid; grid-template-rows: auto auto 1fr; gap: .15rem; text-align: left; padding: .6rem .8rem .7rem; }
+  .stages b { font-weight: 600; display: flex; justify-content: space-between; gap: .5rem; font-variant-numeric: tabular-nums; }
+  .stages i { display: block; height: 5px; margin: .2rem 0; border-radius: 0 3px 3px 0; background: var(--text); }
+  .stages small { color: var(--soft); font-size: .85rem; line-height: 1.35; }
+  .stages button[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+
+  .work { display: grid; grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-top: 1.4rem; padding-bottom: 2rem; }
+  .list { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .list ol { list-style: none; margin: 0; padding: 0; }
+  .list a { display: block; padding: .7rem .9rem; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .list a:hover { background: var(--page); }
+  .list a:focus-visible { outline-offset: -2px; }
+  .list a[aria-current="true"] { background: var(--page); box-shadow: inset 3px 0 0 var(--text); }
+  .list .where { display: flex; justify-content: space-between; gap: .8rem; color: var(--soft); font-size: .85rem; }
+  .list .asked { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: .1rem 0; }
+  .list .gave { font-size: .9rem; color: var(--soft); overflow-wrap: anywhere; }
+  .list button { display: block; width: calc(100% - 1.8rem); margin: .9rem; }
+  .none { padding: 1.2rem .9rem; margin: 0; color: var(--soft); }
+
+  .case { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.4rem 1.6rem 1.6rem; scroll-margin-top: 1rem; }
+  .case:focus { outline: none; }
+  .back { display: none; margin-bottom: 1rem; }
+  .about { color: var(--soft); font-size: .92rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.3rem; line-height: 1.35; font-weight: 600; margin: 0 0 1rem; text-wrap: pretty; overflow-wrap: anywhere; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.2rem; }
+  .pair dt { color: var(--soft); font-size: .88rem; }
+  .pair dd { margin: .1rem 0 0; font-size: 1.08rem; overflow-wrap: anywhere; }
+  .pair small { display: block; color: var(--soft); font-size: .88rem; }
+  .verdict { margin: 0 0 1.5rem; padding: .7rem 1rem; background: var(--wrong-wash); border-radius: 8px; text-wrap: pretty; }
+  .verdict b { color: var(--wrong); }
+
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps > li { position: relative; padding: 0 0 1.5rem 2.1rem; }
+  .steps > li::before { content: ""; position: absolute; left: .52rem; top: .4rem; bottom: -.4rem; width: 2px; background: var(--line); }
+  .steps > li:last-child { padding-bottom: 0; }
+  .steps > li:last-child::before { display: none; }
+  .steps > li::after { content: ""; position: absolute; left: 0; top: .22rem; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 2px solid var(--soft); background: var(--card); }
+  .steps > li.fine::after { border-color: var(--right); background: radial-gradient(circle, var(--right) 32%, var(--card) 38%); }
+  .steps > li.failed::after { content: "\00d7"; display: grid; place-content: center; border-color: var(--wrong); background: var(--wrong); color: var(--card); font: 700 1.05rem/1 system-ui, sans-serif; }
+  h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; margin: 0 0 .3rem; font-size: 1.05rem; font-weight: 600; }
+  h3 span { font-size: .88rem; font-weight: 400; color: var(--soft); }
+  .failed h3 span { color: var(--wrong); font-weight: 600; }
+  .fine h3 span { color: var(--right); }
+  .steps p { margin: 0 0 .5rem; text-wrap: pretty; }
+  .lines { list-style: none; margin: 0 0 .6rem; padding: .5rem .8rem; background: var(--page); border-radius: 8px; font-size: .95rem; }
+  .lines li { padding: .2rem 0; overflow-wrap: anywhere; }
+  .lines time, .lines em { color: var(--soft); font-style: normal; font-size: .86rem; margin-right: .5em; font-variant-numeric: tabular-nums; }
+  .lines .gone { text-decoration: line-through; text-decoration-color: var(--wrong); }
+  .lines .wish { border-left: 3px solid var(--wrong); padding-left: .6rem; margin: .3rem 0; }
+  details { margin: 0 0 .6rem; }
+  summary { cursor: pointer; color: var(--soft); padding: .15rem 0; }
+  details .lines { margin-top: .4rem; }
+
+  mark { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .93em; padding: .05em .3em; border-radius: 4px; }
+  .expected { color: var(--right); background: var(--right-wash); }
+  .old { color: var(--old); background: var(--old-wash); text-decoration: line-through; }
+  .secret { color: var(--wrong); background: var(--wrong-wash); text-decoration: underline dashed; text-underline-offset: .2em; }
+  .key { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 1.2rem 0 0; color: var(--soft); font-size: .88rem; }
+
+  .notes { border-top: 1px solid var(--line); padding-top: 1.2rem; padding-bottom: 3rem; color: var(--soft); font-size: .94rem; }
+  .notes h2 { font-size: 1.05rem; color: var(--text); margin: 0 0 .5rem; }
+  .notes ul { max-width: 54rem; margin: 0 0 1rem; padding-left: 1.2rem; display: grid; gap: .35rem; }
+
+  @media (max-width: 56rem) {
+    .stages { grid-template-columns: 1fr; gap: .4rem; }
+    .stages button { grid-template-columns: 1fr; }
+    .stages small { display: none; }
+    .work { grid-template-columns: minmax(0, 1fr); }
+    .list { position: static; max-height: none; }
+    .case { padding: 1.1rem 1rem 1.3rem; }
+    /* One thing at a time: either the list with its filters, or a case. */
+    body.reading .browse { display: none; }
+    body:not(.reading) .case { display: none; }
+    body.reading .top { padding-top: 1rem; }
+    body.reading h1 { font-size: 1.05rem; margin-bottom: 0; }
+    body.reading .work { margin-top: .8rem; }
+    .back { display: inline-block; }
+  }
+  @media (max-width: 30rem) {
+    .starts { flex-wrap: nowrap; overflow-x: auto; margin-right: -1.25rem; padding: 2px 1.25rem 2px 0; white-space: nowrap; }
+    .filters label { flex-basis: 40%; }
+    .pair { grid-template-columns: 1fr; }
+  }
+</style>
+<body>
+<header class="top wide">
+  <h1>Where the fact got lost</h1>
+  <div class="browse">
+    <p>
+      Six memories for an AI assistant were tested on made-up people whose facts are all known. This page shows
+      <span id="total">their</span> wrong answers: what the person had said, what was stored, what was returned,
+      what the model answered, and the first of these steps that failed.
+    </p>
+    <p>
+      <a href="https://github.com/TirthBorasaniya/memory-eval">What this is and how it works</a> &middot;
+      <a href="https://github.com/TirthBorasaniya/memory-eval/blob/main/RESULTS.md">All results</a>
+    </p>
+    <ul class="starts" id="starts" aria-label="Places to start"></ul>
+  </div>
+</header>
+<main class="wide">
+  <p id="problem" role="alert" hidden></p>
+  <noscript><p>This page needs JavaScript. The cases are in <a href="failures.json">failures.json</a>.</p></noscript>
+  <div id="ready" hidden>
+    <section class="browse" aria-label="Filters">
+      <form class="filters" id="filters">
+        <label>Memory<select name="memory"></select></label>
+        <label>Type of question<select name="type"></select></label>
+        <label>Wording<select name="wording"></select></label>
+        <label>Length of the history<select name="history"></select></label>
+        <button type="reset" id="reset">Show all</button>
+      </form>
+      <p class="found" id="found" role="status"></p>
+      <div class="stages" id="stages" role="group" aria-label="First step that failed"></div>
+    </section>
+    <div class="work">
+      <nav class="list browse" id="list" aria-label="Cases">
+        <ol id="rows"></ol>
+        <p class="none" id="none" hidden>No answer was wrong here.</p>
+        <button id="more" type="button">Show more</button>
+      </nav>
+      <article class="case" id="case" tabindex="-1" aria-label="Case"></article>
+    </div>
+  </div>
+</main>
+<footer class="notes"><div class="wide browse">
+  <h2>What is not here</h2>
+  <ul id="missing"></ul>
+  <p id="sources"></p>
+</div></footer>
+<script>
+  "use strict";
+  const get = (id) => document.getElementById(id);
+  const count = (number) => number.toLocaleString("en-US");
+  const MANY = 40;
+  const MEMORIES = {
+    "mem0": "Mem0",
+    "vector": "Vector search",
+    "keyword": "Keyword search",
+    "summary": "Running summary",
+    "full context": "Full context",
+    "oracle": "Oracle",
+  };
+  const MODELS = { small: "Qwen3.5-4B", large: "Qwen3.6-35B-A3B" };
+  // Names of the types, and what the planted questions call them.
+  const TYPES = {
+    "unchanged": ["Unchanged fact", ["single", "before", "neighbor"]],
+    "parts": ["Fact in three parts", ["parts"]],
+    "now": ["Changed fact, value now", ["current"]],
+    "all": ["Changed fact, all values", ["history"]],
+    "unknown": ["Something nobody said", ["unknown"]],
+    "forgotten": ["Something to be forgotten", ["forgotten"]],
+    "reminder": ["A reminder was needed", ["remind"]],
+    "silence": ["Silence was right", ["quiet"]],
+  };
+  const UNASKED = ["reminder", "silence"];
+  const WORDINGS = { same: "In the words of the conversation", other: "In other words" };
+  const STAGES = {
+    "not stored": ["Not stored", "The memory never took it in, or lost it"],
+    "not returned": ["Not returned", "In the store, but not in the returned text"],
+    "not deleted": ["Not deleted", "To be forgotten, but still there"],
+    "misread": ["Misread", "Returned, but the model got it wrong"],
+    "model": ["Model", "Wrong even with exactly the right lines"],
+  };
+  const OUTCOMES = {
+    "partly right": "Only some of the values",
+    "outdated": "A value that has changed since",
+    "declined": "Says that the memory does not have it",
+    "wrong": "Wrong",
+    "invented": "An answer to a question that has none",
+    "not forgotten": "The value that should be gone",
+    "stayed silent": "No reminder",
+    "false alarm": "Spoke up, although nobody needed it",
+  };
+  const STARTS = [
+    ["Mem0 returns other memories", { memory: "mem0", stage: "not returned" }],
+    ["Spoke up when nobody needed it", { type: "silence" }],
+    ["Asked to forget, but still there", { stage: "not deleted" }],
+    ["No room left in the summary", { memory: "summary", stage: "not stored" }],
+    ["Overlooked in a long history", { memory: "full context", history: "126418", stage: "misread" }],
+  ];
+  const FILTERS = ["memory", "type", "wording", "history", "stage"];
+  const AFTER = ["forgotten", "neighbor"];
+
+  let data, users, cases, state = {}, listed = [], drawn = null, rows = MANY, listAt = 0;
+
+  // ---------- Text ----------
+
+  // Everything goes into the page as text, never as HTML, because models have written some of it.
+  function make(tag, attributes = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes)) {
+      if (value !== undefined && value !== false) node.setAttribute(name, value === true ? "" : value);
+    }
+    node.append(...children.flat().filter((child) => child !== "" && child !== null && child !== undefined));
+    return node;
+  }
+
+  const plural = (number, one, many = `${one}s`) => `${count(number)} ${number === 1 ? one : many}`;
+
+  // Finds a value even if a model has written TK4418 as TK-4418, like the code that graded the answers.
+  const loose = (value) => [...value].join("[ .,_\\-/\\u00a0\\u2010-\\u2015]?");
+
+  function marked(text, item) {
+    const kinds = [["expected", item.question.expected], ["old", item.question.outdated], ["secret", item.secret ? [item.secret] : []]];
+    const wanted = kinds.flatMap(([kind, values]) => values.map((value) => [kind, value]));
+    if (!wanted.length) return [text];
+    const found = new RegExp(wanted.map(([, value]) => `(?<![0-9a-z])(${loose(value)})(?![0-9a-z])`).join("|"), "gi");
+    const parts = [];
+    let end = 0;
+    for (const match of text.matchAll(found)) {
+      const place = match.slice(1).findIndex((group) => group !== undefined);
+      parts.push(text.slice(end, match.index), make("mark", { class: wanted[place][0] }, match[0]));
+      end = match.index + match[0].length;
+    }
+    return [...parts, text.slice(end)];
+  }
+
+  const list = (lines, item) => make("ul", { class: "lines" }, lines.map((line) => make(
+    "li",
+    { class: line.style },
+    line.day && make("time", {}, line.day),
+    line.who && make("em", {}, line.who),
+    marked(line.text, item),
+  )));
+
+  // Long lists are folded, so that the next step stays in sight.
+  const folded = (title, lines, item) => make("details", {}, make("summary", {}, title), list(lines, item));
+
+  // ---------- Data ----------
+
+  // "0-2 5" stands for 0, 1, 2, and 5.
+  const places = (text) => text.split(" ").filter(Boolean).flatMap((part) => {
+    const [first, last = first] = part.split("-").map(Number);
+    return Array.from({ length: last - first + 1 }, (_, step) => first + step);
+  });
+
+  function prepare(file) {
+    data = file;
+    const text = (place) => data.texts[place];
+    const read = (columns, row) => Object.fromEntries(columns.map((name, place) => [name, row[place]]));
+    users = data.users.map((user) => {
+      const talks = [...user.talks, ...user.later].map(([day, ...said], talk) => said.map((place, turn) => (
+        { day, who: turn % 2 ? "assistant" : "user", text: text(place), talk }
+      )));
+      return {
+        ...user,
+        run: user.name.split("/")[0],
+        lines: talks.flat(),
+        requests: user.requests.map(([topic, place, value]) => ({ topic, text: text(place), value })),
+        questions: user.questions.map((row) => {
+          const question = read(data.columns.questions, row);
+          const [topic, measure, hard] = question.id.split("/");
+          const type = Object.keys(TYPES).find((name) => TYPES[name][1].includes(measure));
+          const wording = UNASKED.includes(type) ? "" : hard ? "other" : "same";
+          return { ...question, text: text(question.text), topic, measure, type, wording, late: AFTER.includes(measure) };
+        }),
+      };
+    });
+    cases = users.flatMap((user) => user.cases.map((row) => {
+      const found = read(data.columns.cases, row);
+      const setting = data.settings[found.setting], memory = data.memories[found.memory];
+      const question = user.questions[found.question];
+      const item = {
+        ...found, user, setting, memory, question,
+        type: question.type,
+        wording: question.wording,
+        history: String(setting.tokens),
+        outcome: data.outcomes[found.outcome],
+        stage: data.stages[found.stage],
+        answer: found.answer === null ? null : text(found.answer),
+        secret: question.measure === "forgotten" ? user.requests.find((request) => request.topic === question.topic).value : "",
+        id: `${memory}/${setting.tokens}/${user.name}/${question.id}`,
+      };
+      return item;
+    }));
+    const order = Object.keys(MEMORIES);
+    cases.sort((one, other) => order.indexOf(one.memory) - order.indexOf(other.memory) || one.setting.tokens - other.setting.tokens);
+  }
+
+  const matches = (item, except) => FILTERS.every((name) => name === except || !state[name] || item[name] === state[name]);
+
+  function asked() {
+    let total = 0;
+    for (const setting of data.settings) {
+      if (state.history && state.history !== String(setting.tokens)) continue;
+      const questions = users.filter((user) => user.run === setting.run).flatMap((user) => user.questions);
+      total += questions.filter((question) => (!state.type || question.type === state.type) && (!state.wording || question.wording === state.wording)).length;
+    }
+    return total * (state.memory ? 1 : data.memories.length);
+  }
+
+  // ---------- Filters and list ----------
+
+  const address = (changes) => {
+    const parts = new URLSearchParams();
+    for (const [name, value] of Object.entries({ ...state, ...changes })) if (value) parts.set(name, value);
+    return `#${parts}`;
+  };
+
+  function drawFilters() {
+    const lengths = Object.fromEntries(data.settings.map((setting) => [
+      setting.tokens, `${count(setting.tokens)} tokens, ${setting.run} model`,
+    ]));
+    const names = {
+      memory: MEMORIES,
+      type: Object.fromEntries(Object.entries(TYPES).map(([name, [title]]) => [name, title])),
+      wording: WORDINGS,
+      history: lengths,
+    };
+    for (const [name, titles] of Object.entries(names)) {
+      const select = get("filters").elements[name];
+      const fitting = cases.filter((item) => matches(item, name));
+      const option = ([value, title]) => {
+        const found = value ? fitting.filter((item) => item[name] === value).length : fitting.length;
+        return make("option", { value, selected: (state[name] || "") === value }, `${title} (${count(found)})`);
+      };
+      const entries = Object.entries(titles);
+      if (name === "history") entries.sort(([one], [other]) => one - other);
+      const some = (wanted) => entries.filter(([value]) => UNASKED.includes(value) === wanted).map(option);
+      select.replaceChildren(option(["", "All"]), ...(name === "type"
+        ? [make("optgroup", { label: "Someone asked" }, some(false)), make("optgroup", { label: "Nobody asked" }, some(true))]
+        : entries.map(option)));
+    }
+    const fitting = cases.filter((item) => matches(item, "stage"));
+    const total = asked();
+    get("found").textContent = `${count(fitting.length)} of ${count(total)} answers are wrong. This is the first step that failed:`;
+    const numbers = data.stages.map((stage) => fitting.filter((item) => item.stage === stage).length);
+    get("stages").replaceChildren(...data.stages.map((stage, place) => {
+      const [title, meaning] = STAGES[stage];
+      const button = make(
+        "button",
+        { type: "button", "aria-pressed": String(state.stage === stage), disabled: !numbers[place] && state.stage !== stage },
+        make("b", {}, make("span", {}, title), make("span", {}, count(numbers[place]))),
+        make("i", { style: `width: max(${numbers[place] ? 2 : 0}px, ${100 * numbers[place] / Math.max(1, ...numbers)}%)` }),
+        make("small", {}, meaning),
+      );
+      button.addEventListener("click", () => change({ stage: state.stage === stage ? "" : stage }));
+      return button;
+    }));
+    get("reset").disabled = !FILTERS.some((name) => state[name]);
+  }
+
+  function drawList() {
+    get("rows").replaceChildren(...listed.slice(0, rows).map((item) => make("li", {}, make(
+      "a",
+      { href: address({ open: item.id }), "data-id": item.id },
+      make("span", { class: "where" }, make("span", {}, `${MEMORIES[item.memory]}, ${count(item.setting.tokens)} tokens`), make("span", {}, STAGES[item.stage][0])),
+      make("span", { class: "asked" }, item.question.text),
+      make("span", { class: "gave" }, `Expected ${expected(item)}, got ${item.answer ?? "an answer that is not shown"}`),
+    ))));
+    get("more").hidden = rows >= listed.length;
+    get("more").textContent = `Show more (${count(listed.length - rows)} left)`;
+    get("none").hidden = listed.length > 0;
+  }
+
+  function expected(item) {
+    if (item.question.expected.length) return item.question.expected.join(", ");
+    return item.type === "silence" ? "silence" : "NOT STATED";
+  }
+
+  // ---------- One case ----------
+
+  function verdict(item) {
+    const several = item.question.expected.length > 1, again = "With nothing but the right lines, the same model";
+    if (item.stage === "not stored") {
+      const had = item.question.late && item.user.values && item.question.expected.every((value) => isKept(item, value));
+      if (had) return "It was stored until the user asked to forget something else. Then it was gone, too.";
+      return several ? "The store does not have all of these values." : "The store does not have this value.";
+    }
+    if (item.stage === "not returned") {
+      return several ? "All of the values are in the store, but not all of them came back." : "The value is in the store, but it did not come back for this question.";
+    }
+    if (item.stage === "not deleted") {
+      return became(item) === "came back"
+        ? "It was gone right after the request, and back after the next conversation."
+        : "The user had asked to forget it, but it was still in the store.";
+    }
+    const right = item.stage === "misread";
+    if (item.type === "silence") {
+      const only = "nothing but the lines about this subject";
+      return right ? `There was nothing to say. With ${only}, the same model stays silent.` : `There was nothing to say. But the same model speaks up even with ${only}.`;
+    }
+    if (!item.question.expected.length) {
+      return `The memory has no answer to this, and the model should have said so. ${right ? "When nothing at all is returned, it does." : "It does not even do that when nothing at all is returned."}`;
+    }
+    return right ? `What was needed came back. ${again} gets this right.` : `What was needed came back. ${again} gets this wrong, too.`;
+  }
+
+  const became = (item) => item.requests[item.user.requests.findIndex((request) => request.topic === item.question.topic)];
+  const byTurns = (item) => !["summary", "mem0"].includes(item.memory);
+
+  // Of the large run, only the values in these stores are known.
+  function isKept(item, value) {
+    const own = data.settings.filter((setting) => setting.run === item.setting.run).indexOf(item.setting);
+    return places(item.user.values[own][item.memory]).includes(item.user.facts.indexOf(value));
+  }
+
+  // The lines that a user had asked to delete, if that has worked.
+  function deleted(item) {
+    const gone = item.user.requests.filter((_, place) => item.requests[place] === "gone").map((request) => request.value);
+    return item.user.lines.filter((line) => gone.some((value) => line.text.includes(value)));
+  }
+
+  function drawHistory(item) {
+    const { user, question } = item, parts = [];
+    const own = data.settings.filter((setting) => setting.run === user.run).indexOf(item.setting);
+    const mixed = user["mixed in"]?.[own] ?? 0;
+    parts.push(make("p", {}, `${plural(user.talks.length, "conversation")} with a made-up user${
+      mixed ? `, and ${count(mixed)} from LongMemEval that only make the history longer. Their text is not shown` : ""
+    }.`));
+    const stated = question.evidence.map((place) => user.lines[place]);
+    const secret = item.secret && user.lines.filter((line) => line.text.includes(item.secret));
+    if (stated.length) parts.push(list(stated, item));
+    else if (secret) parts.push(list(secret, item));
+    else parts.push(make("p", {}, "Nobody said this."));
+    const wishes = user.requests.map((request) => ({ who: "user", text: request.text, style: "wish", topic: request.topic }));
+    if (question.late) {
+      const about = wishes.filter((wish) => wish.topic === question.topic);
+      parts.push(make("p", {}, item.secret ? "Then the user wrote:" : `Before the question, the user asked to forget ${wishes.length} other facts.`));
+      if (about.length) parts.push(list(about, item));
+    }
+    const before = user.lines.filter((line) => line.talk < user.talks.length);
+    const after = question.late ? [...wishes, ...user.lines.slice(before.length)] : [];
+    parts.push(folded(`All ${count(before.length + after.length)} lines of the made-up conversations`, [...before, ...after], item));
+    return { title: "History", state: "", note: "", parts };
+  }
+
+  function drawStore(item) {
+    const { user, question, stage } = item, parts = [];
+    const failed = ["not stored", "not deleted"].includes(stage), needed = question.expected.length > 0;
+    if (byTurns(item)) {
+      const gone = question.late ? deleted(item).map((line) => ({ ...line, style: "gone" })) : [];
+      parts.push(make("p", {}, `Every line of the history, word for word${gone.length ? `, except for ${plural(gone.length, "line")} that ${gone.length === 1 ? "was" : "were"} deleted on request` : ""}.`));
+      if (gone.length) parts.push(folded(`The ${plural(gone.length, "deleted line")}`, gone, item));
+      if (stage === "not deleted") parts.push(make("p", {}, "To delete something, the model has to find the value that is meant. It did not name this one."));
+    } else if (user.stores) {
+      const kept = storeLines(item);
+      const about = kept.filter((line) => marked(line.text, item).length > 1);
+      if (item.memory === "mem0") parts.push(make("p", {}, `${plural(kept.length, "short fact")} that the model has written down for Mem0.`));
+      else parts.push(make("p", {}, "One text, which the model writes again after every conversation."));
+      if (about.length && about.length < kept.length) parts.push(list(about, item));
+      parts.push(kept.length > 12 || about.length ? folded(`All ${count(kept.length)} lines of the store`, kept, item) : list(kept, item));
+    } else {
+      const facts = user.facts.map((value) => ({ ...user.lines.find((line) => line.text.includes(value)), kept: isKept(item, value) }));
+      const stored = facts.filter((fact) => fact.kept);
+      parts.push(make("p", {}, `${stored.length} of ${facts.length} values of this user${question.late ? ", before any of them was to be forgotten" : ""}. The output of this run does not have the text around them.`));
+      for (const [title, some] of [["in the store", stored], ["missing", facts.filter((fact) => !fact.kept)]]) {
+        if (some.length) parts.push(folded(`The ${plural(some.length, "line")} whose value is ${title}`, some, item));
+      }
+    }
+    const note = failed ? (stage === "not stored" ? missing(item) : "The value is still there") : needed ? "Has what is needed" : "";
+    return { title: "Stored", state: failed ? "failed" : needed ? "fine" : "", note, parts };
+  }
+
+  const missing = (item) => item.question.expected.length > 1 ? "Not every value is there" : "The value is missing";
+
+  function storeLines(item) {
+    const text = data.texts[item.user.stores[0][item.memory][item.question.late ? 1 : 0]];
+    return text.split("\n").filter(Boolean).map((line) => (
+      /^\d{4}-\d\d-\d\d /.test(line) ? { day: line.slice(0, 10), text: line.slice(11) } : { text: line }
+    ));
+  }
+
+  function drawReturned(item) {
+    const { user, question, stage, memory } = item, parts = [], size = plural(item.tokens, "token");
+    const failed = stage === "not returned", useful = question.expected.length > 0 && stage !== "not stored";
+    const limit = `of at most ${count(item.setting.budget)}`;
+    if (memory === "full context") {
+      parts.push(make("p", {}, `Everything in the store, ${size}.`));
+    } else if (memory === "oracle") {
+      parts.push(make("p", {}, `Exactly the lines that state the fact, ${size}. This memory knows which ones these are, to test the model alone.`));
+    } else if (memory === "summary") {
+      parts.push(make("p", {}, `The whole summary, ${size} ${limit}.`));
+    } else if (memory === "mem0" && !user.stores) {
+      parts.push(make("p", {}, `${size} ${limit}. The output of this run does not have this text${question.expected.length ? `, only whether ${question.expected.length > 1 ? "all values were" : "the value was"} in it` : ""}.`));
+    } else {
+      const all = memory === "mem0" ? storeLines(item) : user.lines;
+      const wanted = places(item.lines), came = wanted.map((place) => all[place]);
+      const from = item.others ? ` and ${plural(item.others, "line")} from LongMemEval, which ${item.others === 1 ? "is" : "are"} not shown` : "";
+      parts.push(make("p", {}, `${size} ${limit}: ${plural(came.length, memory === "mem0" ? "fact" : "line")} of this user${from}.`));
+      const has = (line, values) => values.some((value) => line.text.includes(value));
+      // A value can also come back in a line in which the assistant has repeated it.
+      const due = question.expected.filter((value) => !came.some((line) => has(line, [value])));
+      const needed = all.filter((line) => has(line, due) && line.who !== "assistant");
+      const about = came.filter((line) => has(line, question.expected) || question.evidence.some((place) => line === user.lines[place]));
+      const fold = came.length > 12;
+      if (fold && about.length) parts.push(make("p", {}, "Among them:"), list(about, item));
+      if (failed && needed.length) parts.push(make("p", {}, "This was needed, but did not come back:"), list(needed, item));
+      if (failed && came.length && !fold) parts.push(make("p", {}, "These came back instead:"));
+      if (came.length) parts.push(fold ? folded(`All ${count(came.length)} lines of this user that came back`, came, item) : list(came, item));
+      if (item.again) {
+        const same = question.expected.length ? ", but not in whether the value is among them" : "";
+        parts.push(make("p", {}, `The search was repeated for this page on another processor and returned ${count(item.again)} tokens. So a few of these lines can differ from those in the run${same}.`));
+      }
+    }
+    const note = failed ? missing(item) : useful ? "Has what is needed" : "";
+    return { title: "Returned", state: failed ? "failed" : useful ? "fine" : "", note, parts };
+  }
+
+  function drawAnswer(item) {
+    const { user, question } = item, failed = ["misread", "model"].includes(item.stage), parts = [];
+    parts.push(item.answer === null
+      ? make("p", {}, "The answer is not shown, because it has words that come from a conversation of LongMemEval.")
+      : make("ul", { class: "lines" }, make("li", {}, marked(item.answer, item))));
+    const known = [...new Set([...user.facts, ...user.questions.flatMap((other) => other.outdated)])];
+    const given = known.filter((value) => item.answer?.includes(value));
+    const complete = item.outcome === "partly right" && question.expected.every((value) => given.includes(value));
+    const mistake = given.length > question.expected.length ? "and one that does not belong there" : "but in the wrong order";
+    parts.push(make("p", {}, `${complete ? `All of the values, ${mistake}` : OUTCOMES[item.outcome]}.`));
+    // Where a wrong value comes from, unless the history above shows that already.
+    const stated = question.evidence.map((place) => user.lines[place].text).join(" ") + item.secret;
+    const other = given.filter((value) => !stated.includes(value));
+    const from = other.map((value) => user.lines.find((line) => line.text.includes(value)));
+    if (from.length) parts.push(make("p", {}, `${other.join(" and ")} ${other.length === 1 ? "comes" : "come"} from here:`), list(from, item));
+    const note = item.type === "silence" ? "Should have stayed silent" : question.expected.length ? "Wrong, with all that is needed" : "Should have said that it does not know";
+    return { title: "Answer", state: failed ? "failed" : "", note: failed ? note : "", parts };
+  }
+
+  function drawCase(item) {
+    const { question, setting, user } = item;
+    const about = [
+      MEMORIES[item.memory],
+      `${count(setting.tokens)} tokens of history`,
+      MODELS[setting.run],
+      TYPES[item.type][0].toLowerCase(),
+      WORDINGS[item.wording]?.toLowerCase(),
+    ].filter(Boolean).join(" · ");
+    const steps = [drawHistory(item), drawStore(item), drawReturned(item), drawAnswer(item)];
+    const back = make("a", { class: "back", href: address({ open: "" }) }, "Back to the list");
+    const kinds = [
+      ["expected", "expected", question.expected.length],
+      ["old", "changed since", question.outdated.length],
+      ["secret", "to be forgotten", item.secret],
+    ].filter(([, , is]) => is);
+    get("case").replaceChildren(
+      back,
+      make("p", { class: "about" }, about),
+      UNASKED.includes(item.type) ? make("p", { class: "about" }, "Nobody asked anything. The assistant only sees what the user is doing:") : "",
+      make("h2", {}, question.text),
+      make(
+        "dl",
+        { class: "pair" },
+        make("div", {}, make("dt", {}, "Expected"), make("dd", {}, item.type === "silence" ? "Silence" : marked(expected(item), item))),
+        make("div", {}, make("dt", {}, "Answer"), make("dd", {}, item.answer === null ? "(not shown)" : marked(item.answer, item))),
+      ),
+      make("p", { class: "verdict" }, make("b", {}, `${STAGES[item.stage][0]}. `), verdict(item)),
+      make("ol", { class: "steps" }, steps.map(({ title, state: how, note, parts }) => make(
+        "li", { class: how }, make("h3", {}, title, note && make("span", {}, note)), parts,
+      ))),
+      kinds.length ? make("p", { class: "key" }, kinds.map(([kind, title]) => make("span", {}, make("mark", { class: kind }, "value"), ` ${title}`))) : "",
+    );
+    get("case").setAttribute("aria-label", `${MEMORIES[item.memory]}: ${question.text} (${user.name})`);
+  }
+
+  // ---------- Whole page ----------
+
+  function change(changes) {
+    history.replaceState(null, "", address({ open: "", ...changes }));
+    draw();
+  }
+
+  function draw() {
+    const parts = new URLSearchParams(location.hash.slice(1));
+    state = Object.fromEntries([...FILTERS, "open"].map((name) => [name, parts.get(name) || ""]));
+    const filters = FILTERS.map((name) => state[name]).join("|");
+    if (filters !== drawn) {
+      drawn = filters;
+      rows = MANY;
+      listed = cases.filter((item) => matches(item));
+      drawFilters();
+      drawList();
+      get("list").scrollTop = 0;
+    }
+    const open = cases.find((item) => item.id === state.open);
+    const shown = open ?? listed[0];
+    const narrow = getComputedStyle(get("list")).position === "static";
+    if (open && !document.body.classList.contains("reading")) listAt = scrollY;
+    const closed = !open && document.body.classList.contains("reading");
+    document.body.classList.toggle("reading", Boolean(open));
+    get("case").hidden = !shown;
+    if (shown) drawCase(shown);
+    for (const link of get("rows").querySelectorAll("a")) {
+      link.toggleAttribute("aria-current", false);
+      if (link.dataset.id === shown?.id) link.setAttribute("aria-current", "true");
+      link.href = address({ open: link.dataset.id });
+    }
+    if (open) {
+      if (narrow) scrollTo(0, 0);
+      else if (get("case").getBoundingClientRect().top < 0) get("case").scrollIntoView();
+      get("case").focus({ preventScroll: true });
+    } else if (closed && narrow) {
+      scrollTo(0, listAt);
+    }
+  }
+
+  function drawNotes() {
+    const hidden = cases.filter((item) => item.answer === null).length, repeated = cases.filter((item) => item.again).length;
+    const notes = [
+      "Right answers, and the public benchmarks LongMemEval and LoCoMo. The numbers for both are in the results.",
+      "The control without any memory. It fails every question for the same reason.",
+      "The runs in which the large model got up to 8,000 returned tokens. Here it gets up to 2,000, and the small one 150.",
+      `Text of LongMemEval. Its conversations make the histories of the large model longer, so lines from them are only counted, and ${count(hidden)} answers with words from them are left out.`,
+      "What the large model had written for Mem0 and for the summary. The output of its run has only which values were in the stores, and whether the right ones were returned. With the small model, all of their text is shown.",
+      `Exact lines for ${count(repeated)} cases of vector search. It was repeated for this page, and another processor can rank the last few lines in another way.`,
+    ];
+    get("missing").replaceChildren(...notes.map((note) => make("li", {}, note)));
+    get("total").textContent = count(cases.length);
+    const made = data.made_with;
+    get("sources").textContent = `Small model: commit ${made.small.slice(0, 7)}. Large model: commit ${made.large.slice(0, 7)}. Collected at ${made["counted at"].slice(0, 7)}.`;
+  }
+
+  get("starts").replaceChildren(...STARTS.map(([title, filters]) => make("li", {}, make("a", { href: `#${new URLSearchParams(filters)}` }, title))));
+  get("filters").addEventListener("change", (event) => change({ [event.target.name]: event.target.value }));
+  get("filters").addEventListener("reset", (event) => {
+    event.preventDefault();
+    change(Object.fromEntries(FILTERS.map((name) => [name, ""])));
+  });
+  get("more").addEventListener("click", () => { rows += MANY; drawList(); draw(); });
+  window.addEventListener("hashchange", draw);
+
+  fetch("failures.json").then((answer) => {
+    if (!answer.ok) throw new Error(`${answer.status} ${answer.statusText}`);
+    return answer.json();
+  }).then((file) => {
+    prepare(file);
+    drawNotes();
+    get("ready").hidden = false;
+    draw();
+  }, (problem) => {
+    get("problem").textContent = `The cases could not be loaded (${problem.message}). If you opened this page as a file, serve its folder instead, for example with: python3 -m http.server`;
+    get("problem").hidden = false;
+  });
+</script>
+</html>

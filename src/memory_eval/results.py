@@ -19,6 +19,8 @@ from memory_eval.play import Answer, Played
 
 # ``git archive`` writes the commit into this file. In the repository it only has a placeholder.
 COMMIT: Final = "commit.txt"
+# What the page with the failures shows. It has to be next to the page.
+FAILURES: Final = Path("docs/failures.json")
 
 
 class NotReproducible(Exception):
@@ -35,7 +37,7 @@ def origin(root: Path) -> dict[str, Any]:
     """
     commit = _exported()
     if not commit:
-        ours = ("--", ".", ":(exclude)results", ":(exclude)recordings")
+        ours = ("--", ".", ":(exclude)results", ":(exclude)recordings", f":(exclude){FAILURES}")
         if changed := _git(root, "status", "--porcelain", *ours):
             raise NotReproducible(f"commit these changes first: {changed}")
         commit = _git(root, "rev-parse", "HEAD")

@@ -62,10 +62,15 @@ def questions(longmemeval_file: Path, locomo_file: Path, checksums: Mapping[str,
     ``checksums`` are those of the files that a run has used. Others could have other answers.
     """
     for file in (longmemeval_file, locomo_file):
-        if checksum(file) != checksums[file.name]:
-            raise ValueError(f"{file} is not the file that the run has used")
+        require(file, checksums)
     histories = (*longmemeval(longmemeval_file), *locomo(locomo_file))
     return {question.id: question for history in histories for question in history.questions}
+
+
+def require(file: Path, checksums: Mapping[str, str]) -> None:
+    """Raise if this is not the file that a run has used."""
+    if checksum(file) != checksums[file.name]:
+        raise ValueError(f"{file} is not the file that the run has used")
 
 
 def longmemeval(path: Path, sealed: bool = False) -> Iterator[History]:

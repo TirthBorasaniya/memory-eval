@@ -89,13 +89,9 @@ def units(plan: Plan, longmemeval_file: Path, locomo_file: Path) -> list[Work]:
     That is a summary, which is written again after every conversation, and Mem0, which asks after every
     exchange. The others only ask when there is a question.
     """
-    cases: list[tuple[str, str, World | History]] = []
-    talk = filler(longmemeval_file, plan.seed, 1.5 * max(plan.lengths) * CHARACTERS)
-    for length in sorted(plan.lengths, reverse=True):
-        for number in range(plan.worlds):
-            characters = round(length * CHARACTERS)
-            world = plant(plan.users, plan.seed + number, filler=talk, length=characters, hard=True)
-            cases.append((PLANTED, f"{length}/{number}", world))
+    cases: list[tuple[str, str, World | History]] = [
+        (PLANTED, case, world) for case, world in worlds(plan, longmemeval_file)
+    ]
     # Never the sealed part.
     for history in islice(longmemeval(longmemeval_file), plan.longmemeval):
         cases.append((LONGMEMEVAL, history.user, history))
@@ -106,6 +102,16 @@ def units(plan: Plan, longmemeval_file: Path, locomo_file: Path) -> list[Work]:
     slow = (Name.SUMMARY, Name.MEM0)
     names = [*slow, *(name for name in Name if name not in slow)]
     return [(Unit(data, case, name), content) for name in names for data, case, content in cases]
+
+
+def worlds(plan: Plan, longmemeval_file: Path) -> Iterator[tuple[str, World]]:
+    """Make up the users of a plan, those with the longest histories first. Each group has a name."""
+    talk = filler(longmemeval_file, plan.seed, 1.5 * max(plan.lengths) * CHARACTERS)
+    for length in sorted(plan.lengths, reverse=True):
+        for number in range(plan.worlds):
+            characters = round(length * CHARACTERS)
+            world = plant(plan.users, plan.seed + number, filler=talk, length=characters, hard=True)
+            yield f"{length}/{number}", world
 
 
 def share(work: Sequence[Work], part: Part) -> list[Work]:

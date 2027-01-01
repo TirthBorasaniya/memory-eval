@@ -9,15 +9,16 @@ import webbrowser
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict
 from functools import partial
+from itertools import chain
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from memory_eval import campaign, gate, growth, judge, label, mem0_memory, merge, results
+from memory_eval import campaign, failures, gate, growth, judge, label, mem0_memory, merge, results
 from memory_eval.local import Local, adapter
 from memory_eval.memories import BASELINES, Name
 from memory_eval.model import Prompt, Recorded
-from memory_eval.public import Open, questions
+from memory_eval.public import Open, questions, require
 from memory_eval.report import (
     campaign_tables,
     comparison,
@@ -182,6 +183,24 @@ def _judge(options: argparse.Namespace) -> int:
     return 0
 
 
+def _failures(options: argparse.Namespace) -> int:
+    """Collect the wrong answers about made-up users for the page in docs. Uses no model but for vectors."""
+    made_with, local = _origin(options, 512, growth.Settings().dimensions)
+    accepted, (header, lines) = results.read(options.results), merge.read(options.output)
+    results.verify(Path.cwd(), header["made_with"])
+    require(options.longmemeval, header["made_with"]["data"])
+    small = failures.small(accepted, Recorded(options.recordings), Recorded(options.recordings / Name.MEM0))
+    with TemporaryDirectory(prefix="memory-eval-") as folder:
+        model = Recorded(options.vectors or Path(folder), local)
+        groups = failures.large(header, lines, options.longmemeval, model)
+        content = failures.collect(chain([small], groups))
+    commits = {"small": accepted["made_with"]["commit"], "large": header["made_with"]["commit"]}
+    made_with = {**commits, "counted at": made_with["commit"]}
+    failures.write(results.FAILURES, {"made_with": made_with, **content})
+    print(f"{sum(len(user['cases']) for user in content['users']):,} cases are in {results.FAILURES}")
+    return 0
+
+
 def _questions(options: argparse.Namespace, header: Mapping[str, Any]) -> dict[str, Open]:
     return questions(options.longmemeval, options.locomo, header["made_with"]["data"])
 
@@ -271,10 +290,14 @@ def _parser() -> argparse.ArgumentParser:
         else:
             sub.add_argument("--recordings", type=Path, default=RECORDINGS)
         if name != "gate":
-            folder = os.environ.get(MODELS_VARIABLE)
-            sub.add_argument("--models", type=Path, default=Path(folder) if folder else None)
-            sub.add_argument("--gpu", action="store_true", help="use the GPU of a Mac")
+            _add_models(sub)
     return parser
+
+
+def _add_models(sub: argparse.ArgumentParser) -> None:
+    folder = os.environ.get(MODELS_VARIABLE)
+    sub.add_argument("--models", type=Path, default=Path(folder) if folder else None)
+    sub.add_argument("--gpu", action="store_true", help="use the GPU of a Mac")
 
 
 def _add_campaign(commands: Any) -> None:
@@ -312,6 +335,14 @@ def _add_campaign(commands: Any) -> None:
     sub.add_argument("output", type=Path, nargs="+", help="the file of every part")
     _add_benchmarks(sub)
     sub.add_argument("--results", type=Path, default=CAMPAIGN)
+    sub = commands.add_parser("failures", help=_failures.__doc__)
+    sub.set_defaults(command=_failures)
+    sub.add_argument("output", type=Path, help="the file with all parts of a campaign")
+    sub.add_argument("--longmemeval", type=Path, required=True, help="longmemeval_s_cleaned.json")
+    sub.add_argument("--results", type=Path, default=RESULTS)
+    sub.add_argument("--recordings", type=Path, default=RECORDINGS, help="with that of Mem0 in it")
+    sub.add_argument("--vectors", type=Path, help="folder to keep the vectors in, for the next time")
+    _add_models(sub)
 
 
 def _add_benchmarks(sub: argparse.ArgumentParser) -> None:

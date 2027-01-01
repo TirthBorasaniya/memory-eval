@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from memory_eval import cli, judge, label, local, results
+from memory_eval import cli, failures, judge, label, local, results
 from memory_eval.cli import main
 from memory_eval.memories import Name
 from memory_eval.model import Prompt, Recorded, Reply
@@ -164,6 +164,35 @@ def test_the_page_for_labels_shows_the_open_answers_of_a_run(
     locomo.write_text("[]")
     assert main(command) == 1
     assert "locomo10.json is not the file that the run has used" in capsys.readouterr().err
+
+
+def test_collects_the_failures_of_both_runs_and_names_their_commits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    longmemeval, _ = write_data(tmp_path)
+    data = {longmemeval.name: results.checksum(longmemeval)}
+    output, accepted = tmp_path / "output.jsonl", tmp_path / "small.json"
+    output.write_text(json.dumps({"made_with": {"commit": "b" * 40, "data": data}}) + "\n")
+    results.write(accepted, {"made_with": {"commit": "a" * 40}})
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(results, "origin", lambda _: {"commit": "c" * 40})
+    monkeypatch.setattr(results, "verify", lambda *_: None)
+    monkeypatch.setattr(cli, "Local", lambda *_: Scripted(SMALL.world()))
+    monkeypatch.setattr(failures, "small", lambda *_: "small")
+    monkeypatch.setattr(failures, "large", lambda *_: iter(["large"]))
+    monkeypatch.setattr(
+        failures, "collect", lambda groups: {"groups": list(groups), "users": [{"cases": [1, 2]}]}
+    )
+    command = ["failures", str(output), "--longmemeval", str(longmemeval), "--results", str(accepted)]
+    assert main([*command, "--models", str(tmp_path)]) == 0
+    assert capsys.readouterr().out == "2 cases are in docs/failures.json\n"
+    content = results.read(tmp_path / "docs" / "failures.json")
+    assert content["made_with"] == {"small": "a" * 40, "large": "b" * 40, "counted at": "c" * 40}
+    assert content["groups"] == ["small", "large"]
+    # Other conversations would give other histories.
+    longmemeval.write_text("[]")
+    assert main([*command, "--models", str(tmp_path)]) == 1
+    assert "is not the file that the run has used" in capsys.readouterr().err
 
 
 def test_puts_every_table_between_its_markers(

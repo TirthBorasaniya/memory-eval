@@ -75,6 +75,11 @@ class Session:
         """The turns as a model gets to read them."""
         return [f"{self.day} {turn.speaker}: {turn.text}" for turn in self.turns]
 
+    @property
+    def is_filler(self) -> bool:
+        """Whether it was only mixed in to make the history longer."""
+        return self.id.startswith(f"{self.user}-f")
+
 
 @dataclass(frozen=True, slots=True)
 class Question:
