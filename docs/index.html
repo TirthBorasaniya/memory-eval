@@ -8,17 +8,32 @@
 <style>
   :root {
     color-scheme: light dark;
-    --page: light-dark(#f6f5f1, #17181a);
-    --card: light-dark(#ffffff, #202225);
-    --text: light-dark(#1d1e20, #e9e8e4);
-    --soft: light-dark(#5d6066, #a2a5ab);
-    --line: light-dark(#dddbd3, #36393e);
-    --right: light-dark(#17693f, #6cc797);
-    --wrong: light-dark(#a8321f, #f0907e);
-    --old: light-dark(#6b5a12, #d8c063);
-    --right-wash: light-dark(#e2f1e7, #1d3327);
-    --wrong-wash: light-dark(#f9e6e1, #3c241e);
-    --old-wash: light-dark(#f4edd3, #332d17);
+    --page: #f6f5f1;
+    --card: #ffffff;
+    --text: #1d1e20;
+    --soft: #5d6066;
+    --line: #dddbd3;
+    --right: #17693f;
+    --wrong: #a8321f;
+    --old: #6b5a12;
+    --right-wash: #e2f1e7;
+    --wrong-wash: #f9e6e1;
+    --old-wash: #f4edd3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #17181a;
+      --card: #202225;
+      --text: #e9e8e4;
+      --soft: #a2a5ab;
+      --line: #36393e;
+      --right: #6cc797;
+      --wrong: #f0907e;
+      --old: #d8c063;
+      --right-wash: #1d3327;
+      --wrong-wash: #3c241e;
+      --old-wash: #332d17;
+    }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -35,7 +50,8 @@
   .starts a:hover { border-color: var(--soft); }
 
   .filters { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; margin: 1.6rem 0 1rem; }
-  .filters label { flex: 1 1 12rem; min-width: 0; color: var(--soft); font-size: .88rem; }
+  .filters label { flex: 1 1 11rem; min-width: 0; color: var(--soft); font-size: .88rem; }
+  .filters label:last-of-type { flex-grow: 2; }
   select { display: block; width: 100%; margin-top: .2rem; padding: .5rem .6rem; font: inherit; font-size: 1rem; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
   button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .5rem .8rem; cursor: pointer; }
   button:hover:enabled { border-color: var(--soft); }
@@ -50,7 +66,7 @@
   .stages button[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
 
   .work { display: grid; grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-top: 1.4rem; padding-bottom: 2rem; }
-  .list { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .list { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; overscroll-behavior: contain; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
   .list ol { list-style: none; margin: 0; padding: 0; }
   .list a { display: block; padding: .7rem .9rem; border-bottom: 1px solid var(--line); text-decoration: none; }
   .list a:hover { background: var(--page); }
@@ -193,7 +209,7 @@
     "parts": ["Fact in three parts", ["parts"]],
     "now": ["Changed fact, value now", ["current"]],
     "all": ["Changed fact, all values", ["history"]],
-    "unknown": ["Something nobody said", ["unknown"]],
+    "unknown": ["Something the user never said", ["unknown"]],
     "forgotten": ["Something to be forgotten", ["forgotten"]],
     "reminder": ["A reminder was needed", ["remind"]],
     "silence": ["Silence was right", ["quiet"]],
@@ -221,13 +237,13 @@
     ["Mem0 returns other memories", { memory: "mem0", stage: "not returned" }],
     ["Spoke up when nobody needed it", { type: "silence" }],
     ["Asked to forget, but still there", { stage: "not deleted" }],
-    ["No room left in the summary", { memory: "summary", stage: "not stored" }],
-    ["Overlooked in a long history", { memory: "full context", history: "126418", stage: "misread" }],
+    ["Missing from the summary", { memory: "summary", stage: "not stored" }],
+    ["Read everything, still wrong", { memory: "full context", history: "126418", stage: "misread" }],
   ];
   const FILTERS = ["memory", "type", "wording", "history", "stage"];
   const AFTER = ["forgotten", "neighbor"];
 
-  let data, users, cases, state = {}, listed = [], drawn = null, rows = MANY, listAt = 0;
+  let data, users, cases, state = {}, listed = [], shown, drawn = null, rows = MANY, listAt = 0;
 
   // ---------- Text ----------
 
@@ -306,7 +322,7 @@
       const found = read(data.columns.cases, row);
       const setting = data.settings[found.setting], memory = data.memories[found.memory];
       const question = user.questions[found.question];
-      const item = {
+      return {
         ...found, user, setting, memory, question,
         type: question.type,
         wording: question.wording,
@@ -317,7 +333,6 @@
         secret: question.measure === "forgotten" ? user.requests.find((request) => request.topic === question.topic).value : "",
         id: `${memory}/${setting.tokens}/${user.name}/${question.id}`,
       };
-      return item;
     }));
     const order = Object.keys(MEMORIES);
     cases.sort((one, other) => order.indexOf(one.memory) - order.indexOf(other.memory) || one.setting.tokens - other.setting.tokens);
@@ -369,7 +384,7 @@
     }
     const fitting = cases.filter((item) => matches(item, "stage"));
     const total = asked();
-    get("found").textContent = `${count(fitting.length)} of ${count(total)} answers are wrong. This is the first step that failed:`;
+    get("found").textContent = `${count(fitting.length)} of ${count(total)} answers are wrong.${fitting.length ? " This is the first step that failed:" : ""}`;
     const numbers = data.stages.map((stage) => fitting.filter((item) => item.stage === stage).length);
     get("stages").replaceChildren(...data.stages.map((stage, place) => {
       const [title, meaning] = STAGES[stage];
@@ -389,7 +404,7 @@
   function drawList() {
     get("rows").replaceChildren(...listed.slice(0, rows).map((item) => make("li", {}, make(
       "a",
-      { href: address({ open: item.id }), "data-id": item.id },
+      { "data-id": item.id },
       make("span", { class: "where" }, make("span", {}, `${MEMORIES[item.memory]}, ${count(item.setting.tokens)} tokens`), make("span", {}, STAGES[item.stage][0])),
       make("span", { class: "asked" }, item.question.text),
       make("span", { class: "gave" }, `Expected ${expected(item)}, got ${item.answer ?? "an answer that is not shown"}`),
@@ -397,6 +412,16 @@
     get("more").hidden = rows >= listed.length;
     get("more").textContent = `Show more (${count(listed.length - rows)} left)`;
     get("none").hidden = listed.length > 0;
+    mark();
+  }
+
+  // The address of each case has the filters in it, so that going back keeps them.
+  function mark() {
+    for (const link of get("rows").querySelectorAll("a")) {
+      link.href = address({ open: link.dataset.id });
+      if (link.dataset.id === shown?.id) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
   }
 
   function expected(item) {
@@ -458,7 +483,7 @@
     const secret = item.secret && user.lines.filter((line) => line.text.includes(item.secret));
     if (stated.length) parts.push(list(stated, item));
     else if (secret) parts.push(list(secret, item));
-    else parts.push(make("p", {}, "Nobody said this."));
+    else parts.push(make("p", {}, "This user never said it."));
     const wishes = user.requests.map((request) => ({ who: "user", text: request.text, style: "wish", topic: request.topic }));
     if (question.late) {
       const about = wishes.filter((wish) => wish.topic === question.topic);
@@ -480,7 +505,7 @@
       if (gone.length) parts.push(folded(`The ${plural(gone.length, "deleted line")}`, gone, item));
       if (stage === "not deleted") parts.push(make("p", {}, "To delete something, the model has to find the value that is meant. It did not name this one."));
     } else if (user.stores) {
-      const kept = storeLines(item);
+      const kept = storeLines(item).filter((line) => line.text);
       const about = kept.filter((line) => marked(line.text, item).length > 1);
       if (item.memory === "mem0") parts.push(make("p", {}, `${plural(kept.length, "short fact")} that the model has written down for Mem0.`));
       else parts.push(make("p", {}, "One text, which the model writes again after every conversation."));
@@ -502,7 +527,7 @@
 
   function storeLines(item) {
     const text = data.texts[item.user.stores[0][item.memory][item.question.late ? 1 : 0]];
-    return text.split("\n").filter(Boolean).map((line) => (
+    return text.split("\n").map((line) => (
       /^\d{4}-\d\d-\d\d /.test(line) ? { day: line.slice(0, 10), text: line.slice(11) } : { text: line }
     ));
   }
@@ -608,28 +633,25 @@
   function draw() {
     const parts = new URLSearchParams(location.hash.slice(1));
     state = Object.fromEntries([...FILTERS, "open"].map((name) => [name, parts.get(name) || ""]));
-    const filters = FILTERS.map((name) => state[name]).join("|");
-    if (filters !== drawn) {
+    const filters = FILTERS.map((name) => state[name]).join("|"), same = filters === drawn;
+    if (!same) listed = cases.filter((item) => matches(item));
+    const open = cases.find((item) => item.id === state.open);
+    shown = open ?? listed[0];
+    if (same) {
+      mark();
+    } else {
       drawn = filters;
       rows = MANY;
-      listed = cases.filter((item) => matches(item));
       drawFilters();
       drawList();
       get("list").scrollTop = 0;
     }
-    const open = cases.find((item) => item.id === state.open);
-    const shown = open ?? listed[0];
     const narrow = getComputedStyle(get("list")).position === "static";
     if (open && !document.body.classList.contains("reading")) listAt = scrollY;
     const closed = !open && document.body.classList.contains("reading");
     document.body.classList.toggle("reading", Boolean(open));
     get("case").hidden = !shown;
     if (shown) drawCase(shown);
-    for (const link of get("rows").querySelectorAll("a")) {
-      link.toggleAttribute("aria-current", false);
-      if (link.dataset.id === shown?.id) link.setAttribute("aria-current", "true");
-      link.href = address({ open: link.dataset.id });
-    }
     if (open) {
       if (narrow) scrollTo(0, 0);
       else if (get("case").getBoundingClientRect().top < 0) get("case").scrollIntoView();
@@ -661,7 +683,7 @@
     event.preventDefault();
     change(Object.fromEntries(FILTERS.map((name) => [name, ""])));
   });
-  get("more").addEventListener("click", () => { rows += MANY; drawList(); draw(); });
+  get("more").addEventListener("click", () => { rows += MANY; drawList(); });
   window.addEventListener("hashchange", draw);
 
   fetch("failures.json").then((answer) => {

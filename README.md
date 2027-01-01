@@ -4,6 +4,9 @@
 
 An independent test of memory systems for AI assistants: what they store, return, forget, and invent.
 
+**[Explore the failures](https://tirthborasaniya.github.io/memory-eval/)** in the browser: wrong answers about made-up
+users, each with the history, what was stored, what was returned, and the step that failed.
+
 **With the same model and the same number of returned tokens, [Mem0](https://github.com/mem0ai/mem0) 2.2.1 got about as
 many answers right as a plain vector search in 9 of 11 comparisons, and fell behind in two, where the questions used
 other words than the conversations and little text could be returned.**
@@ -193,6 +196,15 @@ the two with the first 60 labels, and tests it with the other 140:
 ```bash
 uv run memory-eval label results-full.jsonl --longmemeval longmemeval_s_cleaned.json --locomo locomo10.json
 uv run memory-eval judge results-full.jsonl judged-*.jsonl --longmemeval longmemeval_s_cleaned.json --locomo locomo10.json
+```
+
+The page with the failures is the folder [docs](docs). This command collects its cases from both runs. It repeats the
+searches of the large one, which takes the same embedding model. It also replays the small one, and the replies to Mem0
+for that are only there after `record`:
+
+```bash
+uv run memory-eval failures results-full.jsonl --longmemeval longmemeval_s_cleaned.json --models <folder>
+python3 -m http.server --directory docs
 ```
 
 ## License

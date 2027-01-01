@@ -1,7 +1,9 @@
 # Results
 
 `memory-eval table` writes every table on this page from the files in [results](results). Each file names the commit
-that it was made with. The main table, the limits, and what is measured are in [README.md](README.md).
+that it was made with. The main table, the limits, and what is measured are in [README.md](README.md). The failures
+behind the numbers about made-up users can be explored
+[one by one](https://tirthborasaniya.github.io/memory-eval/).
 
 ## Mem0 against vector search, in both runs
 

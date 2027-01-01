@@ -263,3 +263,24 @@
   ten answers, so differences of a few points between memories stay uncertain. All labels come from one person, whose
   mistakes count against the judge. In the test, Gemma 4 31B was chosen and agreed in 130 of 139 answers, so the open
   answers stay open. These 140 answers cannot test another judge, because it is known now what went wrong in them.
+
+## 20. The page with the failures shows only what was made up
+
+- **Context.** The tables say how often a memory fails, but not how. Single cases do. The output of the large run has the
+  answers and no other texts, and its histories are filled up with conversations of LongMemEval.
+- **Decision.** A static page shows each wrong answer about made-up users with the history, what was stored, what was
+  returned, and the first step that failed. `memory-eval failures` writes its cases into one file. It replays the small
+  run, and repeats the searches of the large one. If a search finds other values than in the run, it stops.
+  - Of LongMemEval, the page only says how many lines were returned. An answer with words that only its conversations
+    have is not shown. A test makes up the users again and refuses any other text, except for what a model wrote.
+  - For Mem0 and the summary in the large run, it names the values in the store. What a model wrote there is not in the
+    output, and is mostly about LongMemEval.
+  - Questions without an answer get a step as well. A value that should be gone was not deleted. An invented answer or a
+    false alarm is the fault of the model, because nothing had to be stored or returned.
+  - Of the two budgets in the large run, only the one of 2,000 tokens is there. The control without a memory is left out,
+    because all of its failures are the same.
+- **Alternatives.** A few chosen cases would be smaller, but somebody would have to choose them. A server could show
+  everything, but costs money and has to be looked after.
+- **Consequences.** Page and cases have less than 1 MB together, need no build, and load nothing from elsewhere. Another
+  processor makes slightly different vectors. So in some cases, a few of the lines from vector search can differ from
+  those in the run, and the page says which cases these are. New results need a new file.
